@@ -3,6 +3,23 @@ import '../../utils/error_handler.dart';
 import '../../utils/formatters.dart';
 import 'appointment_controllers.dart';
 
+Color? manicuristColor(int? id) {
+  if (id == null) return null;
+  const palette = [
+    Color(0xFFE53935),
+    Color(0xFF43A047),
+    Color(0xFF1E88E5),
+    Color(0xFFFB8C00),
+    Color(0xFF8E24AA),
+    Color(0xFF00ACC1),
+    Color(0xFFE91E63),
+    Color(0xFF6D4C41),
+    Color(0xFF3949AB),
+    Color(0xFF00897B),
+  ];
+  return palette[id.abs() % palette.length];
+}
+
 const double appointmentDeleteWidth = 36;
 const double appointmentDividerWidth = 6;
 
@@ -74,7 +91,8 @@ class AppointmentRow extends StatelessWidget {
               readOnly ? null : onTapServices, null),
           const SizedBox(width: appointmentDividerWidth),
           _fixedTapCell(controllers.manicuristName, 'Toca para asignar...', manW, theme,
-              readOnly ? null : onTapManicurist, null),
+              readOnly ? null : onTapManicurist, manicuristColor(controllers.selectedManicuristId),
+              fontWeight: FontWeight.w600),
           const SizedBox(width: appointmentDividerWidth),
           _descCell(dc, descW, theme, readOnly),
           const SizedBox(width: appointmentDividerWidth),
@@ -192,7 +210,7 @@ class AppointmentRow extends StatelessWidget {
   }
 
   Widget _fixedTapCell(String? text, String hint, ValueNotifier<double> widthNotifier, ThemeData theme,
-      VoidCallback? onTap, Color? textColor) {
+      VoidCallback? onTap, Color? textColor, {FontWeight? fontWeight}) {
     return ValueListenableBuilder<double>(
       valueListenable: widthNotifier,
       builder: (context, width, _) {
@@ -208,6 +226,7 @@ class AppointmentRow extends StatelessWidget {
               displayText,
               style: TextStyle(
                 fontSize: 14,
+                fontWeight: isHint ? null : fontWeight,
                 color: textColor ?? (isHint ? theme.hintColor : null),
               ),
               overflow: TextOverflow.ellipsis,

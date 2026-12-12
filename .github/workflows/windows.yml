@@ -41,7 +41,7 @@ jobs:
         run: flutter test --coverage --exclude-tags benchmark
 
       - name: Check coverage
-        run: dart run tool/check_coverage.dart 70
+        run: dart run tool/check_coverage.dart 75
 
       - name: Upload coverage
         uses: actions/upload-artifact@v5

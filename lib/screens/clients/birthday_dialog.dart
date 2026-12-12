@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 import '../../domain/services/client_birthday.dart';
+import '../../l10n/generated/app_localizations.dart';
 
 class BirthdayDialog extends StatefulWidget {
   final int? day;
@@ -25,25 +27,20 @@ class _BirthdayDialogState extends State<BirthdayDialog> {
 
   @override
   Widget build(BuildContext context) {
-    const months = [
-      'Enero',
-      'Febrero',
-      'Marzo',
-      'Abril',
-      'Mayo',
-      'Junio',
-      'Julio',
-      'Agosto',
-      'Septiembre',
-      'Octubre',
-      'Noviembre',
-      'Diciembre',
-    ];
+    final l10n = AppLocalizations.of(context);
+    final locale = Localizations.localeOf(context).languageCode;
+    final months = List.generate(12, (index) {
+      final name = DateFormat(
+        'MMMM',
+        locale,
+      ).format(DateTime(2000, index + 1, 1));
+      return name[0].toUpperCase() + name.substring(1);
+    });
     final bothSelected = _day != null && _month != null;
     final valid = bothSelected && isValidBirthday(_day, _month);
 
     return AlertDialog(
-      title: const Text('Cumpleaños'),
+      title: Text(l10n.birthdayTitle),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -54,8 +51,8 @@ class _BirthdayDialogState extends State<BirthdayDialog> {
                 width: 80,
                 child: DropdownButtonFormField<int>(
                   initialValue: _day,
-                  decoration: const InputDecoration(
-                    labelText: 'Día',
+                  decoration: InputDecoration(
+                    labelText: l10n.birthdayDay,
                     isDense: true,
                   ),
                   items: List.generate(31, (index) => index + 1)
@@ -71,8 +68,8 @@ class _BirthdayDialogState extends State<BirthdayDialog> {
               Expanded(
                 child: DropdownButtonFormField<int>(
                   initialValue: _month,
-                  decoration: const InputDecoration(
-                    labelText: 'Mes',
+                  decoration: InputDecoration(
+                    labelText: l10n.birthdayMonth,
                     isDense: true,
                   ),
                   items: List.generate(12, (index) => index + 1)
@@ -92,7 +89,7 @@ class _BirthdayDialogState extends State<BirthdayDialog> {
             Padding(
               padding: const EdgeInsets.only(top: 12),
               child: Text(
-                'La fecha seleccionada no existe en el calendario.',
+                l10n.birthdayInvalid,
                 style: TextStyle(
                   fontSize: 12,
                   color: Theme.of(context).colorScheme.error,
@@ -104,17 +101,17 @@ class _BirthdayDialogState extends State<BirthdayDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context, null),
-          child: const Text('Cancelar'),
+          child: Text(l10n.commonCancel),
         ),
         TextButton(
           onPressed: () => Navigator.pop(context, -1),
-          child: const Text('Sin cumpleaños'),
+          child: Text(l10n.commonNoBirthday),
         ),
         FilledButton(
           onPressed: valid
               ? () => Navigator.pop(context, _month! * 100 + _day!)
               : null,
-          child: const Text('Aceptar'),
+          child: Text(l10n.commonAccept),
         ),
       ],
     );

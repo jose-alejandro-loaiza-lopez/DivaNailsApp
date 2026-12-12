@@ -124,16 +124,10 @@ class Appointment {
       'client_name': clientName,
       'client_id': clientId,
       'client_phone': clientPhone,
-      'service_ids': jsonEncode(
-        serviceEntries.map((entry) => entry.toMap()).toList(),
-      ),
       'manicurist_id': manicuristId,
       'manicurist_name': manicuristName,
       'date': _dateToStr(date),
       'total_price': totalPrice,
-      'payment_data': jsonEncode(
-        payments.map((payment) => payment.toMap()).toList(),
-      ),
       'time': time,
       'adicional': adicional,
       'descripcion': descripcion,

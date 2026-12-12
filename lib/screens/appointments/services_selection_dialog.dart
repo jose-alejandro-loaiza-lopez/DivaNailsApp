@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/generated/app_localizations.dart';
+
 import '../../domain/entities/service.dart';
 import '../../utils/formatters.dart';
 
@@ -41,16 +43,17 @@ class _ServicesSelectionDialogState extends State<ServicesSelectionDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return AlertDialog(
-      title: const Text('Seleccionar servicios'),
+      title: Text(l10n.selectServicesTitle),
       content: SizedBox(
         width: MediaQuery.of(context).size.width * 0.5,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             TextField(
-              decoration: const InputDecoration(
-                hintText: 'Buscar por nombre del servicio...',
+              decoration: InputDecoration(
+                hintText: l10n.searchServiceHint,
                 isDense: true,
                 prefixIcon: Icon(Icons.search),
               ),
@@ -87,11 +90,11 @@ class _ServicesSelectionDialogState extends State<ServicesSelectionDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Cancelar'),
+          child: Text(l10n.commonCancel),
         ),
         FilledButton(
           onPressed: () => Navigator.pop(context, _selected.toSet().toList()),
-          child: const Text('Aceptar'),
+          child: Text(l10n.commonAccept),
         ),
       ],
     );

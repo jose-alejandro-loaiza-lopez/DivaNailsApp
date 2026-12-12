@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../domain/entities/appointment.dart';
 import '../../domain/services/stats_calculator.dart';
+import '../../l10n/generated/app_localizations.dart';
 import '../../utils/formatters.dart';
 
 /// Renders the cash report numbers. All values come pre-calculated from
@@ -17,6 +18,7 @@ class StatsSummary extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
     return ListView(
       padding: const EdgeInsets.all(12),
       children: [
@@ -26,9 +28,12 @@ class StatsSummary extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text(
-                  'Total bruto',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                Text(
+                  l10n.summaryTotalGross,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
                 Text(
                   '\$${_money(stats.gross)}',
@@ -48,32 +53,32 @@ class StatsSummary extends StatelessWidget {
             color: theme.colorScheme.primaryContainer,
             borderRadius: BorderRadius.circular(8),
           ),
-          child: const Row(
+          child: Row(
             children: [
               Expanded(
                 flex: 2,
                 child: Text(
-                  'Manicurista',
-                  style: TextStyle(fontWeight: FontWeight.bold),
+                  l10n.headerManicurist,
+                  style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
               ),
               Expanded(
                 flex: 1,
                 child: Text(
-                  'Citas',
-                  style: TextStyle(fontWeight: FontWeight.bold),
+                  l10n.summaryAppointments,
+                  style: const TextStyle(fontWeight: FontWeight.bold),
                   textAlign: TextAlign.center,
                 ),
               ),
               Expanded(
                 flex: 1,
                 child: Text(
-                  'Bruto',
-                  style: TextStyle(fontWeight: FontWeight.bold),
+                  l10n.summaryGross,
+                  style: const TextStyle(fontWeight: FontWeight.bold),
                   textAlign: TextAlign.right,
                 ),
               ),
-              Expanded(
+              const Expanded(
                 flex: 1,
                 child: Text(
                   '%',
@@ -84,8 +89,8 @@ class StatsSummary extends StatelessWidget {
               Expanded(
                 flex: 1,
                 child: Text(
-                  'Ganancia',
-                  style: TextStyle(fontWeight: FontWeight.bold),
+                  l10n.summaryProfit,
+                  style: const TextStyle(fontWeight: FontWeight.bold),
                   textAlign: TextAlign.right,
                 ),
               ),
@@ -158,7 +163,7 @@ class StatsSummary extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Total a pagar',
+                l10n.summaryToPay,
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
@@ -187,7 +192,7 @@ class StatsSummary extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Ganancia del negocio',
+                l10n.summaryBusinessProfit,
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
@@ -212,9 +217,12 @@ class StatsSummary extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Medios de pago',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                Text(
+                  l10n.summaryPaymentMethods,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
                 const SizedBox(height: 12),
                 for (final method in PaymentEntry.allMethods)
@@ -241,9 +249,9 @@ class StatsSummary extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text(
-                      'Total pagado',
-                      style: TextStyle(
+                    Text(
+                      l10n.summaryTotalPaid,
+                      style: const TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.bold,
                       ),
@@ -265,7 +273,7 @@ class StatsSummary extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          'Sin pago',
+                          l10n.summaryUnpaid,
                           style: TextStyle(
                             fontSize: 14,
                             color: theme.colorScheme.error,
@@ -291,7 +299,7 @@ class StatsSummary extends StatelessWidget {
         Center(
           child: FilledButton.icon(
             icon: const Icon(Icons.file_download),
-            label: const Text('Exportar a Excel'),
+            label: Text(l10n.summaryExportExcel),
             onPressed: onExport,
           ),
         ),

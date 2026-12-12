@@ -96,6 +96,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsVerify => 'Verify';
 
   @override
+  String get settingsGoFix => 'Go fix it';
+
+  @override
   String get settingsColumns => 'Record columns';
 
   @override
@@ -121,4 +124,229 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsBuiltWith => 'Built with';
+
+  @override
+  String get headerTime => 'Time';
+
+  @override
+  String get headerClient => 'Client';
+
+  @override
+  String get headerPhone => 'Phone';
+
+  @override
+  String get headerServices => 'Services';
+
+  @override
+  String get headerManicurist => 'Manicurist';
+
+  @override
+  String get headerDescription => 'Description';
+
+  @override
+  String get headerAdditional => 'Additional';
+
+  @override
+  String get headerPayment => 'Payment';
+
+  @override
+  String get headerPrice => 'Price';
+
+  @override
+  String get headerTotal => 'Total';
+
+  @override
+  String get headerAppointments => 'Appointments';
+
+  @override
+  String get headerBirthday => 'Birthday';
+
+  @override
+  String get headerLocation => 'Location';
+
+  @override
+  String get headerName => 'Name';
+
+  @override
+  String get headerLastName => 'Last name';
+
+  @override
+  String get headerProfitPercent => 'Profit %';
+
+  @override
+  String get hintSelectClient => 'Tap to select...';
+
+  @override
+  String get hintSelectServices => 'Tap to select...';
+
+  @override
+  String get hintAssignManicurist => 'Tap to assign...';
+
+  @override
+  String get hintConfigurePayment => 'Tap to configure...';
+
+  @override
+  String get hintSearchClients => 'Search by name, last name or phone...';
+
+  @override
+  String get hintSearchServices => 'Search services...';
+
+  @override
+  String get emptyClients => 'No clients';
+
+  @override
+  String get emptyServices => 'No services';
+
+  @override
+  String get emptyCash => 'No records in this period';
+
+  @override
+  String get emptySearch => 'No results';
+
+  @override
+  String get summaryWeek => 'Week';
+
+  @override
+  String get summaryRange => 'Range';
+
+  @override
+  String get summaryTotalGross => 'Gross total';
+
+  @override
+  String get summaryAppointments => 'Appointments';
+
+  @override
+  String get summaryGross => 'Gross';
+
+  @override
+  String get summaryProfit => 'Profit';
+
+  @override
+  String get summaryToPay => 'Total to pay';
+
+  @override
+  String get summaryBusinessProfit => 'Business profit';
+
+  @override
+  String get summaryPaymentMethods => 'Payment methods';
+
+  @override
+  String get summaryTotalPaid => 'Total paid';
+
+  @override
+  String get summaryUnpaid => 'Unpaid';
+
+  @override
+  String get summaryExportExcel => 'Export to Excel';
+
+  @override
+  String get dateFrom => 'From';
+
+  @override
+  String get dateTo => 'To';
+
+  @override
+  String get today => 'Today';
+
+  @override
+  String get previousDay => 'Previous day';
+
+  @override
+  String get nextDay => 'Next day';
+
+  @override
+  String get goToday => 'Go to today';
+
+  @override
+  String get back21Days => '21 days ago';
+
+  @override
+  String get selectDate => 'Select date';
+
+  @override
+  String get paymentCash => 'Cash';
+
+  @override
+  String get commonNoBirthday => 'No birthday';
+
+  @override
+  String get deleteAppointmentTitle => 'Delete record';
+
+  @override
+  String deleteAppointmentQuestion(Object name) {
+    return 'Delete record for \"$name\"?';
+  }
+
+  @override
+  String get deleteClientTitle => 'Delete client';
+
+  @override
+  String deleteClientQuestion(Object name) {
+    return 'Delete \"$name\"?';
+  }
+
+  @override
+  String get deleteServiceTitle => 'Delete service';
+
+  @override
+  String deleteServiceQuestion(Object name) {
+    return 'Delete \"$name\"?';
+  }
+
+  @override
+  String get deleteManicuristTitle => 'Delete manicurist';
+
+  @override
+  String deleteManicuristQuestion(Object name) {
+    return 'Delete \"$name\"?';
+  }
+
+  @override
+  String get selectClientTitle => 'Select client';
+
+  @override
+  String get selectServicesTitle => 'Select services';
+
+  @override
+  String get selectManicuristTitle => 'Select manicurist';
+
+  @override
+  String get searchServiceHint => 'Search by service name...';
+
+  @override
+  String paymentConfigure(Object amount) {
+    return 'Configure payment - $amount';
+  }
+
+  @override
+  String get paymentRemaining => 'Remaining: ';
+
+  @override
+  String paymentOverpay(Object amount) {
+    return 'Payment exceeds the total by $amount. It will be saved as an overpayment.';
+  }
+
+  @override
+  String get birthdayTitle => 'Birthday';
+
+  @override
+  String get birthdayDay => 'Day';
+
+  @override
+  String get birthdayMonth => 'Month';
+
+  @override
+  String get birthdayInvalid =>
+      'The selected date does not exist in the calendar.';
+
+  @override
+  String clientAppointmentsTitle(Object name) {
+    return 'Appointments for $name';
+  }
+
+  @override
+  String get noAppointments => 'No appointments registered';
+
+  @override
+  String get noServices => 'No services';
 }

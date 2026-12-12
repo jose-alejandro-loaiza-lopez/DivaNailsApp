@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../domain/entities/appointment.dart';
 import '../../domain/services/validators.dart';
+import '../../l10n/generated/app_localizations.dart';
 import '../../utils/formatters.dart';
 
 class PaymentDialog extends StatefulWidget {
@@ -69,9 +70,10 @@ class _PaymentDialogState extends State<PaymentDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final remaining = widget.total - _assignedTotal;
     return AlertDialog(
-      title: Text('Configurar pago - \$${formatPrice(widget.total)}'),
+      title: Text(l10n.paymentConfigure('\$${formatPrice(widget.total)}')),
       content: SizedBox(
         width: 300,
         child: ListView(
@@ -85,7 +87,9 @@ class _PaymentDialogState extends State<PaymentDialog> {
                     SizedBox(
                       width: 120,
                       child: Text(
-                        PaymentEntry.allDisplayNames[i],
+                        _methods[i] == 'efectivo'
+                            ? l10n.paymentCash
+                            : PaymentEntry.allDisplayNames[i],
                         style: const TextStyle(fontSize: 14),
                       ),
                     ),
@@ -127,9 +131,9 @@ class _PaymentDialogState extends State<PaymentDialog> {
             const Divider(),
             Row(
               children: [
-                const Text(
-                  'Restante: ',
-                  style: TextStyle(fontWeight: FontWeight.bold),
+                Text(
+                  l10n.paymentRemaining,
+                  style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
                 Text(
                   '\$${formatPrice(remaining)}',
@@ -146,8 +150,7 @@ class _PaymentDialogState extends State<PaymentDialog> {
               Padding(
                 padding: const EdgeInsets.only(top: 8),
                 child: Text(
-                  'El pago supera el total en \$${formatPrice(-remaining)}. '
-                  'Se guardará como sobrepago.',
+                  l10n.paymentOverpay('\$${formatPrice(-remaining)}'),
                   style: TextStyle(fontSize: 12, color: Colors.orange.shade800),
                 ),
               ),
@@ -157,7 +160,7 @@ class _PaymentDialogState extends State<PaymentDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Cancelar'),
+          child: Text(l10n.commonCancel),
         ),
         FilledButton(
           onPressed: () {
@@ -178,7 +181,7 @@ class _PaymentDialogState extends State<PaymentDialog> {
             }
             Navigator.pop(context, _buildPayments());
           },
-          child: const Text('Aceptar'),
+          child: Text(l10n.commonAccept),
         ),
       ],
     );

@@ -4,7 +4,7 @@
 
 Aplicación de escritorio para la gestión de un spa de uñas. Permite registrar citas, clientes, servicios, manicuristas y generar reportes de caja.
 
-Versión actual: **1.4.0+9**.
+Versión actual: **1.5.0+10**.
 
 ## Tecnologías
 
@@ -47,9 +47,10 @@ flutter analyze
 flutter build windows --release
 ```
 
-La suite automatizada contiene actualmente **116 pruebas** más **2 benchmarks**.
-Las bases de datos de versiones anteriores se abren y actualizan
-automáticamente; no hace falta exportar ni importar manualmente.
+La suite automatizada contiene actualmente **117 pruebas** más **2 benchmarks**.
+Las bases de datos de versiones anteriores se migran automáticamente. Una base
+v2 se reconstruye completamente al esquema normalizado v5 y se eliminan las
+columnas JSON antiguas; no hace falta exportar ni importar manualmente.
 
 ```bash
 flutter test --exclude-tags benchmark
@@ -58,11 +59,11 @@ flutter test --tags benchmark
 
 ### Instalador
 
-Un tag como `v1.4.0` dispara el workflow de Windows para generar un ZIP portable
+Un tag como `v1.5.0` dispara el workflow de Windows para generar un ZIP portable
 y un instalador Inno Setup. La firma se ejecuta automáticamente si los secretos
 del certificado están configurados.
 
 ```powershell
 # Construcción local del instalador (requiere Inno Setup)
-iscc /DMyAppVersion=1.4.0 installer\diva_nails.iss
+iscc /DMyAppVersion=1.5.0 installer\diva_nails.iss
 ```

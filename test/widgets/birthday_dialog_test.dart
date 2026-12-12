@@ -1,3 +1,4 @@
+import 'package:diva_nails/l10n/generated/app_localizations.dart';
 import 'package:diva_nails/screens/clients/birthday_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -5,8 +6,11 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   testWidgets('rejects impossible birthdays', (tester) async {
     await tester.pumpWidget(
-      const MaterialApp(
-        home: Scaffold(body: BirthdayDialog(day: 31, month: 2)),
+      MaterialApp(
+        locale: const Locale('es'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const Scaffold(body: BirthdayDialog(day: 31, month: 2)),
       ),
     );
 
@@ -19,8 +23,11 @@ void main() {
 
   testWidgets('accepts February 29', (tester) async {
     await tester.pumpWidget(
-      const MaterialApp(
-        home: Scaffold(body: BirthdayDialog(day: 29, month: 2)),
+      MaterialApp(
+        locale: const Locale('es'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const Scaffold(body: BirthdayDialog(day: 29, month: 2)),
       ),
     );
 

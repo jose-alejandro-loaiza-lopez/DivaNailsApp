@@ -257,7 +257,11 @@ class _MainScreenState extends State<MainScreen> {
   }
 
   void _onAppDataChanged() {
-    if (_appData.navigateToDate != null) {
+    final requestedTab = _appData.consumeRequestedTab();
+    final dateRequested = _appData.navigateToDate != null;
+    if (requestedTab != null) {
+      setState(() => _currentIndex = requestedTab.clamp(0, 5) as int);
+    } else if (dateRequested) {
       setState(() => _currentIndex = 0);
     }
   }

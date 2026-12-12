@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/generated/app_localizations.dart';
+
 import '../../domain/entities/client.dart';
 
 class ClientSelectionDialog extends StatefulWidget {
@@ -39,16 +41,17 @@ class _ClientSelectionDialogState extends State<ClientSelectionDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return AlertDialog(
-      title: const Text('Seleccionar cliente'),
+      title: Text(l10n.selectClientTitle),
       content: SizedBox(
         width: MediaQuery.of(context).size.width * 0.5,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             TextField(
-              decoration: const InputDecoration(
-                hintText: 'Buscar por nombre, apellido o teléfono...',
+              decoration: InputDecoration(
+                hintText: l10n.hintSearchClients,
                 isDense: true,
                 prefixIcon: Icon(Icons.search),
               ),
@@ -83,7 +86,7 @@ class _ClientSelectionDialogState extends State<ClientSelectionDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Cancelar'),
+          child: Text(l10n.commonCancel),
         ),
       ],
     );

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../../l10n/generated/app_localizations.dart';
+
 import '../../domain/entities/appointment.dart';
 import '../../domain/entities/client.dart';
 import '../../services/app_data.dart';
@@ -45,26 +47,28 @@ class _ClientAppointmentsDialogState extends State<ClientAppointmentsDialog> {
     super.dispose();
   }
 
-  String _daysAgoText(DateTime date) {
+  String _daysAgoText(DateTime date, bool english) {
     final today = TimeConfig.today();
     final difference = today.difference(date).inDays;
-    if (difference == 0) return 'Hoy';
-    if (difference == 1) return 'Ayer';
-    return 'Hace $difference días';
+    if (difference == 0) return english ? 'Today' : 'Hoy';
+    if (difference == 1) return english ? 'Yesterday' : 'Ayer';
+    return english ? '$difference days ago' : 'Hace $difference días';
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
+    final english = Localizations.localeOf(context).languageCode == 'en';
     return AlertDialog(
-      title: Text('Citas de ${widget.client.fullName}'),
+      title: Text(l10n.clientAppointmentsTitle(widget.client.fullName)),
       content: SizedBox(
         width: 450,
         height: 400,
         child: widget.appointments.isEmpty
             ? Center(
                 child: Text(
-                  'Sin citas registradas',
+                  l10n.noAppointments,
                   style: TextStyle(color: theme.hintColor),
                 ),
               )
@@ -75,15 +79,16 @@ class _ClientAppointmentsDialogState extends State<ClientAppointmentsDialog> {
                   final appointment = _ordered[index];
                   final dateText = DateFormat(
                     'd/M/yyyy',
-                    'es',
+                    Localizations.localeOf(context).languageCode,
                   ).format(appointment.date);
                   final servicesText = appointment.serviceEntries
                       .map(
-                        (entry) =>
-                            entry.name.isNotEmpty ? entry.name : 'Servicio',
+                        (entry) => entry.name.isNotEmpty
+                            ? entry.name
+                            : l10n.headerServices,
                       )
                       .join(', ');
-                  final daysAgo = _daysAgoText(appointment.date);
+                  final daysAgo = _daysAgoText(appointment.date, english);
                   return Card(
                     margin: const EdgeInsets.only(bottom: 8),
                     child: ListTile(
@@ -103,7 +108,7 @@ class _ClientAppointmentsDialogState extends State<ClientAppointmentsDialog> {
                       subtitle: Text(
                         servicesText.isNotEmpty
                             ? servicesText
-                            : 'Sin servicios',
+                            : l10n.noServices,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -133,7 +138,7 @@ class _ClientAppointmentsDialogState extends State<ClientAppointmentsDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Cerrar'),
+          child: Text(l10n.commonClose),
         ),
       ],
     );

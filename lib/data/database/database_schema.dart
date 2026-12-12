@@ -2,62 +2,22 @@ import 'dart:convert';
 
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
-/// Current schema version. It must stay in sync with released databases.
-const int kDatabaseVersion = 4;
-
-/// SQL schema and migrations.
+/// Current schema version.
 ///
-/// The base tables keep the exact layout used by previous releases. Version 3
-/// adds normalized child tables for appointment services and payments while
-/// preserving the legacy JSON columns.
+/// Version 5 removes the legacy JSON columns and is reached through a full
+/// rebuild from v2/v3/v4 databases.
+const int kDatabaseVersion = 5;
+
 class DatabaseSchema {
   const DatabaseSchema._();
 
   static Future<void> create(Database db, int version) async {
-    await db.execute('''
-      CREATE TABLE services (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        name TEXT NOT NULL,
-        price REAL NOT NULL
-      )
-    ''');
-    await db.execute('''
-      CREATE TABLE appointments (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        client_name TEXT DEFAULT '',
-        client_id INTEGER,
-        client_phone TEXT DEFAULT '',
-        service_ids TEXT NOT NULL,
-        manicurist_id INTEGER,
-        manicurist_name TEXT DEFAULT '',
-        date TEXT NOT NULL,
-        total_price REAL NOT NULL,
-        payment_data TEXT DEFAULT '[]',
-        time TEXT DEFAULT '',
-        adicional REAL DEFAULT 0.0,
-        descripcion TEXT DEFAULT ''
-      )
-    ''');
-    await db.execute('''
-      CREATE TABLE manicurists (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        name TEXT NOT NULL,
-        profit_percentage REAL DEFAULT 40.0
-      )
-    ''');
-    await db.execute('''
-      CREATE TABLE clients (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        phone TEXT NOT NULL DEFAULT '',
-        name TEXT NOT NULL,
-        last_name TEXT DEFAULT '',
-        birth_day INTEGER,
-        birth_month INTEGER,
-        location TEXT DEFAULT ''
-      )
-    ''');
-    await _createIndexes(db);
+    await db.execute(_createServicesTableSql('services'));
+    await db.execute(_createAppointmentsTableSql('appointments'));
+    await db.execute(_createManicuristsTableSql('manicurists'));
+    await db.execute(_createClientsTableSql('clients'));
     await _createNormalizedTables(db);
+    await _createIndexes(db);
     await _createIntegrityTriggers(db);
   }
 
@@ -66,15 +26,8 @@ class DatabaseSchema {
     int oldVersion,
     int newVersion,
   ) async {
-    if (oldVersion < 2) {
-      await _createIndexes(db);
-    }
-    if (oldVersion < 3) {
-      await _createNormalizedTables(db);
-      await _backfillNormalizedAppointments(db);
-    }
-    if (oldVersion < 4) {
-      await _createIntegrityTriggers(db);
+    if (oldVersion < 5) {
+      await _migrateToV5(db);
     }
   }
 
@@ -88,6 +41,129 @@ class DatabaseSchema {
     });
   }
 
+  /// Rebuilds appointments into the normalized v5 schema.
+  ///
+  /// The operation is atomic thanks to sqflite's upgrade transaction. Data is
+  /// copied from normalized child tables when available; otherwise it is read
+  /// from the legacy JSON columns.
+  static Future<void> _migrateToV5(Database db) async {
+    final tables = await _tableNames(db);
+    if (!tables.contains('appointments')) {
+      await db.execute(_createAppointmentsTableSql('appointments'));
+      await _createNormalizedTables(db);
+      await _createIndexes(db);
+      await _createIntegrityTriggers(db);
+      return;
+    }
+
+    final columns = await _tableColumns(db, 'appointments');
+    final jsonColumns =
+        columns.contains('service_ids') || columns.contains('payment_data');
+    final hasServiceTable = tables.contains('appointment_services');
+    final hasPaymentTable = tables.contains('appointment_payments');
+
+    if (!jsonColumns && hasServiceTable && hasPaymentTable) {
+      await _createIndexes(db);
+      await _createIntegrityTriggers(db);
+      return;
+    }
+
+    await _createNormalizedTables(db, suffix: '_new');
+    await db.execute(_createAppointmentsTableSql('appointments_new'));
+
+    final rows = await db.query('appointments');
+    for (final row in rows) {
+      final appointmentId = row['id'] as int;
+      await db.insert('appointments_new', {
+        'id': appointmentId,
+        'client_name': _value(row, columns, 'client_name', ''),
+        'client_id': _value(row, columns, 'client_id', null),
+        'client_phone': _value(row, columns, 'client_phone', ''),
+        'manicurist_id': _value(row, columns, 'manicurist_id', null),
+        'manicurist_name': _value(row, columns, 'manicurist_name', ''),
+        'date': _value(row, columns, 'date', '1970-01-01'),
+        'total_price': _value(row, columns, 'total_price', 0.0),
+        'time': _value(row, columns, 'time', ''),
+        'adicional': _value(row, columns, 'adicional', 0.0),
+        'descripcion': _value(row, columns, 'descripcion', ''),
+      });
+
+      var services = hasServiceTable
+          ? await db.query(
+              'appointment_services',
+              where: 'appointment_id = ?',
+              whereArgs: [appointmentId],
+            )
+          : <Map<String, Object?>>[];
+      var payments = hasPaymentTable
+          ? await db.query(
+              'appointment_payments',
+              where: 'appointment_id = ?',
+              whereArgs: [appointmentId],
+            )
+          : <Map<String, Object?>>[];
+
+      if (services.isEmpty && jsonColumns) {
+        services = _decodeLegacyList(row['service_ids']);
+      }
+      if (payments.isEmpty && jsonColumns) {
+        payments = _decodeLegacyList(row['payment_data']);
+      }
+
+      for (final service in services) {
+        await db.insert('appointment_services_new', {
+          'appointment_id': appointmentId,
+          'service_id': _asInt(service['service_id']),
+          'name': _asText(service['name']),
+          'price': _asDouble(service['price']),
+        });
+      }
+      for (final payment in payments) {
+        await db.insert('appointment_payments_new', {
+          'appointment_id': appointmentId,
+          'method': _asText(payment['method']),
+          'amount': _asDouble(payment['amount']),
+        });
+      }
+    }
+
+    await db.execute('DROP TABLE IF EXISTS appointment_services');
+    await db.execute('DROP TABLE IF EXISTS appointment_payments');
+    await db.execute('DROP TABLE IF EXISTS appointments');
+    await db.execute('ALTER TABLE appointments_new RENAME TO appointments');
+    await db.execute(
+      'ALTER TABLE appointment_services_new RENAME TO appointment_services',
+    );
+    await db.execute(
+      'ALTER TABLE appointment_payments_new RENAME TO appointment_payments',
+    );
+
+    await _createIndexes(db);
+    await _createIntegrityTriggers(db);
+  }
+
+  static Future<Set<String>> _tableNames(DatabaseExecutor db) async {
+    final rows = await db.rawQuery(
+      "SELECT name FROM sqlite_master WHERE type = 'table'",
+    );
+    return rows.map((row) => row['name'] as String).toSet();
+  }
+
+  static Future<Set<String>> _tableColumns(
+    DatabaseExecutor db,
+    String table,
+  ) async {
+    final rows = await db.rawQuery('PRAGMA table_info($table)');
+    return rows.map((row) => row['name'] as String).toSet();
+  }
+
+  static dynamic _value(
+    Map<String, Object?> row,
+    Set<String> columns,
+    String column,
+    dynamic fallback,
+  ) => columns.contains(column) ? row[column] : fallback;
+
   static Future<void> _createIndexes(DatabaseExecutor db) async {
     await db.execute(
       'CREATE INDEX IF NOT EXISTS idx_appointments_date ON appointments(date)',
@@ -100,85 +176,28 @@ class DatabaseSchema {
     );
   }
 
-  static Future<void> _createNormalizedTables(DatabaseExecutor db) async {
-    await db.execute('''
-      CREATE TABLE IF NOT EXISTS appointment_services (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        appointment_id INTEGER NOT NULL,
-        service_id INTEGER,
-        name TEXT DEFAULT '',
-        price REAL NOT NULL DEFAULT 0
-      )
-    ''');
-    await db.execute('''
-      CREATE TABLE IF NOT EXISTS appointment_payments (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        appointment_id INTEGER NOT NULL,
-        method TEXT DEFAULT '',
-        amount REAL NOT NULL DEFAULT 0
-      )
-    ''');
+  static Future<void> _createNormalizedTables(
+    DatabaseExecutor db, {
+    String suffix = '',
+  }) async {
     await db.execute(
-      'CREATE INDEX IF NOT EXISTS idx_appointment_services_appointment '
-      'ON appointment_services(appointment_id)',
+      _createServiceEntriesTableSql('appointment_services$suffix'),
     );
     await db.execute(
-      'CREATE INDEX IF NOT EXISTS idx_appointment_payments_appointment '
-      'ON appointment_payments(appointment_id)',
+      _createPaymentEntriesTableSql('appointment_payments$suffix'),
     );
-  }
-
-  /// Copies the legacy JSON columns into the normalized child tables.
-  ///
-  /// Malformed JSON is ignored; the legacy columns remain as the source of
-  /// truth fallback for older or partially written rows.
-  static Future<void> _backfillNormalizedAppointments(
-    DatabaseExecutor db,
-  ) async {
-    final serviceCountRow = await db.rawQuery(
-      'SELECT COUNT(*) AS cnt FROM appointment_services',
-    );
-    final paymentCountRow = await db.rawQuery(
-      'SELECT COUNT(*) AS cnt FROM appointment_payments',
-    );
-    final backfillServices = (serviceCountRow.first['cnt'] as int) == 0;
-    final backfillPayments = (paymentCountRow.first['cnt'] as int) == 0;
-    if (!backfillServices && !backfillPayments) return;
-
-    final rows = await db.query(
-      'appointments',
-      columns: ['id', 'service_ids', 'payment_data'],
-    );
-    for (final row in rows) {
-      final appointmentId = _asInt(row['id']);
-      if (appointmentId == 0) continue;
-
-      if (backfillServices) {
-        for (final entry in _decodeLegacyList(row['service_ids'])) {
-          await db.insert('appointment_services', {
-            'appointment_id': appointmentId,
-            'service_id': _asInt(entry['service_id']),
-            'name': _asText(entry['name']),
-            'price': _asDouble(entry['price']),
-          });
-        }
-      }
-
-      if (backfillPayments) {
-        for (final entry in _decodeLegacyList(row['payment_data'])) {
-          await db.insert('appointment_payments', {
-            'appointment_id': appointmentId,
-            'method': _asText(entry['method']),
-            'amount': _asDouble(entry['amount']),
-          });
-        }
-      }
+    if (suffix.isEmpty) {
+      await db.execute(
+        'CREATE INDEX IF NOT EXISTS idx_appointment_services_appointment '
+        'ON appointment_services(appointment_id)',
+      );
+      await db.execute(
+        'CREATE INDEX IF NOT EXISTS idx_appointment_payments_appointment '
+        'ON appointment_payments(appointment_id)',
+      );
     }
   }
 
-  /// Applies database-level guards for values that must never be negative.
-  ///
-  /// Existing historical rows are not modified; only new writes are blocked.
   static Future<void> _createIntegrityTriggers(DatabaseExecutor db) async {
     await db.execute('''
       CREATE TRIGGER IF NOT EXISTS trg_appointment_services_insert_non_negative
@@ -230,11 +249,6 @@ class DatabaseSchema {
     ''');
   }
 
-  /// Recreates a missing `clients` table in old/corrupt installations.
-  ///
-  /// If a previous migration copied the data into `clients_new` but crashed
-  /// before renaming it, the copied table is recovered instead of creating an
-  /// empty table. This prevents losing the client catalog.
   static Future<void> repairClientsTable(DatabaseExecutor db) async {
     await db.execute('DROP TABLE IF EXISTS clients_old');
     try {
@@ -258,11 +272,6 @@ class DatabaseSchema {
     await db.execute(_createClientsTableSql('clients'));
   }
 
-  /// Migrates legacy `clients` tables to the current schema.
-  ///
-  /// Some historical builds created `phone` as NOT NULL or did not have the
-  /// `last_name` column. The copy uses explicit columns so both layouts are
-  /// accepted and no data is lost.
   static Future<void> migrateClientsSchema(DatabaseExecutor db) async {
     List<Map<String, dynamic>> info;
     try {
@@ -287,9 +296,6 @@ class DatabaseSchema {
       'location',
     };
     final missingRequiredColumns = !requiredColumns.every(columns.contains);
-    // A NOT NULL phone without a default comes from an old schema. The
-    // current schema also uses NOT NULL, but defines a default, so it is not
-    // rebuilt on every application start.
     final legacyNotNullPhone =
         phoneColumn['notnull'] == 1 && phoneColumn['dflt_value'] == null;
     if (!missingRequiredColumns && !legacyNotNullPhone) return;
@@ -338,6 +344,62 @@ class DatabaseSchema {
     await db.execute('DROP TABLE clients');
     await db.execute('ALTER TABLE clients_new RENAME TO clients');
   }
+
+  static String _createServicesTableSql(String name) =>
+      '''
+    CREATE TABLE $name (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL,
+      price REAL NOT NULL
+    )
+  ''';
+
+  static String _createAppointmentsTableSql(String name) =>
+      '''
+    CREATE TABLE $name (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      client_name TEXT DEFAULT '',
+      client_id INTEGER,
+      client_phone TEXT DEFAULT '',
+      manicurist_id INTEGER,
+      manicurist_name TEXT DEFAULT '',
+      date TEXT NOT NULL,
+      total_price REAL NOT NULL,
+      time TEXT DEFAULT '',
+      adicional REAL DEFAULT 0.0,
+      descripcion TEXT DEFAULT ''
+    )
+  ''';
+
+  static String _createManicuristsTableSql(String name) =>
+      '''
+    CREATE TABLE $name (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL,
+      profit_percentage REAL DEFAULT 40.0
+    )
+  ''';
+
+  static String _createServiceEntriesTableSql(String name) =>
+      '''
+    CREATE TABLE IF NOT EXISTS $name (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      appointment_id INTEGER NOT NULL,
+      service_id INTEGER,
+      name TEXT DEFAULT '',
+      price REAL NOT NULL DEFAULT 0
+    )
+  ''';
+
+  static String _createPaymentEntriesTableSql(String name) =>
+      '''
+    CREATE TABLE IF NOT EXISTS $name (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      appointment_id INTEGER NOT NULL,
+      method TEXT DEFAULT '',
+      amount REAL NOT NULL DEFAULT 0
+    )
+  ''';
 
   static String _createClientsTableSql(String tableName) =>
       '''

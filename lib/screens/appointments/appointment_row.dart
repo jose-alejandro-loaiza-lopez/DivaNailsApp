@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../domain/services/validators.dart';
+import '../../l10n/generated/app_localizations.dart';
 import '../../utils/error_handler.dart';
 import '../../utils/formatters.dart';
 import 'appointment_controllers.dart';
@@ -85,6 +86,7 @@ class AppointmentRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
     final bg = isNewRow
         ? theme.colorScheme.surfaceContainerLow
         : (even ? theme.colorScheme.surface : Colors.transparent);
@@ -103,7 +105,7 @@ class AppointmentRow extends StatelessWidget {
           const SizedBox(width: appointmentDividerWidth),
           _fixedTapCell(
             controllers.clientName,
-            'Toca para seleccionar...',
+            l10n.hintSelectClient,
             clienteW,
             theme,
             readOnly ? null : onTapClient,
@@ -114,7 +116,7 @@ class AppointmentRow extends StatelessWidget {
           const SizedBox(width: appointmentDividerWidth),
           _fixedTapCell(
             controllers.servicesText,
-            'Toca para seleccionar...',
+            l10n.hintSelectServices,
             serviciosW,
             theme,
             readOnly ? null : onTapServices,
@@ -123,7 +125,7 @@ class AppointmentRow extends StatelessWidget {
           const SizedBox(width: appointmentDividerWidth),
           _fixedTapCell(
             controllers.manicuristName,
-            'Toca para asignar...',
+            l10n.hintAssignManicurist,
             manW,
             theme,
             readOnly ? null : onTapManicurist,
@@ -141,6 +143,7 @@ class AppointmentRow extends StatelessWidget {
             theme,
             onTapPayment,
             hasPaymentError,
+            l10n.hintConfigurePayment,
           ),
           const SizedBox(width: appointmentDividerWidth),
           _fixedPriceCell(
@@ -332,11 +335,12 @@ class AppointmentRow extends StatelessWidget {
     ThemeData theme,
     VoidCallback? onTap,
     bool hasError,
+    String hint,
   ) {
     return ValueListenableBuilder<double>(
       valueListenable: widthNotifier,
       builder: (context, width, _) {
-        final displayText = text.isEmpty ? 'Toca para configurar...' : text;
+        final displayText = text.isEmpty ? hint : text;
         final isHint = text.isEmpty;
         return Semantics(
           button: onTap != null,

@@ -16,14 +16,14 @@ Se implementó el backlog de alta prioridad y la mayor parte del resto:
 - `copyWith` con limpieza explícita de `clientId`/`manicuristId`.
 - CSV con escaping completo y mitigación de fórmulas.
 - `Money` en centavos para cálculos financieros.
-- Esquema SQLite v3 con tablas normalizadas y fallback al JSON legado.
+- Esquema SQLite v5 con tablas normalizadas, migración completa desde v2 y eliminación del JSON legado.
 - Escrituras omitidas cuando una fila no cambió.
 - Actualizaciones SQLite condicionales y menos recorridos de citas.
 - Eventos por dominio, caché de catálogos, lecturas en paralelo y request IDs.
 - Backups consistentes con `VACUUM INTO`, verificación y restauración.
 - Migración de `clients` transaccional con recuperación de interrupciones.
 - CI de Windows, pruebas de integración y pruebas de widgets.
-- Suite ampliada a **116 pruebas** + **2 benchmarks**.
+- Suite ampliada a **117 pruebas** + **2 benchmarks**.
 - Validaciones de negocio:
   - adicional negativo rechazado;
   - pagos negativos rechazados y sobrepago permitido con aviso;
@@ -50,11 +50,11 @@ Se implementó el backlog de alta prioridad y la mayor parte del resto:
 - Eliminación de los shims de `lib/models/`.
 - Política de privacidad (`PRIVACY.md`), validación de rutas y errores técnicos
   secundarios.
-- Cobertura de 81% con umbral de 70% en CI.
+- Cobertura de 76% con umbral de 75% en CI.
 - Pruebas de widget, concurrencia, golden y triggers.
 - Instalador Inno Setup, ZIP portable, workflow de tags, firma opcional y
   publicación automática de releases.
-- Localización base español/inglés con selector de idioma.
+- Localización base español/inglés con selector de idioma, navegación, encabezados, Caja, Ajustes y mensajes dinámicos.
 
 Pendiente o recomendado para siguientes iteraciones:
 
@@ -64,8 +64,7 @@ Pendiente o recomendado para siguientes iteraciones:
 - Cifrado de BD/backups: descartado explícitamente por decisión de producto.
 - Retención/carpeta configurable de backups: descartado.
 - Benchmarks de UI completa a gran escala: descartado.
-- Normalización para eliminar columnas JSON: explicado, no implementado en esta
-  iteración.
+- Migración completa v2 → v5 que elimina las columnas JSON antiguas.
 
 
 
@@ -74,7 +73,7 @@ Pendiente o recomendado para siguientes iteraciones:
 ## 1. Resumen ejecutivo
 
 La aplicación está en buen estado: es funcional, offline, con arquitectura por
-capas, repositorios, servicios de aplicación y **116 pruebas automatizadas** más
+capas, repositorios, servicios de aplicación y **117 pruebas automatizadas** más
 **2 benchmarks**. La base de datos conserva compatibilidad y existe cobertura
 para migraciones.
 

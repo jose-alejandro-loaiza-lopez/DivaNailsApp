@@ -253,6 +253,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
     }
   }
 
+  int _correctionTab(IntegrityReport report) {
+    final text = report.errors.join(' ').toLowerCase();
+    if (text.contains('client_id')) return 1;
+    if (text.contains('manicurista')) return 3;
+    return 0;
+  }
+
   Future<void> _runIntegrityCheck() async {
     try {
       final report = await _integrity.check();
@@ -297,9 +304,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
           ),
           actions: [
+            if (report.errors.isNotEmpty || report.warnings.isNotEmpty)
+              FilledButton(
+                onPressed: () {
+                  Navigator.pop(ctx);
+                  _appData.requestTab(_correctionTab(report));
+                },
+                child: Text(l10n.settingsGoFix),
+              ),
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: const Text('Cerrar'),
+              child: Text(l10n.commonClose),
             ),
           ],
         ),

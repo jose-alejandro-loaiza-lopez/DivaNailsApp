@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../l10n/generated/app_localizations.dart';
 import '../services/time_config.dart';
 
 class DateNavigationBar extends StatelessWidget {
@@ -21,19 +22,22 @@ class DateNavigationBar extends StatelessWidget {
     this.onTapDate,
   });
 
-  String _daysAgoText(DateTime today) {
+  String _daysAgoText(DateTime today, bool english) {
     final diff = today.difference(selectedDate).inDays;
-    if (diff == 0) return 'Hoy';
-    if (diff == 1) return 'Ayer';
-    if (diff > 1) return 'Hace $diff días';
+    if (diff == 0) return english ? 'Today' : 'Hoy';
+    if (diff == 1) return english ? 'Yesterday' : 'Ayer';
+    if (diff > 1) return english ? '$diff days ago' : 'Hace $diff días';
     final abs = diff.abs();
-    if (abs == 1) return 'Mañana';
-    return 'En $abs días';
+    if (abs == 1) return english ? 'Tomorrow' : 'Mañana';
+    return english ? 'In $abs days' : 'En $abs días';
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
+    final locale = Localizations.localeOf(context).languageCode;
+    final isEnglish = locale == 'en';
     final today = TimeConfig.today();
     final isToday =
         selectedDate.year == today.year &&
@@ -49,23 +53,26 @@ class DateNavigationBar extends StatelessWidget {
             IconButton(
               icon: const Icon(Icons.skip_previous),
               onPressed: onJumpBack21Days,
-              tooltip: 'Hace 21 días',
+              tooltip: l10n.back21Days,
             ),
           IconButton(
             icon: const Icon(Icons.chevron_left),
             onPressed: onPreviousDay,
-            tooltip: 'Día anterior',
+            tooltip: l10n.previousDay,
           ),
           Expanded(
             child: Semantics(
               button: onTapDate != null,
-              label: 'Seleccionar fecha',
+              label: l10n.selectDate,
               child: GestureDetector(
                 onTap: onTapDate,
                 child: Text(
                   isToday
-                      ? 'Hoy - ${DateFormat('EEEE d/M/yyyy', 'es').format(selectedDate)}'
-                      : DateFormat('EEEE d/M/yyyy', 'es').format(selectedDate),
+                      ? '${l10n.today} - ${DateFormat('EEEE d/M/yyyy', locale).format(selectedDate)}'
+                      : DateFormat(
+                          'EEEE d/M/yyyy',
+                          locale,
+                        ).format(selectedDate),
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                     fontSize: 16,
@@ -78,7 +85,7 @@ class DateNavigationBar extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(right: 8),
             child: Text(
-              _daysAgoText(today),
+              _daysAgoText(today, isEnglish),
               style: TextStyle(
                 fontSize: 13,
                 color: theme.colorScheme.onSurfaceVariant,
@@ -88,13 +95,13 @@ class DateNavigationBar extends StatelessWidget {
           IconButton(
             icon: const Icon(Icons.chevron_right),
             onPressed: onNextDay,
-            tooltip: 'Día siguiente',
+            tooltip: l10n.nextDay,
           ),
           if (onGoToToday != null)
             IconButton(
               icon: const Icon(Icons.today),
               onPressed: onGoToToday,
-              tooltip: 'Ir a hoy',
+              tooltip: l10n.goToday,
             ),
         ],
       ),

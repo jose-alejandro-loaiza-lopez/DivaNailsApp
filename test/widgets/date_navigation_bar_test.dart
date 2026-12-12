@@ -1,3 +1,4 @@
+import 'package:diva_nails/l10n/generated/app_localizations.dart';
 import 'package:diva_nails/widgets/date_navigation_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -19,6 +20,9 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('es'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: DateNavigationBar(
             selectedDate: DateTime(2024, 6, 1),

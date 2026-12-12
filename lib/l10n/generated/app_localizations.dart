@@ -272,6 +272,12 @@ abstract class AppLocalizations {
   /// **'Verificar'**
   String get settingsVerify;
 
+  /// No description provided for @settingsGoFix.
+  ///
+  /// In es, this message translates to:
+  /// **'Ir a corregir'**
+  String get settingsGoFix;
+
   /// No description provided for @settingsColumns.
   ///
   /// In es, this message translates to:
@@ -325,6 +331,426 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Desarrollado con'**
   String get settingsBuiltWith;
+
+  /// No description provided for @headerTime.
+  ///
+  /// In es, this message translates to:
+  /// **'Hora'**
+  String get headerTime;
+
+  /// No description provided for @headerClient.
+  ///
+  /// In es, this message translates to:
+  /// **'Cliente'**
+  String get headerClient;
+
+  /// No description provided for @headerPhone.
+  ///
+  /// In es, this message translates to:
+  /// **'Teléfono'**
+  String get headerPhone;
+
+  /// No description provided for @headerServices.
+  ///
+  /// In es, this message translates to:
+  /// **'Servicios'**
+  String get headerServices;
+
+  /// No description provided for @headerManicurist.
+  ///
+  /// In es, this message translates to:
+  /// **'Manicurista'**
+  String get headerManicurist;
+
+  /// No description provided for @headerDescription.
+  ///
+  /// In es, this message translates to:
+  /// **'Descripción'**
+  String get headerDescription;
+
+  /// No description provided for @headerAdditional.
+  ///
+  /// In es, this message translates to:
+  /// **'Adicional'**
+  String get headerAdditional;
+
+  /// No description provided for @headerPayment.
+  ///
+  /// In es, this message translates to:
+  /// **'Pago'**
+  String get headerPayment;
+
+  /// No description provided for @headerPrice.
+  ///
+  /// In es, this message translates to:
+  /// **'Precio'**
+  String get headerPrice;
+
+  /// No description provided for @headerTotal.
+  ///
+  /// In es, this message translates to:
+  /// **'Total'**
+  String get headerTotal;
+
+  /// No description provided for @headerAppointments.
+  ///
+  /// In es, this message translates to:
+  /// **'Citas'**
+  String get headerAppointments;
+
+  /// No description provided for @headerBirthday.
+  ///
+  /// In es, this message translates to:
+  /// **'Cumpleaños'**
+  String get headerBirthday;
+
+  /// No description provided for @headerLocation.
+  ///
+  /// In es, this message translates to:
+  /// **'Ubicación'**
+  String get headerLocation;
+
+  /// No description provided for @headerName.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre'**
+  String get headerName;
+
+  /// No description provided for @headerLastName.
+  ///
+  /// In es, this message translates to:
+  /// **'Apellido'**
+  String get headerLastName;
+
+  /// No description provided for @headerProfitPercent.
+  ///
+  /// In es, this message translates to:
+  /// **'Ganancia %'**
+  String get headerProfitPercent;
+
+  /// No description provided for @hintSelectClient.
+  ///
+  /// In es, this message translates to:
+  /// **'Toca para seleccionar...'**
+  String get hintSelectClient;
+
+  /// No description provided for @hintSelectServices.
+  ///
+  /// In es, this message translates to:
+  /// **'Toca para seleccionar...'**
+  String get hintSelectServices;
+
+  /// No description provided for @hintAssignManicurist.
+  ///
+  /// In es, this message translates to:
+  /// **'Toca para asignar...'**
+  String get hintAssignManicurist;
+
+  /// No description provided for @hintConfigurePayment.
+  ///
+  /// In es, this message translates to:
+  /// **'Toca para configurar...'**
+  String get hintConfigurePayment;
+
+  /// No description provided for @hintSearchClients.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar por nombre, apellido o teléfono...'**
+  String get hintSearchClients;
+
+  /// No description provided for @hintSearchServices.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar servicios...'**
+  String get hintSearchServices;
+
+  /// No description provided for @emptyClients.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin clientes'**
+  String get emptyClients;
+
+  /// No description provided for @emptyServices.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin servicios'**
+  String get emptyServices;
+
+  /// No description provided for @emptyCash.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin registros en el período'**
+  String get emptyCash;
+
+  /// No description provided for @emptySearch.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin resultados'**
+  String get emptySearch;
+
+  /// No description provided for @summaryWeek.
+  ///
+  /// In es, this message translates to:
+  /// **'Semana'**
+  String get summaryWeek;
+
+  /// No description provided for @summaryRange.
+  ///
+  /// In es, this message translates to:
+  /// **'Rango'**
+  String get summaryRange;
+
+  /// No description provided for @summaryTotalGross.
+  ///
+  /// In es, this message translates to:
+  /// **'Total bruto'**
+  String get summaryTotalGross;
+
+  /// No description provided for @summaryAppointments.
+  ///
+  /// In es, this message translates to:
+  /// **'Citas'**
+  String get summaryAppointments;
+
+  /// No description provided for @summaryGross.
+  ///
+  /// In es, this message translates to:
+  /// **'Bruto'**
+  String get summaryGross;
+
+  /// No description provided for @summaryProfit.
+  ///
+  /// In es, this message translates to:
+  /// **'Ganancia'**
+  String get summaryProfit;
+
+  /// No description provided for @summaryToPay.
+  ///
+  /// In es, this message translates to:
+  /// **'Total a pagar'**
+  String get summaryToPay;
+
+  /// No description provided for @summaryBusinessProfit.
+  ///
+  /// In es, this message translates to:
+  /// **'Ganancia del negocio'**
+  String get summaryBusinessProfit;
+
+  /// No description provided for @summaryPaymentMethods.
+  ///
+  /// In es, this message translates to:
+  /// **'Medios de pago'**
+  String get summaryPaymentMethods;
+
+  /// No description provided for @summaryTotalPaid.
+  ///
+  /// In es, this message translates to:
+  /// **'Total pagado'**
+  String get summaryTotalPaid;
+
+  /// No description provided for @summaryUnpaid.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin pago'**
+  String get summaryUnpaid;
+
+  /// No description provided for @summaryExportExcel.
+  ///
+  /// In es, this message translates to:
+  /// **'Exportar a Excel'**
+  String get summaryExportExcel;
+
+  /// No description provided for @dateFrom.
+  ///
+  /// In es, this message translates to:
+  /// **'Desde'**
+  String get dateFrom;
+
+  /// No description provided for @dateTo.
+  ///
+  /// In es, this message translates to:
+  /// **'Hasta'**
+  String get dateTo;
+
+  /// No description provided for @today.
+  ///
+  /// In es, this message translates to:
+  /// **'Hoy'**
+  String get today;
+
+  /// No description provided for @previousDay.
+  ///
+  /// In es, this message translates to:
+  /// **'Día anterior'**
+  String get previousDay;
+
+  /// No description provided for @nextDay.
+  ///
+  /// In es, this message translates to:
+  /// **'Día siguiente'**
+  String get nextDay;
+
+  /// No description provided for @goToday.
+  ///
+  /// In es, this message translates to:
+  /// **'Ir a hoy'**
+  String get goToday;
+
+  /// No description provided for @back21Days.
+  ///
+  /// In es, this message translates to:
+  /// **'Hace 21 días'**
+  String get back21Days;
+
+  /// No description provided for @selectDate.
+  ///
+  /// In es, this message translates to:
+  /// **'Seleccionar fecha'**
+  String get selectDate;
+
+  /// No description provided for @paymentCash.
+  ///
+  /// In es, this message translates to:
+  /// **'Efectivo'**
+  String get paymentCash;
+
+  /// No description provided for @commonNoBirthday.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin cumpleaños'**
+  String get commonNoBirthday;
+
+  /// No description provided for @deleteAppointmentTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar registro'**
+  String get deleteAppointmentTitle;
+
+  /// No description provided for @deleteAppointmentQuestion.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Eliminar registro de \"{name}\"?'**
+  String deleteAppointmentQuestion(Object name);
+
+  /// No description provided for @deleteClientTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar cliente'**
+  String get deleteClientTitle;
+
+  /// No description provided for @deleteClientQuestion.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Eliminar a \"{name}\"?'**
+  String deleteClientQuestion(Object name);
+
+  /// No description provided for @deleteServiceTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar servicio'**
+  String get deleteServiceTitle;
+
+  /// No description provided for @deleteServiceQuestion.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Eliminar \"{name}\"?'**
+  String deleteServiceQuestion(Object name);
+
+  /// No description provided for @deleteManicuristTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar manicurista'**
+  String get deleteManicuristTitle;
+
+  /// No description provided for @deleteManicuristQuestion.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Eliminar a \"{name}\"?'**
+  String deleteManicuristQuestion(Object name);
+
+  /// No description provided for @selectClientTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Seleccionar cliente'**
+  String get selectClientTitle;
+
+  /// No description provided for @selectServicesTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Seleccionar servicios'**
+  String get selectServicesTitle;
+
+  /// No description provided for @selectManicuristTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Seleccionar manicurista'**
+  String get selectManicuristTitle;
+
+  /// No description provided for @searchServiceHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar por nombre del servicio...'**
+  String get searchServiceHint;
+
+  /// No description provided for @paymentConfigure.
+  ///
+  /// In es, this message translates to:
+  /// **'Configurar pago - {amount}'**
+  String paymentConfigure(Object amount);
+
+  /// No description provided for @paymentRemaining.
+  ///
+  /// In es, this message translates to:
+  /// **'Restante: '**
+  String get paymentRemaining;
+
+  /// No description provided for @paymentOverpay.
+  ///
+  /// In es, this message translates to:
+  /// **'El pago supera el total en {amount}. Se guardará como sobrepago.'**
+  String paymentOverpay(Object amount);
+
+  /// No description provided for @birthdayTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Cumpleaños'**
+  String get birthdayTitle;
+
+  /// No description provided for @birthdayDay.
+  ///
+  /// In es, this message translates to:
+  /// **'Día'**
+  String get birthdayDay;
+
+  /// No description provided for @birthdayMonth.
+  ///
+  /// In es, this message translates to:
+  /// **'Mes'**
+  String get birthdayMonth;
+
+  /// No description provided for @birthdayInvalid.
+  ///
+  /// In es, this message translates to:
+  /// **'La fecha seleccionada no existe en el calendario.'**
+  String get birthdayInvalid;
+
+  /// No description provided for @clientAppointmentsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Citas de {name}'**
+  String clientAppointmentsTitle(Object name);
+
+  /// No description provided for @noAppointments.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin citas registradas'**
+  String get noAppointments;
+
+  /// No description provided for @noServices.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin servicios'**
+  String get noServices;
 }
 
 class _AppLocalizationsDelegate

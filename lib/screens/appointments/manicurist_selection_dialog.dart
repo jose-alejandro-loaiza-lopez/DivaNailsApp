@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/generated/app_localizations.dart';
+
 import '../../domain/entities/manicurist.dart';
 
 class ManicuristSelectionDialog extends StatefulWidget {
@@ -27,8 +29,9 @@ class _ManicuristSelectionDialogState extends State<ManicuristSelectionDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return AlertDialog(
-      title: const Text('Seleccionar manicurista'),
+      title: Text(l10n.selectManicuristTitle),
       content: SizedBox(
         width: MediaQuery.of(context).size.width * 0.5,
         child: Column(
@@ -59,11 +62,11 @@ class _ManicuristSelectionDialogState extends State<ManicuristSelectionDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context, -1),
-          child: const Text('Cancelar'),
+          child: Text(l10n.commonCancel),
         ),
         FilledButton(
           onPressed: () => Navigator.pop(context, _selected),
-          child: const Text('Aceptar'),
+          child: Text(l10n.commonAccept),
         ),
       ],
     );

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/generated/app_localizations.dart';
+
 class AppointmentHeaderRow extends StatelessWidget {
   final ValueNotifier<double> horaW,
       clienteW,
@@ -32,6 +34,7 @@ class AppointmentHeaderRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
     return Container(
       decoration: BoxDecoration(
         color: theme.colorScheme.primaryContainer,
@@ -41,23 +44,23 @@ class AppointmentHeaderRow extends StatelessWidget {
       ),
       child: Row(
         children: [
-          _hFixed('Hora', horaW, theme),
+          _hFixed(l10n.headerTime, horaW, theme),
           _div(0, theme),
-          _hFixed('Cliente', clienteW, theme),
+          _hFixed(l10n.headerClient, clienteW, theme),
           _div(1, theme),
-          _hFixed('Teléfono', telW, theme),
+          _hFixed(l10n.headerPhone, telW, theme),
           _div(2, theme),
-          _hFixed('Servicios', serviciosW, theme),
+          _hFixed(l10n.headerServices, serviciosW, theme),
           _div(3, theme),
-          _hFixed('Manicurista', manW, theme),
+          _hFixed(l10n.headerManicurist, manW, theme),
           _div(4, theme),
-          _hFixed('Descripción', descW, theme),
+          _hFixed(l10n.headerDescription, descW, theme),
           _div(5, theme),
-          _hFixed('Adicional', adicW, theme),
+          _hFixed(l10n.headerAdditional, adicW, theme),
           _div(6, theme),
-          _hFixed('Pago', pagoW, theme),
+          _hFixed(l10n.headerPayment, pagoW, theme),
           _div(7, theme),
-          _hFixed('Total', totalW, theme),
+          _hFixed(l10n.headerTotal, totalW, theme),
           _div(8, theme),
           const SizedBox(width: 36),
         ],

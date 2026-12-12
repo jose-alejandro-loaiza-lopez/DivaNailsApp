@@ -53,16 +53,15 @@ screens ──▶ application ──▶ domain ◀── data
 La aplicación conserva el archivo `diva_nails.db` y las tablas históricas. El
 esquema se actualiza en sitio, sin exportar ni formatear la base:
 
-- La versión de esquema actual es `4`.
+- La versión de esquema actual es `5`.
 - Las tablas y columnas originales (`appointments`, `clients`, `services`,
-  `manicurists`) se mantienen intactas.
-- La versión 3 añade `appointment_services` y `appointment_payments` para
-  normalizar servicios y pagos. Los datos se copian desde el JSON legado
-  (`service_ids`, `payment_data`) durante la migración.
-- La versión 4 añade triggers que bloquean importes negativos en las tablas
-  normalizadas y en `appointments.adicional`; no modifica filas históricas.
-- Las columnas JSON legadas se siguen escribiendo y se usan como fallback si
-  una cita antigua aún no tiene filas normalizadas.
+  `manicurists`) se mantienen, pero `appointments` ya **no contiene**
+  `service_ids` ni `payment_data`.
+- La migración v5 reconstruye `appointments`, `appointment_services` y
+  `appointment_payments` en una transacción, copia los datos desde el JSON de
+  v2 o desde las tablas normalizadas de v3/v4, y elimina el esquema anterior.
+- La versión 4 añadió triggers que bloquean importes negativos; v5 los recrea
+  después del rebuild.
 - Se conservan `onCreate`, `onUpgrade`, la reparación de `clients` y los
   índices de `appointments`.
 - La migración de `clients` es más robusta: copia columnas explícitas, por lo
@@ -83,10 +82,10 @@ con una versión mucho más antigua de la app no está garantizado (downgrade).
 
 ## Estado actual
 
-- Versión de aplicación: `1.4.0+9`.
-- Versión de esquema SQLite: `4`.
-- Suite automatizada: **116 pruebas** + **2 benchmarks** de rendimiento.
-- Cobertura de líneas: ~81% (umbral de CI: 70%).
+- Versión de aplicación: `1.5.0+10`.
+- Versión de esquema SQLite: `5`.
+- Suite automatizada: **117 pruebas** + **2 benchmarks** de rendimiento.
+- Cobertura de líneas: ~76% (umbral de CI: 75%).
 - Integración continua: workflow de Windows en `.github/workflows/windows.yml`.
 - Registro de fallos operativos: `<carpeta de la BD>/logs/errors.log`.
 - Revisión técnica y backlog priorizado: [APP_REVIEW.md](APP_REVIEW.md).
@@ -188,9 +187,10 @@ recibiendo `double` para no romper los widgets existentes.
 
 ## Localización
 
-- `lib/l10n/app_es.arb` y `app_en.arb` contienen los textos de la navegación,
-  títulos y acciones comunes.
+- `lib/l10n/app_es.arb` y `app_en.arb` contienen navegación, títulos, acciones
+  comunes, encabezados de tablas, Caja y Ajustes.
 - `LocaleService` persiste el idioma y Ajustes permite cambiarlo.
+- `TranslationService` traduce mensajes dinámicos de validación y notificaciones.
 - La migración del resto de textos específicos de pantalla queda como tarea
   incremental.
 

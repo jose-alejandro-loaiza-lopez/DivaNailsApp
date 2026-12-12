@@ -147,19 +147,20 @@ class _ManicuristsScreenState extends State<ManicuristsScreen> {
 
   Future<void> _delete(int index) async {
     if (index >= _manicurists.length) return;
+    final l10n = AppLocalizations.of(context);
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Eliminar manicurista'),
-        content: Text('¿Eliminar a "${_manicurists[index].name}"?'),
+        title: Text(l10n.deleteManicuristTitle),
+        content: Text(l10n.deleteManicuristQuestion(_manicurists[index].name)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancelar'),
+            child: Text(l10n.commonCancel),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Eliminar'),
+            child: Text(l10n.commonDelete),
           ),
         ],
       ),
@@ -193,6 +194,7 @@ class _ManicuristsScreenState extends State<ManicuristsScreen> {
       );
     }
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(
         title: Text(AppLocalizations.of(context).manicuristsTitle),
@@ -209,8 +211,8 @@ class _ManicuristsScreenState extends State<ManicuristsScreen> {
             ),
             child: Row(
               children: [
-                _hCell('Nombre', 4, theme),
-                _hCell('Ganancia %', 1, theme),
+                _hCell(l10n.headerName, 4, theme),
+                _hCell(l10n.headerProfitPercent, 1, theme),
                 const SizedBox(width: 6),
                 const SizedBox(width: 42),
               ],

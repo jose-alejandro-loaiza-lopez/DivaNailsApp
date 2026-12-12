@@ -28,10 +28,8 @@ void main() {
     final db = await database.database;
     await db.insert('appointments', {
       'client_id': 999,
-      'service_ids': '[]',
       'date': '2024-06-01',
       'total_price': 0,
-      'payment_data': '[]',
     });
     await db.insert('appointment_services', {
       'appointment_id': 999,
@@ -82,7 +80,6 @@ void main() {
     );
     await expectLater(
       db.insert('appointments', {
-        'service_ids': '[]',
         'date': '2024-06-01',
         'total_price': 0,
         'adicional': -1,

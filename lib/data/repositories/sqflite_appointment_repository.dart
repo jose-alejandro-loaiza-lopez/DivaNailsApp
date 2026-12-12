@@ -137,8 +137,8 @@ class SqfliteAppointmentRepository implements AppointmentRepository {
       final id = row['id'] as int;
       final base = Appointment.fromMap(Map<String, dynamic>.from(row));
       return base.copyWith(
-        serviceEntries: services[id] ?? base.serviceEntries,
-        payments: payments[id] ?? base.payments,
+        serviceEntries: services[id] ?? const [],
+        payments: payments[id] ?? const [],
       );
     }).toList();
   }

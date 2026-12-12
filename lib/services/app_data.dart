@@ -9,6 +9,7 @@ class AppData extends ChangeNotifier {
 
   bool devMode = false;
   DateTime? _navigateToDate;
+  int? _requestedTab;
   final Map<DataDomain, int> _revisions = {
     for (final domain in DataDomain.values) domain: 0,
   };
@@ -41,6 +42,17 @@ class AppData extends ChangeNotifier {
     final date = _navigateToDate;
     _navigateToDate = null;
     return date;
+  }
+
+  void requestTab(int index) {
+    _requestedTab = index;
+    notifyListeners();
+  }
+
+  int? consumeRequestedTab() {
+    final index = _requestedTab;
+    _requestedTab = null;
+    return index;
   }
 }
 

@@ -140,7 +140,7 @@ void main() {
     expect(await manicurists.getAll(), isEmpty);
   });
 
-  test('writes normalized child rows and keeps legacy JSON in sync', () async {
+  test('writes normalized child rows without legacy JSON columns', () async {
     final id = await appointments.insert(
       appointment(
         serviceEntries: [
@@ -161,35 +161,19 @@ void main() {
       where: 'appointment_id = ?',
       whereArgs: [id],
     );
-    final legacyRow = await db.query(
-      'appointments',
-      where: 'id = ?',
-      whereArgs: [id],
+    final appointmentColumns = await db.rawQuery(
+      'PRAGMA table_info(appointments)',
     );
+    final columnNames = appointmentColumns
+        .map((row) => row['name'] as String)
+        .toSet();
 
     expect(serviceRows, hasLength(1));
     expect(serviceRows.single['name'], 'Manicure');
     expect(paymentRows, hasLength(1));
     expect(paymentRows.single['method'], 'nequi');
-    expect(legacyRow.single['service_ids'], contains('Manicure'));
-    expect(legacyRow.single['payment_data'], contains('nequi'));
-  });
-
-  test('falls back to legacy JSON when normalized rows are absent', () async {
-    final db = await database.database;
-    await db.insert('appointments', {
-      'client_name': 'Legacy',
-      'service_ids': '[{"service_id":1,"name":"Viejo","price":15}]',
-      'date': '2024-06-01',
-      'total_price': 15.0,
-      'payment_data': '[{"method":"efectivo","amount":10}]',
-      'time': '10:00',
-    });
-
-    final loaded = await appointments.getByDate(DateTime(2024, 6, 1));
-
-    expect(loaded.single.serviceEntries.single.name, 'Viejo');
-    expect(loaded.single.payments.single.method, 'efectivo');
+    expect(columnNames, isNot(contains('service_ids')));
+    expect(columnNames, isNot(contains('payment_data')));
   });
 
   test('updating an appointment replaces its normalized child rows', () async {

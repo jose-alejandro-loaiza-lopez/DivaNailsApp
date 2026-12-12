@@ -168,19 +168,20 @@ class _ServicesScreenState extends State<ServicesScreen> {
 
   Future<void> _deleteService(int index) async {
     if (index >= _services.length) return;
+    final l10n = AppLocalizations.of(context);
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Eliminar servicio'),
-        content: Text('¿Eliminar "${_services[index].name}"?'),
+        title: Text(l10n.deleteServiceTitle),
+        content: Text(l10n.deleteServiceQuestion(_services[index].name)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancelar'),
+            child: Text(l10n.commonCancel),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Eliminar'),
+            child: Text(l10n.commonDelete),
           ),
         ],
       ),
@@ -214,6 +215,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
       );
     }
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
     final filteredServices = _filteredServices;
     return Scaffold(
       appBar: AppBar(
@@ -226,7 +228,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
             padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
             child: TextField(
               decoration: InputDecoration(
-                hintText: 'Buscar servicios...',
+                hintText: l10n.hintSearchServices,
                 isDense: true,
                 prefixIcon: const Icon(Icons.search),
                 border: OutlineInputBorder(
@@ -260,11 +262,11 @@ class _ServicesScreenState extends State<ServicesScreen> {
                       child: TextField(
                         controller: _newCtrl.name,
                         focusNode: _newCtrl.nameFocus,
-                        decoration: const InputDecoration(
+                        decoration: InputDecoration(
                           isDense: true,
                           border: InputBorder.none,
                           contentPadding: EdgeInsets.zero,
-                          hintText: 'Servicio',
+                          hintText: l10n.headerServices,
                         ),
                         style: const TextStyle(fontSize: 14),
                       ),
@@ -280,11 +282,11 @@ class _ServicesScreenState extends State<ServicesScreen> {
                       child: TextField(
                         controller: _newCtrl.price,
                         focusNode: _newCtrl.priceFocus,
-                        decoration: const InputDecoration(
+                        decoration: InputDecoration(
                           isDense: true,
                           border: InputBorder.none,
                           contentPadding: EdgeInsets.zero,
-                          hintText: 'Precio',
+                          hintText: l10n.headerPrice,
                           prefixText: '\$ ',
                         ),
                         style: const TextStyle(fontSize: 14),
@@ -314,15 +316,15 @@ class _ServicesScreenState extends State<ServicesScreen> {
               child: Divider(height: 16, color: theme.dividerColor),
             ),
           if (_search.isNotEmpty) const SizedBox(height: 8),
-          const ServiceHeaderRow(
-            columns: ['Servicio', 'Precio (\$)'],
-            flexes: [4, 1],
+          ServiceHeaderRow(
+            columns: [l10n.headerServices, '${l10n.headerPrice} (\$)'],
+            flexes: const [4, 1],
           ),
           Expanded(
             child: filteredServices.isEmpty
                 ? Center(
                     child: Text(
-                      _search.isEmpty ? 'Sin servicios' : 'Sin resultados',
+                      _search.isEmpty ? l10n.emptyServices : l10n.emptySearch,
                       style: TextStyle(color: theme.hintColor),
                     ),
                   )

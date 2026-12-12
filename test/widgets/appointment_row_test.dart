@@ -1,4 +1,5 @@
 import 'package:diva_nails/domain/entities/appointment.dart';
+import 'package:diva_nails/l10n/generated/app_localizations.dart';
 import 'package:diva_nails/screens/appointments/appointment_controllers.dart';
 import 'package:diva_nails/screens/appointments/appointment_row.dart';
 import 'package:flutter/material.dart';
@@ -30,6 +31,9 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('es'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: SizedBox(
             height: 48,

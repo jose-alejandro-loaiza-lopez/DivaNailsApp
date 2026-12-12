@@ -26,7 +26,7 @@ void main() {
     }
   });
 
-  test('opens a legacy database preserving all business data', () async {
+  test('migrates a v2 database preserving all business data', () async {
     await _createLegacyDatabase(databasePath);
 
     final database = AppDatabase(
@@ -63,6 +63,21 @@ void main() {
     expect(appointments, hasLength(1));
     expect(appointments.single['client_name'], 'Ana');
     expect(appointments.single['total_price'], 50.0);
+
+    final appointmentColumns = await db.rawQuery(
+      'PRAGMA table_info(appointments)',
+    );
+    final appointmentColumnNames = appointmentColumns
+        .map((column) => column['name'] as String)
+        .toSet();
+    expect(appointmentColumnNames, isNot(contains('service_ids')));
+    expect(appointmentColumnNames, isNot(contains('payment_data')));
+    expect(
+      await db.rawQuery('PRAGMA user_version').then((rows) {
+        return rows.first.values.first;
+      }),
+      5,
+    );
 
     final normalizedServices = await db.query('appointment_services');
     expect(normalizedServices, hasLength(1));
@@ -139,7 +154,7 @@ Future<void> _createLegacyDatabase(String path) async {
   final db = await databaseFactoryFfi.openDatabase(
     path,
     options: OpenDatabaseOptions(
-      version: 1,
+      version: 2,
       onCreate: (db, version) async {
         await db.execute('''
           CREATE TABLE services (

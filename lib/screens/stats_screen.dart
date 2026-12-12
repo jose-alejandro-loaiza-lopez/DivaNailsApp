@@ -151,7 +151,7 @@ class _StatsScreenState extends State<StatsScreen> {
     if (snapshot == null || snapshot.appointments.isEmpty) {
       return Center(
         child: Text(
-          'Sin registros en el período',
+          AppLocalizations.of(context).emptyCash,
           style: TextStyle(color: theme.hintColor),
         ),
       );
@@ -177,15 +177,22 @@ class _DateControls extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(12),
       color: theme.colorScheme.surfaceContainerHighest,
       child: Column(
         children: [
           SegmentedButton<StatsDateMode>(
-            segments: const [
-              ButtonSegment(value: StatsDateMode.week, label: Text('Semana')),
-              ButtonSegment(value: StatsDateMode.range, label: Text('Rango')),
+            segments: [
+              ButtonSegment(
+                value: StatsDateMode.week,
+                label: Text(l10n.summaryWeek),
+              ),
+              ButtonSegment(
+                value: StatsDateMode.range,
+                label: Text(l10n.summaryRange),
+              ),
             ],
             selected: {controller.mode},
             onSelectionChanged: (selection) =>
@@ -206,7 +213,7 @@ class _DateControls extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Text(
-                          'Semana ${controller.weekNumber}',
+                          '${l10n.summaryWeek} ${controller.weekNumber}',
                           style: const TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
@@ -239,7 +246,7 @@ class _DateControls extends StatelessWidget {
               children: [
                 Expanded(
                   child: _DateButton(
-                    label: 'Desde',
+                    label: l10n.dateFrom,
                     date: controller.from,
                     theme: theme,
                     onTap: onPickFrom,
@@ -251,7 +258,7 @@ class _DateControls extends StatelessWidget {
                 ),
                 Expanded(
                   child: _DateButton(
-                    label: 'Hasta',
+                    label: l10n.dateTo,
                     date: controller.to,
                     theme: theme,
                     onTap: onPickTo,

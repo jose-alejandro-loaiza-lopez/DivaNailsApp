@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../services/translation_service.dart';
+
 class ErrorHandler {
   static final GlobalKey<ScaffoldMessengerState> scaffoldMessengerKey =
       GlobalKey<ScaffoldMessengerState>();
@@ -38,10 +40,11 @@ class ErrorHandler {
   }
 
   static void showMessage(String message, {bool isError = false}) {
-    debugPrint('Message: $message');
+    final translated = TranslationService.instance.translate(message);
+    debugPrint('Message: $translated');
     _showSnackBar(
       SnackBar(
-        content: Text(message),
+        content: Text(translated),
         backgroundColor: isError ? Colors.red.shade700 : Colors.green.shade700,
         duration: const Duration(seconds: 3),
       ),

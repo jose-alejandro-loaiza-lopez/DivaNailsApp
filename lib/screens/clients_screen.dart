@@ -250,19 +250,20 @@ class _ClientsScreenState extends State<ClientsScreen> {
 
   Future<void> _delete(int index) async {
     if (index >= _clients.length) return;
+    final l10n = AppLocalizations.of(context);
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Eliminar cliente'),
-        content: Text('¿Eliminar a "${_clients[index].fullName}"?'),
+        title: Text(l10n.deleteClientTitle),
+        content: Text(l10n.deleteClientQuestion(_clients[index].fullName)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancelar'),
+            child: Text(l10n.commonCancel),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Eliminar'),
+            child: Text(l10n.commonDelete),
           ),
         ],
       ),
@@ -331,6 +332,7 @@ class _ClientsScreenState extends State<ClientsScreen> {
       );
     }
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
     final filteredClients = _filteredClients;
     return Scaffold(
       appBar: AppBar(
@@ -343,7 +345,7 @@ class _ClientsScreenState extends State<ClientsScreen> {
             padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
             child: TextField(
               decoration: InputDecoration(
-                hintText: 'Buscar por nombre, apellido o teléfono...',
+                hintText: l10n.hintSearchClients,
                 isDense: true,
                 prefixIcon: const Icon(Icons.search),
                 border: OutlineInputBorder(
@@ -373,14 +375,14 @@ class _ClientsScreenState extends State<ClientsScreen> {
                     _phoneW,
                     theme,
                     TextInputType.phone,
-                    hintText: 'Teléfono',
+                    hintText: l10n.headerPhone,
                   ),
                   _newFlexField(
                     _newCtrl.name,
                     _newCtrl.nameFocus,
                     2,
                     theme,
-                    hintText: 'Nombre',
+                    hintText: l10n.headerName,
                     capitalize: true,
                   ),
                   _newFlexField(
@@ -388,7 +390,7 @@ class _ClientsScreenState extends State<ClientsScreen> {
                     _newCtrl.lastNameFocus,
                     2,
                     theme,
-                    hintText: 'Apellido',
+                    hintText: l10n.headerLastName,
                     capitalize: true,
                   ),
                   _newBirthdayCell(_birthW, theme),
@@ -398,7 +400,7 @@ class _ClientsScreenState extends State<ClientsScreen> {
                     _locW,
                     theme,
                     null,
-                    hintText: 'Ubicación',
+                    hintText: l10n.headerLocation,
                     capitalize: true,
                   ),
                   SizedBox(
@@ -432,12 +434,12 @@ class _ClientsScreenState extends State<ClientsScreen> {
             ),
             child: Row(
               children: [
-                _hFixed('Teléfono', _phoneW, theme),
-                _hFlex('Nombre', 2, theme),
-                _hFlex('Apellido', 2, theme),
-                _hFixed('Citas', 78, theme),
-                _hFixed('Cumpleaños', _birthW, theme),
-                _hFixed('Ubicación', _locW, theme),
+                _hFixed(l10n.headerPhone, _phoneW, theme),
+                _hFlex(l10n.headerName, 2, theme),
+                _hFlex(l10n.headerLastName, 2, theme),
+                _hFixed(l10n.headerAppointments, 78, theme),
+                _hFixed(l10n.headerBirthday, _birthW, theme),
+                _hFixed(l10n.headerLocation, _locW, theme),
                 const SizedBox(width: 6),
                 const SizedBox(width: clientDeleteWidth - 6),
               ],
@@ -447,7 +449,7 @@ class _ClientsScreenState extends State<ClientsScreen> {
             child: filteredClients.isEmpty
                 ? Center(
                     child: Text(
-                      _search.isEmpty ? 'Sin clientes' : 'Sin resultados',
+                      _search.isEmpty ? l10n.emptyClients : l10n.emptySearch,
                       style: TextStyle(color: theme.hintColor),
                     ),
                   )

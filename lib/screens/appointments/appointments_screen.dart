@@ -403,21 +403,22 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
 
   Future<void> _deleteAppointment(int index) async {
     if (index >= _appointments.length || _isPast(index)) return;
+    final l10n = AppLocalizations.of(context);
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Eliminar registro'),
+        title: Text(l10n.deleteAppointmentTitle),
         content: Text(
-          '¿Eliminar registro de "${_appointments[index].clientName}"?',
+          l10n.deleteAppointmentQuestion(_appointments[index].clientName),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancelar'),
+            child: Text(l10n.commonCancel),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Eliminar'),
+            child: Text(l10n.commonDelete),
           ),
         ],
       ),

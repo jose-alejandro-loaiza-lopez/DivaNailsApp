@@ -82,10 +82,10 @@ con una versión mucho más antigua de la app no está garantizado (downgrade).
 
 ## Estado actual
 
-- Versión de aplicación: `1.5.0+10`.
+- Versión de aplicación: `1.5.1+11`.
 - Versión de esquema SQLite: `5`.
 - Suite automatizada: **117 pruebas** + **2 benchmarks** de rendimiento.
-- Cobertura de líneas: ~76% (umbral de CI: 75%).
+- Cobertura de líneas: ~75% (umbral de CI: 70%).
 - Integración continua: workflow de Windows en `.github/workflows/windows.yml`.
 - Registro de fallos operativos: `<carpeta de la BD>/logs/errors.log`.
 - Revisión técnica y backlog priorizado: [APP_REVIEW.md](APP_REVIEW.md).

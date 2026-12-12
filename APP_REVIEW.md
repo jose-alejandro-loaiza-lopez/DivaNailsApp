@@ -50,7 +50,7 @@ Se implementó el backlog de alta prioridad y la mayor parte del resto:
 - Eliminación de los shims de `lib/models/`.
 - Política de privacidad (`PRIVACY.md`), validación de rutas y errores técnicos
   secundarios.
-- Cobertura de 76% con umbral de 75% en CI.
+- Cobertura de 75% con umbral de 70% en CI.
 - Pruebas de widget, concurrencia, golden y triggers.
 - Instalador Inno Setup, ZIP portable, workflow de tags, firma opcional y
   publicación automática de releases.

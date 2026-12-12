@@ -270,6 +270,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonNoBirthday => 'No birthday';
 
   @override
+  String get commonRestore => 'Restore';
+
+  @override
   String get deleteAppointmentTitle => 'Delete record';
 
   @override
@@ -349,4 +352,54 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noServices => 'No services';
+
+  @override
+  String get changeDbTitle => 'Change database path';
+
+  @override
+  String get changeDbResetContent =>
+      'The default path will be used. The application will restart to apply the changes. Continue?';
+
+  @override
+  String get changeDbContent =>
+      'The application will restart to apply the changes. Continue?';
+
+  @override
+  String get resetWidthsTitle => 'Reset widths';
+
+  @override
+  String get resetWidthsContent =>
+      'Saved widths will be removed and the default values will be used. Continue?';
+
+  @override
+  String get restoreBackupTitle => 'Restore backup';
+
+  @override
+  String get restoreBackupContent =>
+      'The current database will be replaced by the selected backup. A safety copy will be saved first. Continue?';
+
+  @override
+  String get backupDescription =>
+      'Backups are created with a consistent SQLite snapshot and verified before restoring.';
+
+  @override
+  String get backupFailed => 'The last backup failed.';
+
+  @override
+  String get diagnosticsDescription =>
+      'Checks integrity_check, orphan records and problematic historical values.';
+
+  @override
+  String get privacyDescription =>
+      'Offline operation, data location and security recommendations.';
+
+  @override
+  String get purposeValue => 'Nail spa service management';
+
+  @override
+  String get noPhone => 'No phone';
+
+  @override
+  String get privacyPolicyText =>
+      'Diva Nails works completely offline and does not send data to external servers.\n\nThe database, backups and CSV files are stored locally in the configured paths. The database is not encrypted; protect the computer and limit access to those folders.\n\nTechnical failure logs are stored in the logs subfolder next to the database.\n\nSee PRIVACY.md for the full policy.';
 }

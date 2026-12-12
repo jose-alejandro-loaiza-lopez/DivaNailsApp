@@ -620,6 +620,12 @@ abstract class AppLocalizations {
   /// **'Sin cumpleaños'**
   String get commonNoBirthday;
 
+  /// No description provided for @commonRestore.
+  ///
+  /// In es, this message translates to:
+  /// **'Restaurar'**
+  String get commonRestore;
+
   /// No description provided for @deleteAppointmentTitle.
   ///
   /// In es, this message translates to:
@@ -751,6 +757,90 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Sin servicios'**
   String get noServices;
+
+  /// No description provided for @changeDbTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar ruta de base de datos'**
+  String get changeDbTitle;
+
+  /// No description provided for @changeDbResetContent.
+  ///
+  /// In es, this message translates to:
+  /// **'Se usará la ruta por defecto. La aplicación se reiniciará para aplicar los cambios. ¿Desea continuar?'**
+  String get changeDbResetContent;
+
+  /// No description provided for @changeDbContent.
+  ///
+  /// In es, this message translates to:
+  /// **'La aplicación se reiniciará para aplicar los cambios. ¿Desea continuar?'**
+  String get changeDbContent;
+
+  /// No description provided for @resetWidthsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Restablecer anchos'**
+  String get resetWidthsTitle;
+
+  /// No description provided for @resetWidthsContent.
+  ///
+  /// In es, this message translates to:
+  /// **'Se borrarán los anchos guardados y se usarán los valores predeterminados. ¿Desea continuar?'**
+  String get resetWidthsContent;
+
+  /// No description provided for @restoreBackupTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Restaurar copia de seguridad'**
+  String get restoreBackupTitle;
+
+  /// No description provided for @restoreBackupContent.
+  ///
+  /// In es, this message translates to:
+  /// **'La base de datos actual se reemplazará por la copia seleccionada. Se guardará una copia de seguridad previa. ¿Desea continuar?'**
+  String get restoreBackupContent;
+
+  /// No description provided for @backupDescription.
+  ///
+  /// In es, this message translates to:
+  /// **'Las copias se crean con una instantánea consistente de SQLite y se verifican antes de restaurarlas.'**
+  String get backupDescription;
+
+  /// No description provided for @backupFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'La última copia de seguridad falló.'**
+  String get backupFailed;
+
+  /// No description provided for @diagnosticsDescription.
+  ///
+  /// In es, this message translates to:
+  /// **'Revisa integrity_check, registros huérfanos y valores históricos problemáticos.'**
+  String get diagnosticsDescription;
+
+  /// No description provided for @privacyDescription.
+  ///
+  /// In es, this message translates to:
+  /// **'Funcionamiento offline, ubicación de datos y recomendaciones de seguridad.'**
+  String get privacyDescription;
+
+  /// No description provided for @purposeValue.
+  ///
+  /// In es, this message translates to:
+  /// **'Gestión de servicios para spa de uñas'**
+  String get purposeValue;
+
+  /// No description provided for @noPhone.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin teléfono'**
+  String get noPhone;
+
+  /// No description provided for @privacyPolicyText.
+  ///
+  /// In es, this message translates to:
+  /// **'Diva Nails funciona completamente offline y no envía datos a servidores externos.\n\nLa base de datos, los backups y los CSV se guardan localmente en las rutas configuradas. La base de datos no está cifrada; se recomienda proteger el equipo y limitar el acceso a esas carpetas.\n\nLos registros técnicos de fallos se guardan en la subcarpeta logs junto a la base de datos.\n\nConsulta PRIVACY.md para la política completa.'**
+  String get privacyPolicyText;
 }
 
 class _AppLocalizationsDelegate

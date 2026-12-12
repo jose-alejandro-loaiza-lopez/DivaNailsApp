@@ -270,6 +270,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get commonNoBirthday => 'Sin cumpleaños';
 
   @override
+  String get commonRestore => 'Restaurar';
+
+  @override
   String get deleteAppointmentTitle => 'Eliminar registro';
 
   @override
@@ -349,4 +352,54 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get noServices => 'Sin servicios';
+
+  @override
+  String get changeDbTitle => 'Cambiar ruta de base de datos';
+
+  @override
+  String get changeDbResetContent =>
+      'Se usará la ruta por defecto. La aplicación se reiniciará para aplicar los cambios. ¿Desea continuar?';
+
+  @override
+  String get changeDbContent =>
+      'La aplicación se reiniciará para aplicar los cambios. ¿Desea continuar?';
+
+  @override
+  String get resetWidthsTitle => 'Restablecer anchos';
+
+  @override
+  String get resetWidthsContent =>
+      'Se borrarán los anchos guardados y se usarán los valores predeterminados. ¿Desea continuar?';
+
+  @override
+  String get restoreBackupTitle => 'Restaurar copia de seguridad';
+
+  @override
+  String get restoreBackupContent =>
+      'La base de datos actual se reemplazará por la copia seleccionada. Se guardará una copia de seguridad previa. ¿Desea continuar?';
+
+  @override
+  String get backupDescription =>
+      'Las copias se crean con una instantánea consistente de SQLite y se verifican antes de restaurarlas.';
+
+  @override
+  String get backupFailed => 'La última copia de seguridad falló.';
+
+  @override
+  String get diagnosticsDescription =>
+      'Revisa integrity_check, registros huérfanos y valores históricos problemáticos.';
+
+  @override
+  String get privacyDescription =>
+      'Funcionamiento offline, ubicación de datos y recomendaciones de seguridad.';
+
+  @override
+  String get purposeValue => 'Gestión de servicios para spa de uñas';
+
+  @override
+  String get noPhone => 'Sin teléfono';
+
+  @override
+  String get privacyPolicyText =>
+      'Diva Nails funciona completamente offline y no envía datos a servidores externos.\n\nLa base de datos, los backups y los CSV se guardan localmente en las rutas configuradas. La base de datos no está cifrada; se recomienda proteger el equipo y limitar el acceso a esas carpetas.\n\nLos registros técnicos de fallos se guardan en la subcarpeta logs junto a la base de datos.\n\nConsulta PRIVACY.md para la política completa.';
 }

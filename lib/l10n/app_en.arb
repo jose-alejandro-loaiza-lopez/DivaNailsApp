@@ -87,6 +87,7 @@
   "selectDate": "Select date",
   "paymentCash": "Cash",
   "commonNoBirthday": "No birthday",
+  "commonRestore": "Restore",
   "deleteAppointmentTitle": "Delete record",
   "deleteAppointmentQuestion": "Delete record for \"{name}\"?",
   "deleteClientTitle": "Delete client",
@@ -108,5 +109,19 @@
   "birthdayInvalid": "The selected date does not exist in the calendar.",
   "clientAppointmentsTitle": "Appointments for {name}",
   "noAppointments": "No appointments registered",
-  "noServices": "No services"
+  "noServices": "No services",
+  "changeDbTitle": "Change database path",
+  "changeDbResetContent": "The default path will be used. The application will restart to apply the changes. Continue?",
+  "changeDbContent": "The application will restart to apply the changes. Continue?",
+  "resetWidthsTitle": "Reset widths",
+  "resetWidthsContent": "Saved widths will be removed and the default values will be used. Continue?",
+  "restoreBackupTitle": "Restore backup",
+  "restoreBackupContent": "The current database will be replaced by the selected backup. A safety copy will be saved first. Continue?",
+  "backupDescription": "Backups are created with a consistent SQLite snapshot and verified before restoring.",
+  "backupFailed": "The last backup failed.",
+  "diagnosticsDescription": "Checks integrity_check, orphan records and problematic historical values.",
+  "privacyDescription": "Offline operation, data location and security recommendations.",
+  "purposeValue": "Nail spa service management",
+  "noPhone": "No phone",
+  "privacyPolicyText": "Diva Nails works completely offline and does not send data to external servers.\n\nThe database, backups and CSV files are stored locally in the configured paths. The database is not encrypted; protect the computer and limit access to those folders.\n\nTechnical failure logs are stored in the logs subfolder next to the database.\n\nSee PRIVACY.md for the full policy."
 }

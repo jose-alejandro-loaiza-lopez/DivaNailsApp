@@ -87,6 +87,7 @@
   "selectDate": "Seleccionar fecha",
   "paymentCash": "Efectivo",
   "commonNoBirthday": "Sin cumpleaños",
+  "commonRestore": "Restaurar",
   "deleteAppointmentTitle": "Eliminar registro",
   "deleteAppointmentQuestion": "¿Eliminar registro de \"{name}\"?",
   "deleteClientTitle": "Eliminar cliente",
@@ -108,5 +109,19 @@
   "birthdayInvalid": "La fecha seleccionada no existe en el calendario.",
   "clientAppointmentsTitle": "Citas de {name}",
   "noAppointments": "Sin citas registradas",
-  "noServices": "Sin servicios"
+  "noServices": "Sin servicios",
+  "changeDbTitle": "Cambiar ruta de base de datos",
+  "changeDbResetContent": "Se usará la ruta por defecto. La aplicación se reiniciará para aplicar los cambios. ¿Desea continuar?",
+  "changeDbContent": "La aplicación se reiniciará para aplicar los cambios. ¿Desea continuar?",
+  "resetWidthsTitle": "Restablecer anchos",
+  "resetWidthsContent": "Se borrarán los anchos guardados y se usarán los valores predeterminados. ¿Desea continuar?",
+  "restoreBackupTitle": "Restaurar copia de seguridad",
+  "restoreBackupContent": "La base de datos actual se reemplazará por la copia seleccionada. Se guardará una copia de seguridad previa. ¿Desea continuar?",
+  "backupDescription": "Las copias se crean con una instantánea consistente de SQLite y se verifican antes de restaurarlas.",
+  "backupFailed": "La última copia de seguridad falló.",
+  "diagnosticsDescription": "Revisa integrity_check, registros huérfanos y valores históricos problemáticos.",
+  "privacyDescription": "Funcionamiento offline, ubicación de datos y recomendaciones de seguridad.",
+  "purposeValue": "Gestión de servicios para spa de uñas",
+  "noPhone": "Sin teléfono",
+  "privacyPolicyText": "Diva Nails funciona completamente offline y no envía datos a servidores externos.\n\nLa base de datos, los backups y los CSV se guardan localmente en las rutas configuradas. La base de datos no está cifrada; se recomienda proteger el equipo y limitar el acceso a esas carpetas.\n\nLos registros técnicos de fallos se guardan en la subcarpeta logs junto a la base de datos.\n\nConsulta PRIVACY.md para la política completa."
 }

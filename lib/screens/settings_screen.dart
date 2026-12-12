@@ -148,24 +148,23 @@ class _SettingsScreenState extends State<SettingsScreen> {
       }
     }
     if (!mounted) return;
+    final l10n = AppLocalizations.of(context);
     final isReset = newDir.isEmpty;
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Cambiar ruta de base de datos'),
+        title: Text(l10n.changeDbTitle),
         content: Text(
-          isReset
-              ? 'Se usará la ruta por defecto. La aplicación se reiniciará para aplicar los cambios. ¿Desea continuar?'
-              : 'La aplicación se reiniciará para aplicar los cambios. ¿Desea continuar?',
+          isReset ? l10n.changeDbResetContent : l10n.changeDbContent,
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancelar'),
+            child: Text(l10n.commonCancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Aceptar'),
+            child: Text(l10n.commonAccept),
           ),
         ],
       ),
@@ -176,21 +175,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Future<void> _resetColumnWidths() async {
+    final l10n = AppLocalizations.of(context);
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Restablecer anchos'),
-        content: const Text(
-          'Se borrarán los anchos guardados y se usarán los valores predeterminados. ¿Desea continuar?',
-        ),
+        title: Text(l10n.resetWidthsTitle),
+        content: Text(l10n.resetWidthsContent),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancelar'),
+            child: Text(l10n.commonCancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Aceptar'),
+            child: Text(l10n.commonAccept),
           ),
         ],
       ),
@@ -201,8 +199,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Future<void> _restoreBackup() async {
+    final l10n = AppLocalizations.of(context);
     final picked = await FilePicker.platform.pickFiles(
-      dialogTitle: 'Seleccionar copia de seguridad',
+      dialogTitle: l10n.restoreBackupTitle,
       type: FileType.custom,
       allowedExtensions: ['db'],
     );
@@ -212,19 +211,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Restaurar copia de seguridad'),
-        content: const Text(
-          'La base de datos actual se reemplazará por la copia seleccionada. '
-          'Se guardará una copia de seguridad previa. ¿Desea continuar?',
-        ),
+        title: Text(l10n.restoreBackupTitle),
+        content: Text(l10n.restoreBackupContent),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancelar'),
+            child: Text(l10n.commonCancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Restaurar'),
+            child: Text(l10n.commonRestore),
           ),
         ],
       ),
@@ -331,21 +327,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(l10n.settingsPrivacy),
-        content: const SizedBox(
+        content: SizedBox(
           width: 520,
-          child: SingleChildScrollView(
-            child: Text(
-              'Diva Nails funciona completamente offline y no envía datos a '
-              'servidores externos.\n\n'
-              'La base de datos, los backups y los CSV se guardan localmente '
-              'en las rutas configuradas. La base de datos no está cifrada; '
-              'se recomienda proteger el equipo y limitar el acceso a esas '
-              'carpetas.\n\n'
-              'Los registros técnicos de fallos se guardan en la subcarpeta '
-              'logs junto a la base de datos.\n\n'
-              'Consulta PRIVACY.md para la política completa.',
-            ),
-          ),
+          child: SingleChildScrollView(child: Text(l10n.privacyPolicyText)),
         ),
         actions: [
           TextButton(
@@ -695,8 +679,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          'Las copias se crean con una instantánea consistente '
-                          'de SQLite y se verifican antes de restaurarlas.',
+                          l10n.backupDescription,
                           style: TextStyle(
                             fontSize: 13,
                             color: theme.hintColor,
@@ -715,7 +698,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'La última copia de seguridad falló.',
+                                  l10n.backupFailed,
                                   style: TextStyle(
                                     fontWeight: FontWeight.w600,
                                     color: theme.colorScheme.onErrorContainer,
@@ -785,8 +768,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               ),
                               const SizedBox(height: 4),
                               Text(
-                                'Revisa integrity_check, registros huérfanos y '
-                                'valores históricos problemáticos.',
+                                l10n.diagnosticsDescription,
                                 style: TextStyle(
                                   fontSize: 13,
                                   color: theme.hintColor,
@@ -842,8 +824,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               ),
                               const SizedBox(height: 4),
                               Text(
-                                'Funcionamiento offline, ubicación de datos y '
-                                'recomendaciones de seguridad.',
+                                l10n.privacyDescription,
                                 style: TextStyle(
                                   fontSize: 13,
                                   color: theme.hintColor,
@@ -883,7 +864,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         ),
                         _InfoRow(
                           label: l10n.settingsPurpose,
-                          value: 'Gestión de servicios para spa de uñas',
+                          value: l10n.purposeValue,
                         ),
                         _InfoRow(
                           label: l10n.settingsBuiltWith,

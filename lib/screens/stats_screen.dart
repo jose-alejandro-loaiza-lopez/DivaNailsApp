@@ -178,6 +178,7 @@ class _DateControls extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final locale = Localizations.localeOf(context).languageCode;
     return Container(
       padding: const EdgeInsets.all(12),
       color: theme.colorScheme.surfaceContainerHighest,
@@ -222,8 +223,8 @@ class _DateControls extends StatelessWidget {
                         const SizedBox(width: 12),
                         Flexible(
                           child: Text(
-                            '${DateFormat('EEEE d/M/yyyy', 'es').format(controller.from)} – '
-                            '${DateFormat('EEEE d/M/yyyy', 'es').format(controller.to)}',
+                            '${DateFormat('EEEE d/M/yyyy', locale).format(controller.from)} – '
+                            '${DateFormat('EEEE d/M/yyyy', locale).format(controller.to)}',
                             style: TextStyle(
                               fontSize: 13,
                               color: theme.hintColor,
@@ -302,7 +303,10 @@ class _DateButton extends StatelessWidget {
             Text(label, style: TextStyle(fontSize: 11, color: theme.hintColor)),
             const SizedBox(height: 2),
             Text(
-              DateFormat('d/M/yyyy', 'es').format(date),
+              DateFormat(
+                'd/M/yyyy',
+                Localizations.localeOf(context).languageCode,
+              ).format(date),
               style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
             ),
           ],

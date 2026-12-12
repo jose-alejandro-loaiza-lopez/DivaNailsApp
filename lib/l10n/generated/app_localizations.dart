@@ -626,6 +626,12 @@ abstract class AppLocalizations {
   /// **'Restaurar'**
   String get commonRestore;
 
+  /// No description provided for @viewLog.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver registro'**
+  String get viewLog;
+
   /// No description provided for @deleteAppointmentTitle.
   ///
   /// In es, this message translates to:

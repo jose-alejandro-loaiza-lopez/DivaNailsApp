@@ -232,7 +232,9 @@ class StatsSummary extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          PaymentEntry.displayNameFor(method),
+                          method == 'efectivo'
+                              ? l10n.paymentCash
+                              : PaymentEntry.displayNameFor(method),
                           style: const TextStyle(fontSize: 14),
                         ),
                         Text(

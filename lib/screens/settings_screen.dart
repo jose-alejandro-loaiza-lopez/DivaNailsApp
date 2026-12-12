@@ -341,6 +341,23 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
+  String _colorLabel(BuildContext context, String label) {
+    if (Localizations.localeOf(context).languageCode != 'en') return label;
+    const english = {
+      'Rosa': 'Pink',
+      'Rojo': 'Red',
+      'Naranja': 'Orange',
+      'Ámbar': 'Amber',
+      'Verde': 'Green',
+      'Teal': 'Teal',
+      'Azul': 'Blue',
+      'Indigo': 'Indigo',
+      'Morado': 'Purple',
+      'Gris': 'Gray',
+    };
+    return english[label] ?? label;
+  }
+
   static const _colors = [
     ('Rosa', Color(0xFFE91E63)),
     ('Rojo', Color(0xFFF44336)),
@@ -476,7 +493,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                   ),
                                   const SizedBox(height: 4),
                                   Text(
-                                    label,
+                                    _colorLabel(context, label),
                                     style: const TextStyle(fontSize: 12),
                                   ),
                                 ],
@@ -731,7 +748,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                       Icons.description,
                                       size: 18,
                                     ),
-                                    label: const Text('Ver registro'),
+                                    label: Text(l10n.viewLog),
                                     onPressed: _openBackupLog,
                                   ),
                                 ),

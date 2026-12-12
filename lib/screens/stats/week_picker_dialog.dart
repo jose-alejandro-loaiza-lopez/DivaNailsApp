@@ -47,6 +47,7 @@ class _WeekPickerDialogState extends State<_WeekPickerDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final locale = Localizations.localeOf(context).languageCode;
     final weeks = <IsoWeek>[];
     final maxWeeks = isoWeeksInYear(_year);
     for (var week = 1; week <= maxWeeks; week++) {
@@ -127,8 +128,8 @@ class _WeekPickerDialogState extends State<_WeekPickerDialog> {
                         ),
                       ),
                       Text(
-                        '${DateFormat('d/M', 'es').format(start)} – '
-                        '${DateFormat('d/M', 'es').format(end)}',
+                        '${DateFormat('d/M', locale).format(start)} – '
+                        '${DateFormat('d/M', locale).format(end)}',
                         style: TextStyle(
                           fontSize: 10,
                           color: Theme.of(context).hintColor,

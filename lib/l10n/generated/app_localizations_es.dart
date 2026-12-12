@@ -273,6 +273,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get commonRestore => 'Restaurar';
 
   @override
+  String get viewLog => 'Ver registro';
+
+  @override
   String get deleteAppointmentTitle => 'Eliminar registro';
 
   @override

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/generated/app_localizations.dart';
+
 class ManicuristRowControllers {
   final TextEditingController name = TextEditingController();
   final FocusNode nameFocus = FocusNode();
@@ -78,6 +80,7 @@ class _ManicuristRowState extends State<ManicuristRow> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
     return Container(
       decoration: BoxDecoration(
         color: widget.isNewRow
@@ -129,7 +132,7 @@ class _ManicuristRowState extends State<ManicuristRow> {
             alignment: Alignment.centerLeft,
             child: widget.onDelete != null
                 ? IconButton(
-                    tooltip: 'Eliminar manicurista',
+                    tooltip: l10n.tooltipDeleteManicurist,
                     onPressed: widget.onDelete,
                     padding: EdgeInsets.zero,
                     constraints: const BoxConstraints.tightFor(

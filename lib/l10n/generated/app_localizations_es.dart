@@ -276,6 +276,30 @@ class AppLocalizationsEs extends AppLocalizations {
   String get viewLog => 'Ver registro';
 
   @override
+  String get errorLoadAppointments => 'No se pudo cargar el registro';
+
+  @override
+  String get errorLoadRecords => 'No se pudieron cargar los registros';
+
+  @override
+  String get tooltipDeleteAppointment => 'Eliminar cita';
+
+  @override
+  String get tooltipDeleteClient => 'Eliminar cliente';
+
+  @override
+  String get tooltipDeleteService => 'Eliminar servicio';
+
+  @override
+  String get tooltipDeleteManicurist => 'Eliminar manicurista';
+
+  @override
+  String get selectWeekTitle => 'Seleccionar semana';
+
+  @override
+  String get weekShort => 'Sem';
+
+  @override
   String get deleteAppointmentTitle => 'Eliminar registro';
 
   @override

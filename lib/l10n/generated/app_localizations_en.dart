@@ -276,6 +276,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get viewLog => 'View log';
 
   @override
+  String get errorLoadAppointments => 'Could not load the schedule';
+
+  @override
+  String get errorLoadRecords => 'Could not load records';
+
+  @override
+  String get tooltipDeleteAppointment => 'Delete appointment';
+
+  @override
+  String get tooltipDeleteClient => 'Delete client';
+
+  @override
+  String get tooltipDeleteService => 'Delete service';
+
+  @override
+  String get tooltipDeleteManicurist => 'Delete manicurist';
+
+  @override
+  String get selectWeekTitle => 'Select week';
+
+  @override
+  String get weekShort => 'Wk';
+
+  @override
   String get deleteAppointmentTitle => 'Delete record';
 
   @override

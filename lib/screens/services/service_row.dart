@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/generated/app_localizations.dart';
+
 class ServiceRowControllers {
   final TextEditingController name = TextEditingController();
   final TextEditingController price = TextEditingController();
@@ -114,6 +116,7 @@ class _ServiceRowState extends State<ServiceRow> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
     return Container(
       decoration: BoxDecoration(
         color: widget.even ? theme.colorScheme.surface : Colors.transparent,
@@ -161,7 +164,7 @@ class _ServiceRowState extends State<ServiceRow> {
             alignment: Alignment.centerLeft,
             child: widget.onDelete != null
                 ? IconButton(
-                    tooltip: 'Eliminar servicio',
+                    tooltip: l10n.tooltipDeleteService,
                     onPressed: widget.onDelete,
                     padding: EdgeInsets.zero,
                     constraints: const BoxConstraints.tightFor(

@@ -632,6 +632,54 @@ abstract class AppLocalizations {
   /// **'Ver registro'**
   String get viewLog;
 
+  /// No description provided for @errorLoadAppointments.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo cargar el registro'**
+  String get errorLoadAppointments;
+
+  /// No description provided for @errorLoadRecords.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudieron cargar los registros'**
+  String get errorLoadRecords;
+
+  /// No description provided for @tooltipDeleteAppointment.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar cita'**
+  String get tooltipDeleteAppointment;
+
+  /// No description provided for @tooltipDeleteClient.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar cliente'**
+  String get tooltipDeleteClient;
+
+  /// No description provided for @tooltipDeleteService.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar servicio'**
+  String get tooltipDeleteService;
+
+  /// No description provided for @tooltipDeleteManicurist.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar manicurista'**
+  String get tooltipDeleteManicurist;
+
+  /// No description provided for @selectWeekTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Seleccionar semana'**
+  String get selectWeekTitle;
+
+  /// No description provided for @weekShort.
+  ///
+  /// In es, this message translates to:
+  /// **'Sem'**
+  String get weekShort;
+
   /// No description provided for @deleteAppointmentTitle.
   ///
   /// In es, this message translates to:

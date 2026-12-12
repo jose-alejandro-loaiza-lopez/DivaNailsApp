@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../../domain/services/iso_week.dart';
+import '../../l10n/generated/app_localizations.dart';
 import '../../services/time_config.dart';
 
 /// Shows a year/week grid and returns the selected ISO week.
@@ -48,6 +49,7 @@ class _WeekPickerDialogState extends State<_WeekPickerDialog> {
   @override
   Widget build(BuildContext context) {
     final locale = Localizations.localeOf(context).languageCode;
+    final l10n = AppLocalizations.of(context);
     final weeks = <IsoWeek>[];
     final maxWeeks = isoWeeksInYear(_year);
     for (var week = 1; week <= maxWeeks; week++) {
@@ -62,10 +64,10 @@ class _WeekPickerDialogState extends State<_WeekPickerDialog> {
     return AlertDialog(
       title: Row(
         children: [
-          const Expanded(
+          Expanded(
             child: Text(
-              'Seleccionar semana',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              l10n.selectWeekTitle,
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
           ),
           IconButton(
@@ -119,7 +121,7 @@ class _WeekPickerDialogState extends State<_WeekPickerDialog> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text(
-                        'Sem ${candidate.week}',
+                        '${l10n.weekShort} ${candidate.week}',
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: (isSelected || isCurrent)

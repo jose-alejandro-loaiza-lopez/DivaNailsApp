@@ -143,7 +143,7 @@ class _StatsScreenState extends State<StatsScreen> {
     }
     if (_controller.error != null) {
       return ErrorRetryView(
-        message: 'No se pudieron cargar los registros',
+        message: AppLocalizations.of(context).errorLoadRecords,
         onRetry: _controller.refresh,
       );
     }

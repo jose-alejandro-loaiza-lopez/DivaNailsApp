@@ -158,7 +158,7 @@ class AppointmentRow extends StatelessWidget {
             alignment: Alignment.centerLeft,
             child: onDelete != null
                 ? IconButton(
-                    tooltip: 'Eliminar cita',
+                    tooltip: l10n.tooltipDeleteAppointment,
                     onPressed: onDelete,
                     padding: EdgeInsets.zero,
                     constraints: const BoxConstraints.tightFor(

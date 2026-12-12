@@ -558,7 +558,7 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
           centerTitle: true,
         ),
         body: ErrorRetryView(
-          message: 'No se pudo cargar el registro',
+          message: AppLocalizations.of(context).errorLoadAppointments,
           onRetry: () => _loadData(refreshCatalogs: true),
         ),
       );

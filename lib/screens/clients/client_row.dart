@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/generated/app_localizations.dart';
 import 'client_display.dart';
 import 'client_row_controllers.dart';
 
@@ -78,6 +79,7 @@ class _ClientRowState extends State<ClientRow> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
     final controllers = widget.controllers;
     final birthText = birthdayLabel(
       controllers.birthDay,
@@ -113,7 +115,7 @@ class _ClientRowState extends State<ClientRow> {
             capitalize: true,
           ),
           _citasCell(theme),
-          _birthdayCell(birthText, widget.birthW, theme, () {
+          _birthdayCell(birthText, widget.birthW, theme, l10n, () {
             widget.onEditBirthday(
               (day, month) {
                 setState(() {
@@ -140,7 +142,7 @@ class _ClientRowState extends State<ClientRow> {
             alignment: Alignment.centerLeft,
             child: widget.onDelete != null
                 ? IconButton(
-                    tooltip: 'Eliminar cliente',
+                    tooltip: l10n.tooltipDeleteClient,
                     onPressed: widget.onDelete,
                     padding: EdgeInsets.zero,
                     constraints: const BoxConstraints.tightFor(
@@ -241,6 +243,7 @@ class _ClientRowState extends State<ClientRow> {
     String text,
     double width,
     ThemeData theme,
+    AppLocalizations l10n,
     VoidCallback onTap,
   ) {
     final isToday = widget.isBirthdayToday;
@@ -251,7 +254,9 @@ class _ClientRowState extends State<ClientRow> {
 
     return Semantics(
       button: true,
-      label: text.isEmpty ? 'Sin cumpleaños' : 'Cumpleaños $text',
+      label: text.isEmpty
+          ? l10n.commonNoBirthday
+          : '${l10n.headerBirthday} $text',
       child: SizedBox(
         width: width,
         child: GestureDetector(

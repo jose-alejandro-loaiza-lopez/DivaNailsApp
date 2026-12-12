@@ -11,7 +11,6 @@ import '../data/database/database_backup_service.dart';
 import '../data/database/database_integrity_service.dart';
 import '../data/database/database_location_service.dart';
 import '../l10n/generated/app_localizations.dart';
-import '../l10n/generated/app_localizations.dart';
 import '../services/export_settings_service.dart';
 import '../services/locale_service.dart';
 import '../services/path_validator.dart';

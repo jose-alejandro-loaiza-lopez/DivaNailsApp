@@ -1,13 +1,19 @@
 import 'package:flutter/material.dart';
-import '../../models/manicurist.dart';
+
+import '../../domain/entities/manicurist.dart';
 
 class ManicuristSelectionDialog extends StatefulWidget {
   final List<Manicurist> manicurists;
   final int? selectedId;
-  const ManicuristSelectionDialog({super.key, required this.manicurists, required this.selectedId});
+  const ManicuristSelectionDialog({
+    super.key,
+    required this.manicurists,
+    required this.selectedId,
+  });
 
   @override
-  State<ManicuristSelectionDialog> createState() => _ManicuristSelectionDialogState();
+  State<ManicuristSelectionDialog> createState() =>
+      _ManicuristSelectionDialogState();
 }
 
 class _ManicuristSelectionDialogState extends State<ManicuristSelectionDialog> {
@@ -31,7 +37,9 @@ class _ManicuristSelectionDialogState extends State<ManicuristSelectionDialog> {
             Flexible(
               child: RadioGroup<int>(
                 groupValue: _selected,
-                onChanged: (val) { setState(() => _selected = val); },
+                onChanged: (val) {
+                  setState(() => _selected = val);
+                },
                 child: ListView.builder(
                   shrinkWrap: true,
                   itemCount: widget.manicurists.length,
@@ -49,10 +57,14 @@ class _ManicuristSelectionDialogState extends State<ManicuristSelectionDialog> {
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context, -1), child: const Text('Cancelar')),
+        TextButton(
+          onPressed: () => Navigator.pop(context, -1),
+          child: const Text('Cancelar'),
+        ),
         FilledButton(
-            onPressed: () => Navigator.pop(context, _selected),
-            child: const Text('Aceptar')),
+          onPressed: () => Navigator.pop(context, _selected),
+          child: const Text('Aceptar'),
+        ),
       ],
     );
   }

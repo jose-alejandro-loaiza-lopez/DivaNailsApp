@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
-import '../database/database_helper.dart';
-import '../models/manicurist.dart';
-import '../services/app_data.dart';
-import '../utils/error_handler.dart';
+
+import '../../application/app_container.dart';
+import '../../domain/entities/manicurist.dart';
+import '../../domain/services/validators.dart';
+import '../../services/app_data.dart';
+import '../../utils/error_handler.dart';
+import 'manicurists/manicurist_row.dart';
 
 class ManicuristsScreen extends StatefulWidget {
   const ManicuristsScreen({super.key});
@@ -12,10 +15,11 @@ class ManicuristsScreen extends StatefulWidget {
 }
 
 class _ManicuristsScreenState extends State<ManicuristsScreen> {
-  final _db = DatabaseHelper.instance;
+  final _service = AppContainer.instance.manicurists;
+
   List<Manicurist> _manicurists = [];
   bool _loading = true;
-  final _controllers = <_ManRowControllers>[];
+  final _controllers = <ManicuristRowControllers>[];
 
   @override
   void initState() {
@@ -25,27 +29,35 @@ class _ManicuristsScreenState extends State<ManicuristsScreen> {
   }
 
   Future<void> _load() async {
-    final data = await _db.getManicurists();
-    setState(() {
-      _manicurists = data;
-      _loading = false;
-      _syncControllers();
-    });
+    try {
+      final data = await _service.load();
+      if (!mounted) return;
+      setState(() {
+        _manicurists = data;
+        _loading = false;
+        _syncControllers();
+      });
+    } catch (error) {
+      if (mounted) setState(() => _loading = false);
+      ErrorHandler.show(error);
+    }
   }
 
   void _syncControllers() {
     final needed = _manicurists.length + 1;
     while (_controllers.length < needed) {
-      _controllers.add(_ManRowControllers());
+      _controllers.add(ManicuristRowControllers());
     }
     while (_controllers.length > needed) {
       _controllers.removeLast().dispose();
     }
-    for (int i = 0; i < _manicurists.length; i++) {
-      final rc = _controllers[i];
-      final m = _manicurists[i];
-      if (rc.name.text != m.name) rc.name.text = m.name;
-      rc.profitText = m.profitPercentage.toStringAsFixed(0);
+    for (var i = 0; i < _manicurists.length; i++) {
+      final controller = _controllers[i];
+      final manicurist = _manicurists[i];
+      if (controller.name.text != manicurist.name) {
+        controller.name.text = manicurist.name;
+      }
+      controller.profitText = manicurist.profitPercentage.toStringAsFixed(0);
     }
     final last = _controllers.last;
     last.name.text = '';
@@ -55,7 +67,9 @@ class _ManicuristsScreenState extends State<ManicuristsScreen> {
   @override
   void dispose() {
     AppData.instance.removeListener(_onAppDataChanged);
-    for (final rc in _controllers) { rc.dispose(); }
+    for (final controller in _controllers) {
+      controller.dispose();
+    }
     super.dispose();
   }
 
@@ -63,33 +77,22 @@ class _ManicuristsScreenState extends State<ManicuristsScreen> {
 
   Future<void> _saveRow(int index) async {
     if (index >= _controllers.length) return;
-    final rc = _controllers[index];
-    final name = rc.name.text.trim();
-    if (name.isEmpty) {
-      ErrorHandler.showMessage('El nombre de la manicurista es obligatorio', isError: true);
-      return;
-    }
-    final profitText = rc.profitText.trim();
-    final profit = profitText.isEmpty
-        ? 40.0
-        : double.tryParse(profitText.replaceAll(',', '.'));
-
-    if (profit == null) {
-      ErrorHandler.showMessage('La ganancia debe ser un número válido', isError: true);
-      return;
-    }
-
+    final controller = _controllers[index];
     final isNew = index >= _manicurists.length;
-    if (!isNew) {
-      await _db.updateManicurist(
-        _manicurists[index].copyWith(name: name, profitPercentage: profit),
+    try {
+      await _service.save(
+        current: isNew ? null : _manicurists[index],
+        name: controller.name.text,
+        profitInput: controller.profitText,
       );
-    } else {
-      await _db.insertManicurist(Manicurist(name: name, profitPercentage: profit));
+      AppData.instance.notifyChanged();
+      await _load();
+      if (isNew) ErrorHandler.showMessage('Manicurista guardada');
+    } on ValidationException catch (error) {
+      ErrorHandler.showMessage(error.message, isError: true);
+    } catch (error) {
+      ErrorHandler.show(error);
     }
-    AppData.instance.notifyChanged();
-    await _load();
-    if (isNew) ErrorHandler.showMessage('Manicurista guardada');
   }
 
   Future<void> _delete(int index) async {
@@ -100,16 +103,25 @@ class _ManicuristsScreenState extends State<ManicuristsScreen> {
         title: const Text('Eliminar manicurista'),
         content: Text('¿Eliminar a "${_manicurists[index].name}"?'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
-          TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Eliminar')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancelar'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Eliminar'),
+          ),
         ],
       ),
     );
-    if (confirm == true) {
-      await _db.deleteManicurist(_manicurists[index].id!);
-    AppData.instance.notifyChanged();
+    if (confirm != true) return;
+    try {
+      await _service.delete(_manicurists[index].id!);
+      AppData.instance.notifyChanged();
       await _load();
       ErrorHandler.showMessage('Eliminado correctamente');
+    } catch (error) {
+      ErrorHandler.show(error);
     }
   }
 
@@ -120,16 +132,15 @@ class _ManicuristsScreenState extends State<ManicuristsScreen> {
     }
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Manicuristas'),
-        centerTitle: true,
-      ),
+      appBar: AppBar(title: const Text('Manicuristas'), centerTitle: true),
       body: Column(
         children: [
           Container(
             decoration: BoxDecoration(
               color: theme.colorScheme.primaryContainer,
-              border: Border(bottom: BorderSide(color: theme.colorScheme.outline, width: 1)),
+              border: Border(
+                bottom: BorderSide(color: theme.colorScheme.outline, width: 1),
+              ),
             ),
             child: Row(
               children: [
@@ -146,7 +157,7 @@ class _ManicuristsScreenState extends State<ManicuristsScreen> {
               itemExtent: 48,
               itemBuilder: (context, index) {
                 final isNew = index == _manicurists.length;
-                return _ManicuristRow(
+                return ManicuristRow(
                   key: ValueKey('man_$index'),
                   controllers: _controllers[index],
                   isNewRow: isNew,
@@ -167,144 +178,13 @@ class _ManicuristsScreenState extends State<ManicuristsScreen> {
       flex: flex,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-        child: Text(text,
-            style: TextStyle(
-                fontWeight: FontWeight.bold,
-                color: theme.colorScheme.onPrimaryContainer)),
-      ),
-    );
-  }
-}
-
-class _ManRowControllers {
-  final TextEditingController name = TextEditingController();
-  final FocusNode nameFocus = FocusNode();
-  String profitText = '40';
-
-  void dispose() {
-    name.dispose();
-    nameFocus.dispose();
-  }
-}
-
-class _ManicuristRow extends StatefulWidget {
-  final _ManRowControllers controllers;
-  final bool isNewRow;
-  final bool even;
-  final VoidCallback? onDelete;
-  final Future<void> Function() onSave;
-
-  const _ManicuristRow({
-    super.key,
-    required this.controllers,
-    required this.isNewRow,
-    required this.even,
-    this.onDelete,
-    required this.onSave,
-  });
-
-  @override
-  State<_ManicuristRow> createState() => _ManicuristRowState();
-}
-
-class _ManicuristRowState extends State<_ManicuristRow> {
-  bool _saving = false;
-  final _profitFocus = FocusNode();
-  final _profitCtrl = TextEditingController();
-
-  @override
-  void initState() {
-    super.initState();
-    widget.controllers.nameFocus.addListener(_onFocusLost);
-    _profitFocus.addListener(_onFocusLost);
-    _profitCtrl.text = widget.controllers.profitText;
-  }
-
-  @override
-  void didUpdateWidget(_ManicuristRow old) {
-    super.didUpdateWidget(old);
-    if (old.controllers != widget.controllers) {
-      _profitCtrl.text = widget.controllers.profitText;
-    }
-  }
-
-  @override
-  void dispose() {
-    widget.controllers.nameFocus.removeListener(_onFocusLost);
-    _profitFocus.removeListener(_onFocusLost);
-    _profitCtrl.dispose();
-    super.dispose();
-  }
-
-  void _onFocusLost() {
-    final any = widget.controllers.nameFocus.hasFocus || _profitFocus.hasFocus;
-    if (!any) {
-      widget.controllers.profitText = _profitCtrl.text;
-      _handleSave();
-    }
-  }
-
-  Future<void> _handleSave() async {
-    if (_saving) return;
-    _saving = true;
-    await widget.onSave();
-    _saving = false;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Container(
-      decoration: BoxDecoration(
-        color: widget.isNewRow
-            ? theme.colorScheme.surfaceContainerLow
-            : (widget.even ? theme.colorScheme.surface : Colors.transparent),
-        border: Border(bottom: BorderSide(color: theme.dividerColor)),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            flex: 4,
-            child: TextField(
-                controller: widget.controllers.name,
-                focusNode: widget.controllers.nameFocus,
-                decoration: const InputDecoration(
-                  isDense: true,
-                  contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-                  border: InputBorder.none,
-                ),
-                style: const TextStyle(fontSize: 14),
-              ),
+        child: Text(
+          text,
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            color: theme.colorScheme.onPrimaryContainer,
           ),
-          Expanded(
-            flex: 1,
-            child: TextField(
-                controller: _profitCtrl,
-                focusNode: _profitFocus,
-                decoration: const InputDecoration(
-                  isDense: true,
-                  contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-                  border: InputBorder.none,
-                  suffixText: '%',
-                  suffixStyle: TextStyle(fontSize: 12, color: Colors.grey),
-                ),
-                style: const TextStyle(fontSize: 14),
-                keyboardType: TextInputType.number,
-              ),
-          ),
-          const SizedBox(width: 6),
-          Container(
-            width: 42,
-            height: 48,
-            alignment: Alignment.centerLeft,
-            child: widget.onDelete != null
-                ? GestureDetector(
-                    onTap: widget.onDelete,
-                    child: Icon(Icons.delete_outline, size: 18, color: theme.colorScheme.error),
-                  )
-                : null,
-          ),
-        ],
+        ),
       ),
     );
   }

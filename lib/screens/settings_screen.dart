@@ -1,14 +1,15 @@
 import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:file_picker/file_picker.dart';
-import 'package:path_provider/path_provider.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:restart_app/restart_app.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+
+import '../application/app_container.dart';
 import '../services/theme_service.dart';
 import '../services/app_data.dart';
-import '../database/database_helper.dart';
+import 'appointments/appointment_column_widths.dart';
 import '../utils/error_handler.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -21,6 +22,7 @@ class SettingsScreen extends StatefulWidget {
 class _SettingsScreenState extends State<SettingsScreen> {
   String _defaultDbDir = '';
   String _appVersion = '';
+  final _location = AppContainer.instance.databaseLocation;
   final _dbDirCtrl = TextEditingController();
   final _exportCtrl = TextEditingController();
   final _konamiBuffer = <LogicalKeyboardKey>[];
@@ -61,13 +63,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Future<void> _loadSettings() async {
-    final prefs = await SharedPreferences.getInstance();
-    final customDir = prefs.getString('customDbDir') ?? '';
+    final customDir = await _location.customDirectory();
     _dbDirCtrl.text = customDir;
-    final appDir = await getApplicationSupportDirectory();
+    final appDir = await _location.defaultDirectory();
     if (mounted) {
       setState(() {
-        _defaultDbDir = appDir.path;
+        _defaultDbDir = appDir;
       });
     }
   }
@@ -126,17 +127,25 @@ class _SettingsScreenState extends State<SettingsScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Cambiar ruta de base de datos'),
-        content: Text(isReset
-            ? 'Se usará la ruta por defecto. La aplicación se reiniciará para aplicar los cambios. ¿Desea continuar?'
-            : 'La aplicación se reiniciará para aplicar los cambios. ¿Desea continuar?'),
+        content: Text(
+          isReset
+              ? 'Se usará la ruta por defecto. La aplicación se reiniciará para aplicar los cambios. ¿Desea continuar?'
+              : 'La aplicación se reiniciará para aplicar los cambios. ¿Desea continuar?',
+        ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Aceptar')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Aceptar'),
+          ),
         ],
       ),
     );
     if (confirm != true) return;
-    await DatabaseHelper.prepareMigration(newDir);
+    await _location.prepareMigration(newDir);
     if (mounted) Restart.restartApp();
   }
 
@@ -145,17 +154,23 @@ class _SettingsScreenState extends State<SettingsScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Restablecer anchos'),
-        content: const Text('Se borrarán los anchos guardados y se usarán los valores predeterminados. ¿Desea continuar?'),
+        content: const Text(
+          'Se borrarán los anchos guardados y se usarán los valores predeterminados. ¿Desea continuar?',
+        ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Aceptar')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Aceptar'),
+          ),
         ],
       ),
     );
     if (confirm != true) return;
-    final prefs = await SharedPreferences.getInstance();
-    const keys = ['horaW', 'clienteW', 'telW', 'serviciosW', 'descW', 'manW', 'adicW', 'pagoW', 'totalW'];
-    for (final k in keys) { await prefs.remove(k); }
+    await AppointmentColumnWidths.clearSavedPreferences();
     if (mounted) Restart.restartApp();
   }
 
@@ -181,249 +196,299 @@ class _SettingsScreenState extends State<SettingsScreen> {
       builder: (context, _) {
         final currentColor = svc.seedColor;
         return Scaffold(
-          appBar: AppBar(
-            title: const Text('Ajustes'),
-            centerTitle: true,
-          ),
+          appBar: AppBar(title: const Text('Ajustes'), centerTitle: true),
           body: KeyboardListener(
             focusNode: _focusNode,
             autofocus: true,
             onKeyEvent: _handleKeyEvent,
             child: ListView(
-                padding: const EdgeInsets.all(16),
-                children: [
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('Modo oscuro',
-                          style: theme.textTheme.titleMedium),
-                      SwitchListTile(
-                        title: const Text('Activar modo oscuro'),
-                        value: svc.darkMode,
-                        onChanged: (_) => svc.toggleDarkMode(),
-                        contentPadding: EdgeInsets.zero,
-                      ),
-                    ],
+              padding: const EdgeInsets.all(16),
+              children: [
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Modo oscuro', style: theme.textTheme.titleMedium),
+                        SwitchListTile(
+                          title: const Text('Activar modo oscuro'),
+                          value: svc.darkMode,
+                          onChanged: (_) => svc.toggleDarkMode(),
+                          contentPadding: EdgeInsets.zero,
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(height: 16),
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('Color de la aplicación',
-                          style: theme.textTheme.titleMedium),
-                      const SizedBox(height: 12),
-                      Wrap(
-                        spacing: 12,
-                        runSpacing: 12,
-                        children: _colors.map((c) {
-                          final (label, color) = c;
-                          final selected =
-                              color.toARGB32() == currentColor.toARGB32();
-                          return GestureDetector(
-                            onTap: () => svc.setColor(color),
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Container(
-                                  width: 48,
-                                  height: 48,
-                                  decoration: BoxDecoration(
-                                    color: color,
-                                    shape: BoxShape.circle,
-                                    border: selected
-                                        ? Border.all(
-                                            color: theme
-                                                .colorScheme.onSurface,
-                                            width: 3)
+                const SizedBox(height: 16),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Color de la aplicación',
+                          style: theme.textTheme.titleMedium,
+                        ),
+                        const SizedBox(height: 12),
+                        Wrap(
+                          spacing: 12,
+                          runSpacing: 12,
+                          children: _colors.map((c) {
+                            final (label, color) = c;
+                            final selected =
+                                color.toARGB32() == currentColor.toARGB32();
+                            return GestureDetector(
+                              onTap: () => svc.setColor(color),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Container(
+                                    width: 48,
+                                    height: 48,
+                                    decoration: BoxDecoration(
+                                      color: color,
+                                      shape: BoxShape.circle,
+                                      border: selected
+                                          ? Border.all(
+                                              color:
+                                                  theme.colorScheme.onSurface,
+                                              width: 3,
+                                            )
+                                          : null,
+                                    ),
+                                    child: selected
+                                        ? Icon(
+                                            Icons.check,
+                                            color:
+                                                color.computeLuminance() > 0.5
+                                                ? Colors.black
+                                                : Colors.white,
+                                          )
                                         : null,
                                   ),
-                                  child: selected
-                                      ? Icon(Icons.check,
-                                          color: color
-                                                      .computeLuminance() >
-                                                  0.5
-                                              ? Colors.black
-                                              : Colors.white)
-                                      : null,
-                                ),
-                                const SizedBox(height: 4),
-                                Text(label,
-                                    style: const TextStyle(fontSize: 12)),
-                              ],
-                            ),
-                          );
-                        }).toList(),
-                      ),
-                    ],
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    label,
+                                    style: const TextStyle(fontSize: 12),
+                                  ),
+                                ],
+                              ),
+                            );
+                          }).toList(),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-const SizedBox(height: 16),
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('Rutas',
-                          style: theme.textTheme.titleMedium),
-                      const SizedBox(height: 12),
-                      Row(
-                        children: [
-                          Text('Base de datos',
-                              style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
-                          const SizedBox(width: 8),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                            decoration: BoxDecoration(
-                              color: theme.colorScheme.primaryContainer,
-                              borderRadius: BorderRadius.circular(4),
-                            ),
-                            child: Text('sqflite_common_ffi',
-                                style: TextStyle(fontSize: 11, color: theme.colorScheme.onPrimaryContainer)),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 4),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: TextField(
-                              controller: _dbDirCtrl,
-                              decoration: InputDecoration(
-                                isDense: true,
-                                contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-                                border: const OutlineInputBorder(),
-                                hintText: _defaultDbDir,
-                                hintStyle: TextStyle(fontSize: 13, color: theme.hintColor),
+                const SizedBox(height: 16),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Rutas', style: theme.textTheme.titleMedium),
+                        const SizedBox(height: 12),
+                        Row(
+                          children: [
+                            Text(
+                              'Base de datos',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w600,
+                                fontSize: 14,
                               ),
-                              style: const TextStyle(fontSize: 13),
                             ),
-                          ),
-                          const SizedBox(width: 4),
-                          IconButton(
-                            icon: const Icon(Icons.folder_open),
-                            tooltip: 'Examinar',
-                            onPressed: _browseDbDir,
-                          ),
-                          IconButton(
-                            icon: const Icon(Icons.check),
-                            tooltip: 'Aplicar',
-                            onPressed: _applyDbDir,
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      Row(
-                        children: [
-                          Text('Exportar Excel',
-                              style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
-                          const SizedBox(width: 8),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                            decoration: BoxDecoration(
-                              color: theme.colorScheme.primaryContainer,
-                              borderRadius: BorderRadius.circular(4),
+                            const SizedBox(width: 8),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 2,
+                              ),
+                              decoration: BoxDecoration(
+                                color: theme.colorScheme.primaryContainer,
+                                borderRadius: BorderRadius.circular(4),
+                              ),
+                              child: Text(
+                                'sqflite_common_ffi',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  color: theme.colorScheme.onPrimaryContainer,
+                                ),
+                              ),
                             ),
-                            child: Text('Desktop / Downloads',
-                                style: TextStyle(fontSize: 11, color: theme.colorScheme.onPrimaryContainer)),
-                          ),
-                        ],
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.only(top: 4),
-                        child: Row(
+                          ],
+                        ),
+                        const SizedBox(height: 4),
+                        Row(
                           children: [
                             Expanded(
                               child: TextField(
-                                controller: _exportCtrl,
+                                controller: _dbDirCtrl,
                                 decoration: InputDecoration(
                                   isDense: true,
-                                  contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                                  contentPadding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                    vertical: 8,
+                                  ),
                                   border: const OutlineInputBorder(),
-                                  hintText: ThemeService.instance.effectiveExportPath,
-                                  hintStyle: TextStyle(fontSize: 13, color: theme.hintColor),
+                                  hintText: _defaultDbDir,
+                                  hintStyle: TextStyle(
+                                    fontSize: 13,
+                                    color: theme.hintColor,
+                                  ),
                                 ),
                                 style: const TextStyle(fontSize: 13),
-                                onChanged: (v) => svc.setExportPath(v.trim()),
                               ),
                             ),
                             const SizedBox(width: 4),
                             IconButton(
                               icon: const Icon(Icons.folder_open),
                               tooltip: 'Examinar',
-                              onPressed: () async {
-                                final dir = await FilePicker.platform.getDirectoryPath();
-                                if (dir != null) {
-                                  _exportCtrl.text = dir;
-                                  svc.setExportPath(dir);
-                                }
-                              },
+                              onPressed: _browseDbDir,
+                            ),
+                            IconButton(
+                              icon: const Icon(Icons.check),
+                              tooltip: 'Aplicar',
+                              onPressed: _applyDbDir,
                             ),
                           ],
                         ),
-                      ),
-                    ],
+                        const SizedBox(height: 12),
+                        Row(
+                          children: [
+                            Text(
+                              'Exportar Excel',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w600,
+                                fontSize: 14,
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 2,
+                              ),
+                              decoration: BoxDecoration(
+                                color: theme.colorScheme.primaryContainer,
+                                borderRadius: BorderRadius.circular(4),
+                              ),
+                              child: Text(
+                                'Desktop / Downloads',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  color: theme.colorScheme.onPrimaryContainer,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.only(top: 4),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: TextField(
+                                  controller: _exportCtrl,
+                                  decoration: InputDecoration(
+                                    isDense: true,
+                                    contentPadding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 8,
+                                    ),
+                                    border: const OutlineInputBorder(),
+                                    hintText: ThemeService
+                                        .instance
+                                        .effectiveExportPath,
+                                    hintStyle: TextStyle(
+                                      fontSize: 13,
+                                      color: theme.hintColor,
+                                    ),
+                                  ),
+                                  style: const TextStyle(fontSize: 13),
+                                  onChanged: (v) => svc.setExportPath(v.trim()),
+                                ),
+                              ),
+                              const SizedBox(width: 4),
+                              IconButton(
+                                icon: const Icon(Icons.folder_open),
+                                tooltip: 'Examinar',
+                                onPressed: () async {
+                                  final dir = await FilePicker.platform
+                                      .getDirectoryPath();
+                                  if (dir != null) {
+                                    _exportCtrl.text = dir;
+                                    svc.setExportPath(dir);
+                                  }
+                                },
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(height: 16),
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text('Columnas de registros',
-                            style: theme.textTheme.titleMedium),
-                      ),
-                      OutlinedButton.icon(
-                        icon: const Icon(Icons.restore),
-                        label: const Text('Restablecer anchos predeterminados'),
-                        onPressed: _resetColumnWidths,
-                      ),
-                    ],
+                const SizedBox(height: 16),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            'Columnas de registros',
+                            style: theme.textTheme.titleMedium,
+                          ),
+                        ),
+                        OutlinedButton.icon(
+                          icon: const Icon(Icons.restore),
+                          label: const Text(
+                            'Restablecer anchos predeterminados',
+                          ),
+                          onPressed: _resetColumnWidths,
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(height: 16),
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('Acerca de',
-                          style: theme.textTheme.titleMedium),
-                      const SizedBox(height: 12),
-                      const _InfoRow(
-                          label: 'Nombre', value: 'Diva Nails'),
-                      _InfoRow(
-                          label: 'Versión', value: _appVersion.isNotEmpty ? _appVersion : 'Cargando...'),
-                      const _InfoRow(
+                const SizedBox(height: 16),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Acerca de', style: theme.textTheme.titleMedium),
+                        const SizedBox(height: 12),
+                        const _InfoRow(label: 'Nombre', value: 'Diva Nails'),
+                        _InfoRow(
+                          label: 'Versión',
+                          value: _appVersion.isNotEmpty
+                              ? _appVersion
+                              : 'Cargando...',
+                        ),
+                        const _InfoRow(
                           label: 'Propósito',
-                          value: 'Gestión de servicios para spa de uñas'),
-                      const _InfoRow(
+                          value: 'Gestión de servicios para spa de uñas',
+                        ),
+                        const _InfoRow(
                           label: 'Desarrollado con',
-                          value: 'Flutter + SQLite'),
-                    ],
+                          value: 'Flutter + SQLite',
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
-      );
-    },
-  );
+        );
+      },
+    );
   }
 }
 
@@ -440,13 +505,12 @@ class _InfoRow extends StatelessWidget {
         children: [
           SizedBox(
             width: 140,
-            child: Text(label,
-                style: const TextStyle(
-                    fontWeight: FontWeight.w600, fontSize: 14)),
+            child: Text(
+              label,
+              style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+            ),
           ),
-          Expanded(
-            child: Text(value, style: const TextStyle(fontSize: 14)),
-          ),
+          Expanded(child: Text(value, style: const TextStyle(fontSize: 14))),
         ],
       ),
     );

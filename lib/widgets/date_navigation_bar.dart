@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+
 import '../services/time_config.dart';
 
 class DateNavigationBar extends StatelessWidget {
@@ -34,7 +35,8 @@ class DateNavigationBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final today = TimeConfig.today();
-    final isToday = selectedDate.year == today.year &&
+    final isToday =
+        selectedDate.year == today.year &&
         selectedDate.month == today.month &&
         selectedDate.day == today.day;
 
@@ -62,7 +64,10 @@ class DateNavigationBar extends StatelessWidget {
                     ? 'Hoy - ${DateFormat('EEEE d/M/yyyy', 'es').format(selectedDate)}'
                     : DateFormat('EEEE d/M/yyyy', 'es').format(selectedDate),
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
           ),
@@ -70,7 +75,10 @@ class DateNavigationBar extends StatelessWidget {
             padding: const EdgeInsets.only(right: 8),
             child: Text(
               _daysAgoText(today),
-              style: TextStyle(fontSize: 13, color: theme.colorScheme.onSurfaceVariant),
+              style: TextStyle(
+                fontSize: 13,
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
             ),
           ),
           IconButton(

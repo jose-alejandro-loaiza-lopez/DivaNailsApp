@@ -1,0 +1,256 @@
+import 'dart:io';
+
+import 'package:diva_nails/data/database/app_database.dart';
+import 'package:diva_nails/data/database/database_path_resolver.dart';
+import 'package:diva_nails/data/repositories/sqflite_client_repository.dart';
+import 'package:diva_nails/domain/entities/client.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+
+void main() {
+  setUpAll(() {
+    sqfliteFfiInit();
+  });
+
+  late Directory tempDir;
+  late String databasePath;
+
+  setUp(() async {
+    tempDir = await Directory.systemTemp.createTemp('diva_migration_');
+    databasePath = '${tempDir.path}/diva_nails.db';
+  });
+
+  tearDown(() async {
+    if (await tempDir.exists()) {
+      await tempDir.delete(recursive: true);
+    }
+  });
+
+  test('opens a legacy database preserving all business data', () async {
+    await _createLegacyDatabase(databasePath);
+
+    final database = AppDatabase(
+      factory: databaseFactoryFfi,
+      pathResolver: StaticDatabasePathResolver(databasePath),
+    );
+    addTearDown(database.close);
+
+    final db = await database.database;
+    final clientColumns = await db.rawQuery('PRAGMA table_info(clients)');
+    expect(
+      clientColumns.map((column) => column['name']).toSet(),
+      containsAll([
+        'id',
+        'phone',
+        'name',
+        'last_name',
+        'birth_day',
+        'birth_month',
+        'location',
+      ]),
+    );
+
+    final clients = await db.query('clients');
+    expect(clients, hasLength(1));
+    expect(clients.single['name'], 'Ana');
+    expect(clients.single['phone'], '300 111 2222');
+    expect(clients.single['last_name'], '');
+    expect(clients.single['birth_day'], 4);
+    expect(clients.single['birth_month'], 7);
+    expect(clients.single['location'], 'Calle 1');
+
+    final appointments = await db.query('appointments');
+    expect(appointments, hasLength(1));
+    expect(appointments.single['client_name'], 'Ana');
+    expect(appointments.single['total_price'], 50.0);
+
+    final indexes = await db.rawQuery(
+      "SELECT name FROM sqlite_master WHERE type = 'index'",
+    );
+    expect(
+      indexes.map((row) => row['name']).toSet(),
+      containsAll([
+        'idx_appointments_date',
+        'idx_appointments_client',
+        'idx_appointments_manicurist',
+      ]),
+    );
+  });
+
+  test('reopening a current database keeps its data', () async {
+    final first = AppDatabase(
+      factory: databaseFactoryFfi,
+      pathResolver: StaticDatabasePathResolver(databasePath),
+    );
+    final repository = SqfliteClientRepository(first);
+    final id = await repository.insert(
+      Client(phone: '300', name: 'Maria', lastName: 'Gomez'),
+    );
+    await first.close();
+
+    final second = AppDatabase(
+      factory: databaseFactoryFfi,
+      pathResolver: StaticDatabasePathResolver(databasePath),
+    );
+    addTearDown(second.close);
+    final clients = await SqfliteClientRepository(second).getAll();
+
+    expect(clients, hasLength(1));
+    expect(clients.single.id, id);
+    expect(clients.single.fullName, 'Maria Gomez');
+  });
+
+  test('recovers a migration that was interrupted before the rename', () async {
+    await _createInterruptedMigrationDatabase(databasePath);
+
+    final database = AppDatabase(
+      factory: databaseFactoryFfi,
+      pathResolver: StaticDatabasePathResolver(databasePath),
+    );
+    addTearDown(database.close);
+    final db = await database.database;
+
+    final clients = await db.query('clients');
+    expect(clients, hasLength(1));
+    expect(clients.single['name'], 'Ana');
+    expect(clients.single['last_name'], 'Perez');
+
+    final pending = await db.rawQuery(
+      "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'clients_new'",
+    );
+    expect(pending, isEmpty);
+  });
+}
+
+Future<void> _createLegacyDatabase(String path) async {
+  final db = await databaseFactoryFfi.openDatabase(
+    path,
+    options: OpenDatabaseOptions(
+      version: 1,
+      onCreate: (db, version) async {
+        await db.execute('''
+          CREATE TABLE services (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL,
+            price REAL NOT NULL
+          )
+        ''');
+        await db.execute('''
+          CREATE TABLE appointments (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            client_name TEXT DEFAULT '',
+            client_id INTEGER,
+            client_phone TEXT DEFAULT '',
+            service_ids TEXT NOT NULL,
+            manicurist_id INTEGER,
+            manicurist_name TEXT DEFAULT '',
+            date TEXT NOT NULL,
+            total_price REAL NOT NULL,
+            payment_data TEXT DEFAULT '[]',
+            time TEXT DEFAULT '',
+            adicional REAL DEFAULT 0.0,
+            descripcion TEXT DEFAULT ''
+          )
+        ''');
+        await db.execute('''
+          CREATE TABLE manicurists (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL,
+            profit_percentage REAL DEFAULT 40.0
+          )
+        ''');
+        // Legacy `clients` table: no last_name and no phone default.
+        await db.execute('''
+          CREATE TABLE clients (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            phone TEXT NOT NULL,
+            name TEXT NOT NULL,
+            birth_day INTEGER,
+            birth_month INTEGER,
+            location TEXT DEFAULT ''
+          )
+        ''');
+        await db.insert('clients', {
+          'id': 1,
+          'phone': '300 111 2222',
+          'name': 'Ana',
+          'birth_day': 4,
+          'birth_month': 7,
+          'location': 'Calle 1',
+        });
+        await db.insert('appointments', {
+          'client_name': 'Ana',
+          'client_id': 1,
+          'client_phone': '300 111 2222',
+          'service_ids': '[]',
+          'date': '2024-06-01',
+          'total_price': 50.0,
+          'payment_data': '[]',
+        });
+      },
+    ),
+  );
+  await db.close();
+}
+
+Future<void> _createInterruptedMigrationDatabase(String path) async {
+  final db = await databaseFactoryFfi.openDatabase(
+    path,
+    options: OpenDatabaseOptions(
+      version: 2,
+      onCreate: (db, version) async {
+        await db.execute('''
+          CREATE TABLE services (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL,
+            price REAL NOT NULL
+          )
+        ''');
+        await db.execute('''
+          CREATE TABLE appointments (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            client_name TEXT DEFAULT '',
+            client_id INTEGER,
+            client_phone TEXT DEFAULT '',
+            service_ids TEXT NOT NULL,
+            manicurist_id INTEGER,
+            manicurist_name TEXT DEFAULT '',
+            date TEXT NOT NULL,
+            total_price REAL NOT NULL,
+            payment_data TEXT DEFAULT '[]',
+            time TEXT DEFAULT '',
+            adicional REAL DEFAULT 0.0,
+            descripcion TEXT DEFAULT ''
+          )
+        ''');
+        await db.execute('''
+          CREATE TABLE manicurists (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL,
+            profit_percentage REAL DEFAULT 40.0
+          )
+        ''');
+        // Simulates: clients was dropped and clients_new was fully copied,
+        // but the application stopped before the final rename.
+        await db.execute('''
+          CREATE TABLE clients_new (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            phone TEXT NOT NULL DEFAULT '',
+            name TEXT NOT NULL,
+            last_name TEXT DEFAULT '',
+            birth_day INTEGER,
+            birth_month INTEGER,
+            location TEXT DEFAULT ''
+          )
+        ''');
+        await db.insert('clients_new', {
+          'id': 1,
+          'phone': '300',
+          'name': 'Ana',
+          'last_name': 'Perez',
+        });
+      },
+    ),
+  );
+  await db.close();
+}

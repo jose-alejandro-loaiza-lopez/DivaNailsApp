@@ -9,7 +9,9 @@ String formatPriceWithDots(double v) {
   final s = formatPrice(v);
   final parts = s.split('.');
   final intPart = parts[0].replaceAllMapped(
-    RegExp(r'(\d)(?=(\d{3})+(?!\d))'), (m) => '${m[1]}.');
+    RegExp(r'(\d)(?=(\d{3})+(?!\d))'),
+    (m) => '${m[1]}.',
+  );
   if (parts.length == 1) return intPart;
   return '$intPart,${parts[1]}';
 }

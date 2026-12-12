@@ -3,7 +3,8 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
-import 'database/database_helper.dart';
+
+import 'application/app_container.dart';
 import 'screens/services_screen.dart';
 import 'screens/appointments/appointments_screen.dart';
 import 'screens/manicurists_screen.dart';
@@ -73,7 +74,9 @@ class _DivaNailsAppState extends State<DivaNailsApp> {
         ),
         navigationBarTheme: NavigationBarThemeData(
           height: 58,
-          indicatorColor: ThemeService.instance.seedColor.withValues(alpha: 0.15),
+          indicatorColor: ThemeService.instance.seedColor.withValues(
+            alpha: 0.15,
+          ),
           labelBehavior: NavigationDestinationLabelBehavior.alwaysHide,
           elevation: 2,
         ),
@@ -81,19 +84,26 @@ class _DivaNailsAppState extends State<DivaNailsApp> {
           elevation: 0,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
-            side: BorderSide(color: ThemeService.instance.brightness == Brightness.dark
-                ? Colors.white10
-                : Colors.black.withValues(alpha: 0.08)),
+            side: BorderSide(
+              color: ThemeService.instance.brightness == Brightness.dark
+                  ? Colors.white10
+                  : Colors.black.withValues(alpha: 0.08),
+            ),
           ),
           margin: EdgeInsets.zero,
         ),
         dialogTheme: DialogThemeData(
           elevation: 8,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
         ),
         inputDecorationTheme: InputDecorationTheme(
           isDense: true,
-          contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 12,
+            vertical: 10,
+          ),
           border: const OutlineInputBorder(),
           filled: false,
         ),
@@ -121,12 +131,13 @@ class _SplashScreenState extends State<_SplashScreen> {
   }
 
   Future<void> _init() async {
-    await DatabaseHelper.instance.database;
-    await DatabaseHelper.instance.backupIfNewDay();
+    final container = AppContainer.instance;
+    await container.initialize();
+    await container.backup.backupIfNewDay();
     if (mounted) {
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (_) => const MainScreen()),
-      );
+      Navigator.of(
+        context,
+      ).pushReplacement(MaterialPageRoute(builder: (_) => const MainScreen()));
     }
   }
 
@@ -140,7 +151,10 @@ class _SplashScreenState extends State<_SplashScreen> {
           children: [
             Icon(Icons.spa, size: 64, color: theme.colorScheme.primary),
             const SizedBox(height: 24),
-            const Text('Diva Nails', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
+            const Text(
+              'Diva Nails',
+              style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 24),
             const CircularProgressIndicator(),
           ],

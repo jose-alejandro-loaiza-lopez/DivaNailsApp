@@ -1,10 +1,15 @@
 import 'package:flutter/material.dart';
-import '../../models/client.dart';
+
+import '../../domain/entities/client.dart';
 
 class ClientSelectionDialog extends StatefulWidget {
   final List<Client> clients;
   final Map<int, int> appointmentCounts;
-  const ClientSelectionDialog({super.key, required this.clients, this.appointmentCounts = const {}});
+  const ClientSelectionDialog({
+    super.key,
+    required this.clients,
+    this.appointmentCounts = const {},
+  });
 
   @override
   State<ClientSelectionDialog> createState() => _ClientSelectionDialogState();
@@ -58,7 +63,9 @@ class _ClientSelectionDialogState extends State<ClientSelectionDialog> {
                   final c = _filtered[index];
                   final count = widget.appointmentCounts[c.id] ?? 0;
                   final birth = c.birthDisplay;
-                  final subtitle = <String>[c.phone.isEmpty ? 'Sin teléfono' : c.phone];
+                  final subtitle = <String>[
+                    c.phone.isEmpty ? 'Sin teléfono' : c.phone,
+                  ];
                   if (birth.isNotEmpty) subtitle.add('Cumple: $birth');
                   subtitle.add('$count cita${count == 1 ? '' : 's'}');
                   return ListTile(

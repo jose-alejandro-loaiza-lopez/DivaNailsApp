@@ -1,4 +1,5 @@
 import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -38,7 +39,10 @@ class ThemeService extends ChangeNotifier {
   Future<void> setColor(Color color) async {
     _seedColor = color;
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('seedColor', (color.toARGB32() & 0x00FFFFFF).toRadixString(16).padLeft(6, '0'));
+    await prefs.setString(
+      'seedColor',
+      (color.toARGB32() & 0x00FFFFFF).toRadixString(16).padLeft(6, '0'),
+    );
     notifyListeners();
   }
 

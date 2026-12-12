@@ -1,14 +1,28 @@
 import 'package:flutter/material.dart';
 
 class AppointmentHeaderRow extends StatelessWidget {
-  final ValueNotifier<double> horaW, clienteW, telW, serviciosW, descW, manW, adicW, pagoW, totalW;
+  final ValueNotifier<double> horaW,
+      clienteW,
+      telW,
+      serviciosW,
+      descW,
+      manW,
+      adicW,
+      pagoW,
+      totalW;
   final void Function(int, double) onDividerDrag;
   final VoidCallback onDividerDragEnd;
   const AppointmentHeaderRow({
     super.key,
-    required this.horaW, required this.clienteW, required this.telW,
-    required this.serviciosW, required this.descW, required this.manW,
-    required this.adicW, required this.pagoW, required this.totalW,
+    required this.horaW,
+    required this.clienteW,
+    required this.telW,
+    required this.serviciosW,
+    required this.descW,
+    required this.manW,
+    required this.adicW,
+    required this.pagoW,
+    required this.totalW,
     required this.onDividerDrag,
     required this.onDividerDragEnd,
   });
@@ -21,7 +35,9 @@ class AppointmentHeaderRow extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: theme.colorScheme.primaryContainer,
-        border: Border(bottom: BorderSide(color: theme.colorScheme.outline, width: 1)),
+        border: Border(
+          bottom: BorderSide(color: theme.colorScheme.outline, width: 1),
+        ),
       ),
       child: Row(
         children: [
@@ -59,14 +75,20 @@ class AppointmentHeaderRow extends StatelessWidget {
           width: dividerWidth,
           height: 48,
           decoration: BoxDecoration(
-            border: Border(left: BorderSide(color: theme.colorScheme.outlineVariant)),
+            border: Border(
+              left: BorderSide(color: theme.colorScheme.outlineVariant),
+            ),
           ),
         ),
       ),
     );
   }
 
-  Widget _hFixed(String text, ValueNotifier<double> widthNotifier, ThemeData theme) {
+  Widget _hFixed(
+    String text,
+    ValueNotifier<double> widthNotifier,
+    ThemeData theme,
+  ) {
     return ValueListenableBuilder<double>(
       valueListenable: widthNotifier,
       builder: (context, width, _) {
@@ -74,9 +96,13 @@ class AppointmentHeaderRow extends StatelessWidget {
           width: width,
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-            child: Text(text,
-                style: TextStyle(
-                    fontWeight: FontWeight.bold, color: theme.colorScheme.onPrimaryContainer)),
+            child: Text(
+              text,
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                color: theme.colorScheme.onPrimaryContainer,
+              ),
+            ),
           ),
         );
       },

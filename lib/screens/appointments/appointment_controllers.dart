@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
-import '../../models/appointment.dart';
-import '../../models/service.dart';
-import '../../models/manicurist.dart';
+
+import '../../domain/entities/appointment.dart';
+import '../../domain/entities/service.dart';
+import '../../domain/entities/manicurist.dart';
+import '../../domain/services/payment_balance.dart';
 import '../../utils/formatters.dart';
 
 class AptRowControllers {
@@ -23,14 +25,16 @@ class AptRowControllers {
 
   void updateServices(List<ServiceEntry> entries, List<Service> services) {
     selectedServiceEntries = List.from(entries);
-    servicesText = entries.map((e) {
-      final svc = services.cast<Service?>().firstWhere(
-        (s) => s?.id == e.serviceId,
-        orElse: () => null,
-      );
-      final name = svc?.name ?? (e.name.isNotEmpty ? e.name : '?');
-      return '$name (\$${formatPrice(e.price)})';
-    }).join(', ');
+    servicesText = entries
+        .map((e) {
+          final svc = services.cast<Service?>().firstWhere(
+            (s) => s?.id == e.serviceId,
+            orElse: () => null,
+          );
+          final name = svc?.name ?? (e.name.isNotEmpty ? e.name : '?');
+          return '$name (\$${formatPrice(e.price)})';
+        })
+        .join(', ');
   }
 
   void updateManicuristName(int? id, List<Manicurist> manicurists) {
@@ -52,11 +56,11 @@ class AptRowControllers {
         .join(' + ');
   }
 
-  bool get hasPaymentError {
-    if (payments.isEmpty) return false;
-    final sum = payments.fold<double>(0, (s, p) => s + p.amount);
-    return (sum - totalPrice - adicional).abs() > 0.01;
-  }
+  bool get hasPaymentError => hasPaymentMismatch(
+    total: totalPrice,
+    adicional: adicional,
+    payments: payments,
+  );
 
   void dispose() {
     descCtrl.dispose();

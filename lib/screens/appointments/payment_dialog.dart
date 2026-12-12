@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import '../../models/appointment.dart';
+
+import '../../domain/entities/appointment.dart';
 import '../../utils/formatters.dart';
 
 class PaymentDialog extends StatefulWidget {
@@ -35,14 +36,18 @@ class _PaymentDialogState extends State<PaymentDialog> {
 
   @override
   void dispose() {
-    for (final c in _controllers.values) { c.dispose(); }
+    for (final c in _controllers.values) {
+      c.dispose();
+    }
     super.dispose();
   }
 
   double get _assignedTotal {
     double sum = 0;
     for (final method in _methods) {
-      final val = double.tryParse(_controllers[method]!.text.replaceAll(',', '.'));
+      final val = double.tryParse(
+        _controllers[method]!.text.replaceAll(',', '.'),
+      );
       sum += val ?? 0;
     }
     return sum;
@@ -51,7 +56,9 @@ class _PaymentDialogState extends State<PaymentDialog> {
   List<PaymentEntry> _buildPayments() {
     final result = <PaymentEntry>[];
     for (final method in _methods) {
-      final val = double.tryParse(_controllers[method]!.text.replaceAll(',', '.'));
+      final val = double.tryParse(
+        _controllers[method]!.text.replaceAll(',', '.'),
+      );
       if (val != null && val != 0) {
         result.add(PaymentEntry(method: method, amount: val));
       }
@@ -76,7 +83,10 @@ class _PaymentDialogState extends State<PaymentDialog> {
                   children: [
                     SizedBox(
                       width: 120,
-                      child: Text(PaymentEntry.allDisplayNames[i], style: const TextStyle(fontSize: 14)),
+                      child: Text(
+                        PaymentEntry.allDisplayNames[i],
+                        style: const TextStyle(fontSize: 14),
+                      ),
                     ),
                     const Text('\$ '),
                     Expanded(
@@ -84,19 +94,29 @@ class _PaymentDialogState extends State<PaymentDialog> {
                         controller: _controllers[_methods[i]],
                         decoration: InputDecoration(
                           isDense: true,
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 8,
+                          ),
                           border: const OutlineInputBorder(),
                           hintText: '0',
                           errorText: _errorMessages[_methods[i]],
                           errorStyle: const TextStyle(fontSize: 11),
                         ),
-                        keyboardType: const TextInputType.numberWithOptions(signed: true, decimal: true),
+                        keyboardType: const TextInputType.numberWithOptions(
+                          signed: true,
+                          decimal: true,
+                        ),
                         style: const TextStyle(fontSize: 14),
                         onChanged: (value) {
                           setState(() {
                             if (value.isNotEmpty) {
-                              final parsed = double.tryParse(value.replaceAll(',', '.'));
-                              _errorMessages[_methods[i]] = parsed == null ? 'Número inválido' : null;
+                              final parsed = double.tryParse(
+                                value.replaceAll(',', '.'),
+                              );
+                              _errorMessages[_methods[i]] = parsed == null
+                                  ? 'Número inválido'
+                                  : null;
                             } else {
                               _errorMessages[_methods[i]] = null;
                             }
@@ -110,12 +130,17 @@ class _PaymentDialogState extends State<PaymentDialog> {
             const Divider(),
             Row(
               children: [
-                const Text('Restante: ', style: TextStyle(fontWeight: FontWeight.bold)),
+                const Text(
+                  'Restante: ',
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
                 Text(
                   '\$${formatPrice(remaining)}',
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
-                    color: remaining.abs() <= 0.01 ? Colors.green : Colors.red.shade700,
+                    color: remaining.abs() <= 0.01
+                        ? Colors.green
+                        : Colors.red.shade700,
                   ),
                 ),
               ],
@@ -124,7 +149,10 @@ class _PaymentDialogState extends State<PaymentDialog> {
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancelar')),
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancelar'),
+        ),
         FilledButton(
           onPressed: () {
             bool hasError = false;

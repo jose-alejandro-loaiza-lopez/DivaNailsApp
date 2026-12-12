@@ -4,6 +4,8 @@
 
 Aplicación de escritorio para la gestión de un spa de uñas. Permite registrar citas, clientes, servicios, manicuristas y generar reportes de caja.
 
+Versión actual: **1.2.0+5**.
+
 ## Tecnologías
 
 - Flutter (Desktop - Windows)
@@ -21,3 +23,26 @@ Aplicación de escritorio para la gestión de un spa de uñas. Permite registrar
 - **Caja**: Reportes semanales o por rango de fechas, exportación a Excel
 - **Ajustes**: Modo oscuro, color de tema, rutas de base de datos y exportación
 
+## Arquitectura
+
+El proyecto está dividido en capas (`domain`, `application`, `data` y
+presentación) con patrón Repository e inyección de dependencias. Consulta
+[ARCHITECTURE.md](ARCHITECTURE.md) para el detalle y la estrategia de
+compatibilidad de bases de datos.
+
+## Documentación
+
+- [ARCHITECTURE.md](ARCHITECTURE.md): capas, patrones y compatibilidad de BD.
+- [APP_REVIEW.md](APP_REVIEW.md): revisión técnica, prioridades y roadmap.
+
+## Pruebas
+
+```bash
+flutter test
+flutter analyze
+flutter build windows --release
+```
+
+La suite automatizada contiene actualmente **64 pruebas**. Las bases de datos de
+versiones anteriores se abren en su lugar; no hace falta exportar ni importar
+manualmente.

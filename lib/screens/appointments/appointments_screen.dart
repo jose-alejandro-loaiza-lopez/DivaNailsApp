@@ -1,23 +1,24 @@
-import 'dart:math';
 import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-import '../../database/database_helper.dart';
-import '../../models/service.dart';
-import '../../models/appointment.dart';
-import '../../models/manicurist.dart';
-import '../../models/client.dart';
-import '../../widgets/date_navigation_bar.dart';
+
+import '../../application/app_container.dart';
+import '../../domain/entities/appointment.dart';
+import '../../domain/entities/client.dart';
+import '../../domain/entities/manicurist.dart';
+import '../../domain/entities/service.dart';
+import '../../domain/services/appointment_sort.dart';
 import '../../services/app_data.dart';
 import '../../services/time_config.dart';
 import '../../utils/error_handler.dart';
 import '../../utils/formatters.dart';
+import '../../widgets/date_navigation_bar.dart';
+import 'appointment_column_widths.dart';
 import 'appointment_controllers.dart';
 import 'appointment_header.dart';
 import 'appointment_row.dart';
 import 'client_selection_dialog.dart';
-import 'services_selection_dialog.dart';
 import 'manicurist_selection_dialog.dart';
 import 'payment_dialog.dart';
+import 'services_selection_dialog.dart';
 
 class AppointmentsScreen extends StatefulWidget {
   const AppointmentsScreen({super.key});
@@ -27,14 +28,18 @@ class AppointmentsScreen extends StatefulWidget {
 }
 
 class _AppointmentsScreenState extends State<AppointmentsScreen> {
-  final _db = DatabaseHelper.instance;
+  final _schedule = AppContainer.instance.schedule;
+  final _widths = AppointmentColumnWidths();
+
   DateTime _selectedDate = TimeConfig.today();
   DateTime get _today => TimeConfig.today();
+
   List<Appointment> _appointments = [];
   List<Service> _services = [];
   List<Manicurist> _manicurists = [];
   List<Client> _clients = [];
   Map<int, int> _appointmentCounts = {};
+
   final _rowControllers = <AptRowControllers>[];
   final _hScrollCtrl = ScrollController();
   final _hScrollBarCtrl = ScrollController();
@@ -42,54 +47,6 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
   final _vScrollCtrl = ScrollController();
   bool _isSyncingH = false;
   bool _loading = true;
-  final ValueNotifier<double> _horaW = ValueNotifier(87);
-  final ValueNotifier<double> _clienteW = ValueNotifier(131);
-  final ValueNotifier<double> _telW = ValueNotifier(105);
-  final ValueNotifier<double> _serviciosW = ValueNotifier(355);
-  final ValueNotifier<double> _descW = ValueNotifier(197);
-  final ValueNotifier<double> _manW = ValueNotifier(107);
-  final ValueNotifier<double> _adicW = ValueNotifier(90);
-  final ValueNotifier<double> _pagoW = ValueNotifier(297);
-  final ValueNotifier<double> _totalW = ValueNotifier(77);
-  double _viewportWidth = 0;
-
-  void _recalcWidths() {
-    _horaW.value = max(_horaW.value, _columnMins[0]);
-    _clienteW.value = max(_clienteW.value, _columnMins[1]);
-    _telW.value = max(_telW.value, _columnMins[2]);
-    _serviciosW.value = max(_serviciosW.value, _columnMins[3]);
-    _descW.value = max(_descW.value, _columnMins[4]);
-    _manW.value = max(_manW.value, _columnMins[5]);
-    _adicW.value = max(_adicW.value, _columnMins[6]);
-    _pagoW.value = max(_pagoW.value, _columnMins[7]);
-    _totalW.value = max(_totalW.value, _columnMins[8]);
-  }
-
-  Future<void> _saveWidths() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setDouble('horaW', _horaW.value);
-    await prefs.setDouble('clienteW', _clienteW.value);
-    await prefs.setDouble('telW', _telW.value);
-    await prefs.setDouble('serviciosW', _serviciosW.value);
-    await prefs.setDouble('descW', _descW.value);
-    await prefs.setDouble('manW', _manW.value);
-    await prefs.setDouble('adicW', _adicW.value);
-    await prefs.setDouble('pagoW', _pagoW.value);
-    await prefs.setDouble('totalW', _totalW.value);
-  }
-
-  Future<void> _loadWidthsFromPrefs() async {
-    final prefs = await SharedPreferences.getInstance();
-    _horaW.value = prefs.getDouble('horaW') ?? _horaW.value;
-    _clienteW.value = prefs.getDouble('clienteW') ?? _clienteW.value;
-    _telW.value = prefs.getDouble('telW') ?? _telW.value;
-    _serviciosW.value = prefs.getDouble('serviciosW') ?? _serviciosW.value;
-    _descW.value = prefs.getDouble('descW') ?? _descW.value;
-    _manW.value = prefs.getDouble('manW') ?? _manW.value;
-    _adicW.value = prefs.getDouble('adicW') ?? _adicW.value;
-    _pagoW.value = prefs.getDouble('pagoW') ?? _pagoW.value;
-    _totalW.value = prefs.getDouble('totalW') ?? _totalW.value;
-  }
 
   @override
   void initState() {
@@ -124,55 +81,20 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
   @override
   void dispose() {
     AppData.instance.removeListener(_onAppDataChanged);
-    _hScrollCtrl.removeListener(_syncHeaderScroll);
-    _hScrollCtrl.removeListener(_syncToScrollBar);
-    _hScrollBarCtrl.removeListener(_syncFromScrollBar);
-    for (final rc in _rowControllers) { rc.dispose(); }
-    _hScrollCtrl.dispose();
-    _hScrollBarCtrl.dispose();
+    _hScrollCtrl
+      ..removeListener(_syncHeaderScroll)
+      ..removeListener(_syncToScrollBar)
+      ..dispose();
+    _hScrollBarCtrl
+      ..removeListener(_syncFromScrollBar)
+      ..dispose();
     _headerHCtrl.dispose();
     _vScrollCtrl.dispose();
-    _horaW.dispose();
-    _clienteW.dispose();
-    _telW.dispose();
-    _serviciosW.dispose();
-    _descW.dispose();
-    _manW.dispose();
-    _adicW.dispose();
-    _pagoW.dispose();
-    _totalW.dispose();
+    for (final controller in _rowControllers) {
+      controller.dispose();
+    }
+    _widths.dispose();
     super.dispose();
-  }
-
-  static const _columnMins = [87.0, 74.0, 105.0, 87.0, 107.0, 106.0, 90.0, 82.0, 76.0];
-
-  void _onDividerDrag(int colIndex, double delta) {
-    setState(() {
-      final vals = [_horaW.value, _clienteW.value, _telW.value, _serviciosW.value,
-          _manW.value, _descW.value, _adicW.value, _pagoW.value, _totalW.value];
-
-      if (colIndex == 8) {
-        vals[8] = max(_columnMins[8], vals[8] + delta);
-        final newTotal = vals.fold<double>(0, (s, v) => s + v) + appointmentDeleteWidth + 9 * appointmentDividerWidth;
-        if (newTotal < _viewportWidth) {
-          vals[8] = max(_columnMins[8], vals[8] + (_viewportWidth - newTotal));
-        }
-      } else {
-        vals[colIndex] = max(_columnMins[colIndex], vals[colIndex] + delta);
-        if (colIndex < 8) {
-          vals[colIndex + 1] = max(_columnMins[colIndex + 1], vals[colIndex + 1] - delta);
-        }
-        final newTotal = vals.fold<double>(0, (s, v) => s + v) + appointmentDeleteWidth + 9 * appointmentDividerWidth;
-        if (newTotal < _viewportWidth) {
-          final fix = _viewportWidth - newTotal;
-          vals[colIndex + 1] = max(_columnMins[colIndex + 1], vals[colIndex + 1] + fix);
-        }
-      }
-
-      _horaW.value = vals[0]; _clienteW.value = vals[1]; _telW.value = vals[2];
-      _serviciosW.value = vals[3]; _manW.value = vals[4]; _descW.value = vals[5];
-      _adicW.value = vals[6]; _pagoW.value = vals[7]; _totalW.value = vals[8];
-    });
   }
 
   void _onAppDataChanged() {
@@ -185,26 +107,23 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
 
   Future<void> _loadData() async {
     try {
-      final appointments = await _db.getAppointmentsByDate(_selectedDate);
-      final services = await _db.getServices();
-      final manicurists = await _db.getManicurists();
-      final clients = await _db.getClients();
-      final counts = await _db.getAppointmentCountsGroupedByClient();
+      final data = await _schedule.loadDay(_selectedDate);
+      if (!mounted) return;
       setState(() {
-        _appointments = appointments;
-        _services = services;
-        _manicurists = manicurists;
-        _clients = clients;
-        _appointmentCounts = counts;
+        _appointments = data.appointments;
+        _services = data.services;
+        _manicurists = data.manicurists;
+        _clients = data.clients;
+        _appointmentCounts = data.appointmentCounts;
         _loading = false;
         _syncControllers();
-        _recalcWidths();
+        _widths.recalculateMinimums();
       });
-      await _loadWidthsFromPrefs();
-      await _saveWidths();
-    } catch (e) {
+      await _widths.loadFromPreferences();
+      await _widths.saveToPreferences();
+    } catch (error) {
       if (mounted) setState(() => _loading = false);
-      ErrorHandler.show(e);
+      ErrorHandler.show(error);
     }
   }
 
@@ -216,42 +135,46 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
     while (_rowControllers.length > needed) {
       _rowControllers.removeLast().dispose();
     }
-    for (int i = 0; i < _appointments.length; i++) {
-      final rc = _rowControllers[i];
-      final apt = _appointments[i];
-      rc.clientId = apt.clientId;
-      final client = apt.clientId != null
+    for (var i = 0; i < _appointments.length; i++) {
+      final controller = _rowControllers[i];
+      final appointment = _appointments[i];
+      controller.clientId = appointment.clientId;
+      final client = appointment.clientId != null
           ? _clients.cast<Client?>().firstWhere(
-              (c) => c?.id == apt.clientId,
+              (candidate) => candidate?.id == appointment.clientId,
               orElse: () => null,
             )
           : null;
       if (client != null) {
-        rc.clientName = client.fullName;
-        rc.clientPhone = client.phone;
+        controller.clientName = client.fullName;
+        controller.clientPhone = client.phone;
       } else {
-        rc.clientName = apt.clientName;
-        rc.clientPhone = apt.clientPhone;
+        controller.clientName = appointment.clientName;
+        controller.clientPhone = appointment.clientPhone;
       }
-      rc.time24 = apt.time;
-      rc.updateServices(apt.serviceEntries, _services);
-      rc.selectedManicuristId = apt.manicuristId;
-      if (apt.manicuristId != null) {
-        final man = _manicurists.cast<Manicurist?>().firstWhere(
-          (m) => m?.id == apt.manicuristId,
+      controller.time24 = appointment.time;
+      controller.updateServices(appointment.serviceEntries, _services);
+      controller.selectedManicuristId = appointment.manicuristId;
+      if (appointment.manicuristId != null) {
+        final manicurist = _manicurists.cast<Manicurist?>().firstWhere(
+          (candidate) => candidate?.id == appointment.manicuristId,
           orElse: () => null,
         );
-        rc.manicuristName = man?.name ?? apt.manicuristName;
+        controller.manicuristName =
+            manicurist?.name ?? appointment.manicuristName;
       } else {
-        rc.manicuristName = apt.manicuristName;
+        controller.manicuristName = appointment.manicuristName;
       }
-      rc.totalPrice = apt.totalPrice;
-      rc.updatePayments(apt.payments);
-      rc.adicional = apt.adicional;
-      rc.descripcion = apt.descripcion;
-      rc.descCtrl.text = apt.descripcion;
-      rc.adicCtrl.text = apt.adicional != 0 ? formatPrice(apt.adicional) : '';
+      controller.totalPrice = appointment.totalPrice;
+      controller.updatePayments(appointment.payments);
+      controller.adicional = appointment.adicional;
+      controller.descripcion = appointment.descripcion;
+      controller.descCtrl.text = appointment.descripcion;
+      controller.adicCtrl.text = appointment.adicional != 0
+          ? formatPrice(appointment.adicional)
+          : '';
     }
+
     final last = _rowControllers.last;
     last.clientName = '';
     last.clientPhone = '';
@@ -268,32 +191,29 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
     last.adicCtrl.text = '';
   }
 
-  bool get _isViewingPast => !AppData.instance.devMode && _selectedDate.isBefore(_today);
+  bool get _isViewingPast =>
+      !AppData.instance.devMode && _selectedDate.isBefore(_today);
 
   bool _isPast(int index) {
     if (index >= _appointments.length) return false;
-    return !AppData.instance.devMode && _appointments[index].date.isBefore(_today);
+    return !AppData.instance.devMode &&
+        _appointments[index].date.isBefore(_today);
   }
 
-  void _goPreviousDay() {
-    setState(() => _selectedDate = _selectedDate.subtract(const Duration(days: 1)));
+  void _moveToDate(DateTime date) {
+    setState(() => _selectedDate = date);
     _loadData();
   }
 
-  void _goBack21Days() {
-    setState(() => _selectedDate = _selectedDate.subtract(const Duration(days: 21)));
-    _loadData();
-  }
+  void _goPreviousDay() =>
+      _moveToDate(_selectedDate.subtract(const Duration(days: 1)));
 
-  void _goToToday() {
-    setState(() => _selectedDate = TimeConfig.today());
-    _loadData();
-  }
+  void _goBack21Days() =>
+      _moveToDate(_selectedDate.subtract(const Duration(days: 21)));
 
-  void _goNextDay() {
-    setState(() => _selectedDate = _selectedDate.add(const Duration(days: 1)));
-    _loadData();
-  }
+  void _goToToday() => _moveToDate(TimeConfig.today());
+
+  void _goNextDay() => _moveToDate(_selectedDate.add(const Duration(days: 1)));
 
   Future<void> _pickDate() async {
     final picked = await showDatePicker(
@@ -304,102 +224,84 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
       locale: const Locale('es'),
       confirmText: 'Aceptar',
     );
-    if (picked != null) {
-      setState(() => _selectedDate = picked);
-      _loadData();
-    }
+    if (picked != null) _moveToDate(picked);
   }
 
   void _sortAppointments() {
-    _appointments.sort((a, b) {
-      final aTime = a.time.isEmpty ? 'Z' : a.time;
-      final bTime = b.time.isEmpty ? 'Z' : b.time;
-      final cmp = aTime.compareTo(bTime);
-      if (cmp != 0) return cmp;
-      return (a.id ?? 0).compareTo(b.id ?? 0);
-    });
+    _appointments = sortAppointmentsByTime(_appointments);
   }
 
   Future<void> _saveRow(int index) async {
     if (index >= _rowControllers.length) return;
-    final rc = _rowControllers[index];
+    final controller = _rowControllers[index];
 
-    final total = rc.selectedServiceEntries.fold<double>(0, (sum, e) => sum + e.price);
-    rc.totalPrice = total;
+    final total = controller.selectedServiceEntries.fold<double>(
+      0,
+      (sum, entry) => sum + entry.price,
+    );
+    controller.totalPrice = total;
 
-    final entries = List<ServiceEntry>.from(rc.selectedServiceEntries);
-    final payments = List<PaymentEntry>.from(rc.payments);
-    final hasContent = rc.clientName.isNotEmpty ||
-        rc.time24.isNotEmpty ||
+    final entries = List<ServiceEntry>.from(controller.selectedServiceEntries);
+    final payments = List<PaymentEntry>.from(controller.payments);
+    final hasContent =
+        controller.clientName.isNotEmpty ||
+        controller.time24.isNotEmpty ||
         entries.isNotEmpty ||
-        rc.selectedManicuristId != null ||
+        controller.selectedManicuristId != null ||
         payments.isNotEmpty ||
-        rc.descripcion.isNotEmpty ||
-        rc.adicional > 0;
+        controller.descripcion.isNotEmpty ||
+        controller.adicional > 0;
     if (!hasContent && index >= _appointments.length) return;
 
     final wasNew = index >= _appointments.length;
-
-    String? oldTime;
-    if (!wasNew) oldTime = _appointments[index].time;
+    final oldTime = wasNew ? null : _appointments[index].time;
 
     try {
-      if (!wasNew) {
-        final updated = _appointments[index].copyWith(
-          clientName: rc.clientName.trim(),
-          clientId: rc.clientId,
-          clientPhone: rc.clientPhone ?? '',
-          serviceEntries: entries,
-          manicuristId: rc.selectedManicuristId,
-          manicuristName: rc.manicuristName,
-          totalPrice: total,
-          payments: payments,
-          time: rc.time24,
-          adicional: rc.adicional,
-          descripcion: rc.descripcion,
+      if (wasNew) {
+        final saved = await _schedule.save(
+          Appointment(
+            clientName: controller.clientName.trim(),
+            clientId: controller.clientId,
+            clientPhone: controller.clientPhone ?? '',
+            serviceEntries: entries,
+            manicuristId: controller.selectedManicuristId,
+            manicuristName: controller.manicuristName,
+            date: _selectedDate,
+            totalPrice: total,
+            payments: payments,
+            time: controller.time24,
+            adicional: controller.adicional,
+            descripcion: controller.descripcion,
+          ),
         );
-        await _db.updateAppointment(updated);
-        _appointments[index] = updated;
+        _appointments.add(saved);
       } else {
-        final id = await _db.insertAppointment(Appointment(
-          clientName: rc.clientName.trim(),
-          clientId: rc.clientId,
-          clientPhone: rc.clientPhone ?? '',
-          serviceEntries: entries,
-          manicuristId: rc.selectedManicuristId,
-          manicuristName: rc.manicuristName,
-          date: _selectedDate,
-          totalPrice: total,
-          payments: payments,
-          time: rc.time24,
-          adicional: rc.adicional,
-          descripcion: rc.descripcion,
-        ));
-        _appointments.add(Appointment(
-          id: id,
-          clientName: rc.clientName.trim(),
-          clientId: rc.clientId,
-          clientPhone: rc.clientPhone ?? '',
-          serviceEntries: entries,
-          manicuristId: rc.selectedManicuristId,
-          manicuristName: rc.manicuristName,
-          date: _selectedDate,
-          totalPrice: total,
-          payments: payments,
-          time: rc.time24,
-          adicional: rc.adicional,
-          descripcion: rc.descripcion,
-        ));
+        final saved = await _schedule.save(
+          _appointments[index].copyWith(
+            clientName: controller.clientName.trim(),
+            clientId: controller.clientId,
+            clientPhone: controller.clientPhone ?? '',
+            serviceEntries: entries,
+            manicuristId: controller.selectedManicuristId,
+            manicuristName: controller.manicuristName,
+            totalPrice: total,
+            payments: payments,
+            time: controller.time24,
+            adicional: controller.adicional,
+            descripcion: controller.descripcion,
+          ),
+        );
+        _appointments[index] = saved;
       }
 
-      final timeChanged = wasNew || oldTime != rc.time24;
+      final timeChanged = wasNew || oldTime != controller.time24;
       if (timeChanged) {
         _sortAppointments();
         _syncControllers();
       }
       if (mounted) setState(() {});
-    } catch (e) {
-      ErrorHandler.show(e);
+    } catch (error) {
+      ErrorHandler.show(error);
     }
   }
 
@@ -409,92 +311,103 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Eliminar registro'),
-        content: Text('¿Eliminar registro de "${_appointments[index].clientName}"?'),
+        content: Text(
+          '¿Eliminar registro de "${_appointments[index].clientName}"?',
+        ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
-          TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Eliminar')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancelar'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Eliminar'),
+          ),
         ],
       ),
     );
-    if (confirm == true) {
-      try {
-        await _db.deleteAppointment(_appointments[index].id!);
-        await _loadData();
-        ErrorHandler.showMessage('Eliminado correctamente');
-      } catch (e) {
-        ErrorHandler.show(e);
-      }
+    if (confirm != true) return;
+    try {
+      await _schedule.delete(_appointments[index].id!);
+      await _loadData();
+      ErrorHandler.showMessage('Eliminado correctamente');
+    } catch (error) {
+      ErrorHandler.show(error);
     }
   }
 
   Future<void> _selectServices(int index) async {
     if (index >= _rowControllers.length || _isPast(index)) return;
-    final rc = _rowControllers[index];
+    final controller = _rowControllers[index];
     final result = await showDialog<List<int>>(
       context: context,
       builder: (ctx) => ServicesSelectionDialog(
         services: _services,
-        selectedIds: rc.selectedServiceEntries.map((e) => e.serviceId).toList(),
+        selectedIds: controller.selectedServiceEntries
+            .map((e) => e.serviceId)
+            .toList(),
       ),
     );
-    if (result != null) {
-      final entries = result.map((id) {
-        final svc = _services.cast<Service?>().firstWhere(
-          (s) => s?.id == id,
-          orElse: () => null,
-        );
-        return ServiceEntry(serviceId: id, name: svc?.name ?? '', price: svc?.price ?? 0);
-      }).toList();
-      rc.updateServices(entries, _services);
-      _saveRow(index);
-    }
+    if (result == null) return;
+    final entries = result.map((id) {
+      final service = _services.cast<Service?>().firstWhere(
+        (candidate) => candidate?.id == id,
+        orElse: () => null,
+      );
+      return ServiceEntry(
+        serviceId: id,
+        name: service?.name ?? '',
+        price: service?.price ?? 0,
+      );
+    }).toList();
+    controller.updateServices(entries, _services);
+    _saveRow(index);
   }
 
   Future<void> _selectManicurist(int index) async {
     if (index >= _rowControllers.length || _isPast(index)) return;
-    final rc = _rowControllers[index];
+    final controller = _rowControllers[index];
     final result = await showDialog<int?>(
       context: context,
       builder: (ctx) => ManicuristSelectionDialog(
         manicurists: _manicurists,
-        selectedId: rc.selectedManicuristId,
+        selectedId: controller.selectedManicuristId,
       ),
     );
     if (result == null || result == -1) return;
-    rc.selectedManicuristId = result;
-    rc.updateManicuristName(result, _manicurists);
+    controller.selectedManicuristId = result;
+    controller.updateManicuristName(result, _manicurists);
     _saveRow(index);
   }
 
   Future<void> _configurePayment(int index) async {
     if (index >= _rowControllers.length) return;
-    final rc = _rowControllers[index];
-    final totalConAdicional = rc.totalPrice + rc.adicional;
+    final controller = _rowControllers[index];
+    final totalWithAdditional = controller.totalPrice + controller.adicional;
     final result = await showDialog<List<PaymentEntry>>(
       context: context,
       builder: (ctx) => PaymentDialog(
-        total: totalConAdicional,
-        payments: List.from(rc.payments),
+        total: totalWithAdditional,
+        payments: List.from(controller.payments),
       ),
     );
-    if (result != null) {
-      rc.updatePayments(result);
-      _saveRow(index);
-    }
+    if (result == null) return;
+    controller.updatePayments(result);
+    _saveRow(index);
   }
 
   Future<void> _pickTime(int index) async {
     if (index >= _rowControllers.length || _isPast(index)) return;
-    final rc = _rowControllers[index];
+    final controller = _rowControllers[index];
     var hour = TimeConfig.now().hour;
     var minute = 0;
-    final parts = rc.time24.split(':');
+    final parts = controller.time24.split(':');
     if (parts.length == 2) {
-      final h = int.tryParse(parts[0]);
-      final m = int.tryParse(parts[1]);
-      if (h != null && m != null) {
-        hour = h;
-        minute = m;
+      final parsedHour = int.tryParse(parts[0]);
+      final parsedMinute = int.tryParse(parts[1]);
+      if (parsedHour != null && parsedMinute != null) {
+        hour = parsedHour;
+        minute = parsedMinute;
       }
     }
     final picked = await showTimePicker(
@@ -511,25 +424,28 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
         ),
       ),
     );
-    if (picked != null) {
-      rc.time24 = '${picked.hour.toString().padLeft(2, '0')}:${picked.minute.toString().padLeft(2, '0')}';
-      _saveRow(index);
-    }
+    if (picked == null) return;
+    controller.time24 =
+        '${picked.hour.toString().padLeft(2, '0')}:'
+        '${picked.minute.toString().padLeft(2, '0')}';
+    _saveRow(index);
   }
 
   Future<void> _pickClient(int index) async {
     if (index >= _rowControllers.length || _isPast(index)) return;
-    final rc = _rowControllers[index];
+    final controller = _rowControllers[index];
     final result = await showDialog<Client>(
       context: context,
-      builder: (ctx) => ClientSelectionDialog(clients: _clients, appointmentCounts: _appointmentCounts),
+      builder: (ctx) => ClientSelectionDialog(
+        clients: _clients,
+        appointmentCounts: _appointmentCounts,
+      ),
     );
-    if (result != null) {
-      rc.clientName = result.fullName;
-      rc.clientId = result.id;
-      rc.clientPhone = result.phone;
-      _saveRow(index);
-    }
+    if (result == null) return;
+    controller.clientName = result.fullName;
+    controller.clientId = result.id;
+    controller.clientPhone = result.phone;
+    _saveRow(index);
   }
 
   @override
@@ -538,10 +454,7 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Registro'),
-        centerTitle: true,
-      ),
+      appBar: AppBar(title: const Text('Registro'), centerTitle: true),
       body: Column(
         children: [
           DateNavigationBar(
@@ -550,16 +463,16 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
             onNextDay: _goNextDay,
             onJumpBack21Days: _goBack21Days,
             onGoToToday: _goToToday,
-            onTapDate: () => _pickDate(),
+            onTapDate: _pickDate,
           ),
           Expanded(
             child: LayoutBuilder(
               builder: (context, constraints) {
-                _viewportWidth = constraints.maxWidth;
-                final total = _horaW.value + _clienteW.value + _telW.value + _serviciosW.value + _descW.value +
-                    _manW.value + _adicW.value + _pagoW.value + _totalW.value + appointmentDeleteWidth +
-                    9 * appointmentDividerWidth;
-                final itemCount = _isViewingPast ? _appointments.length : _rowControllers.length;
+                _widths.viewportWidth = constraints.maxWidth;
+                final total = _widths.totalWidth;
+                final itemCount = _isViewingPast
+                    ? _appointments.length
+                    : _rowControllers.length;
                 return Column(
                   children: [
                     SingleChildScrollView(
@@ -569,12 +482,19 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
                       child: SizedBox(
                         width: total,
                         child: AppointmentHeaderRow(
-                          horaW: _horaW, clienteW: _clienteW,
-                          telW: _telW, serviciosW: _serviciosW,
-                          descW: _descW, manW: _manW,
-                          adicW: _adicW, pagoW: _pagoW, totalW: _totalW,
-                          onDividerDrag: _onDividerDrag,
-                          onDividerDragEnd: _saveWidths,
+                          horaW: _widths.hora,
+                          clienteW: _widths.cliente,
+                          telW: _widths.telefono,
+                          serviciosW: _widths.servicios,
+                          descW: _widths.descripcion,
+                          manW: _widths.manicurista,
+                          adicW: _widths.adicional,
+                          pagoW: _widths.pago,
+                          totalW: _widths.total,
+                          onDividerDrag: (column, delta) => setState(
+                            () => _widths.onDividerDrag(column, delta),
+                          ),
+                          onDividerDragEnd: _widths.saveToPreferences,
                         ),
                       ),
                     ),
@@ -595,33 +515,15 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
                                 child: Column(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    ...List.generate(itemCount, (index) {
-                                      final isNew = !_isViewingPast && index == _appointments.length;
-                                      final past = _isPast(index);
-                                      final hasError = _rowControllers[index].hasPaymentError;
-                                      return SizedBox(
+                                    for (
+                                      var index = 0;
+                                      index < itemCount;
+                                      index++
+                                    )
+                                      SizedBox(
                                         height: 48,
-                                        child: AppointmentRow(
-                                          key: ValueKey('apt_$index'),
-                                          controllers: _rowControllers[index],
-                                          isNewRow: isNew,
-                                          even: index.isEven,
-                                          readOnly: past,
-                                          hasPaymentError: hasError,
-                                          horaW: _horaW, clienteW: _clienteW,
-                                          telW: _telW, serviciosW: _serviciosW,
-                                          descW: _descW, manW: _manW,
-                                          adicW: _adicW, pagoW: _pagoW, totalW: _totalW,
-                                          onTapClient: () => _pickClient(index),
-                                          onTapServices: () => _selectServices(index),
-                                          onTapManicurist: () => _selectManicurist(index),
-                                          onTapPayment: () => _configurePayment(index),
-                                          onTapTime: () => _pickTime(index),
-                                          onDelete: (past || isNew) ? null : () => _deleteAppointment(index),
-                                          onSave: () => _saveRow(index),
-                                        ),
-                                      );
-                                    }),
+                                        child: _buildRow(index),
+                                      ),
                                   ],
                                 ),
                               ),
@@ -650,6 +552,36 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildRow(int index) {
+    final isNew = !_isViewingPast && index == _appointments.length;
+    final past = _isPast(index);
+    final hasError = _rowControllers[index].hasPaymentError;
+    return AppointmentRow(
+      key: ValueKey('apt_$index'),
+      controllers: _rowControllers[index],
+      isNewRow: isNew,
+      even: index.isEven,
+      readOnly: past,
+      hasPaymentError: hasError,
+      horaW: _widths.hora,
+      clienteW: _widths.cliente,
+      telW: _widths.telefono,
+      serviciosW: _widths.servicios,
+      descW: _widths.descripcion,
+      manW: _widths.manicurista,
+      adicW: _widths.adicional,
+      pagoW: _widths.pago,
+      totalW: _widths.total,
+      onTapClient: () => _pickClient(index),
+      onTapServices: () => _selectServices(index),
+      onTapManicurist: () => _selectManicurist(index),
+      onTapPayment: () => _configurePayment(index),
+      onTapTime: () => _pickTime(index),
+      onDelete: (past || isNew) ? null : () => _deleteAppointment(index),
+      onSave: () => _saveRow(index),
     );
   }
 }

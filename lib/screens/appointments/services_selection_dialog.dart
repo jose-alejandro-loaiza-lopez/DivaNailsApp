@@ -1,14 +1,20 @@
 import 'package:flutter/material.dart';
-import '../../models/service.dart';
+
+import '../../domain/entities/service.dart';
 import '../../utils/formatters.dart';
 
 class ServicesSelectionDialog extends StatefulWidget {
   final List<Service> services;
   final List<int> selectedIds;
-  const ServicesSelectionDialog({super.key, required this.services, required this.selectedIds});
+  const ServicesSelectionDialog({
+    super.key,
+    required this.services,
+    required this.selectedIds,
+  });
 
   @override
-  State<ServicesSelectionDialog> createState() => _ServicesSelectionDialogState();
+  State<ServicesSelectionDialog> createState() =>
+      _ServicesSelectionDialogState();
 }
 
 class _ServicesSelectionDialogState extends State<ServicesSelectionDialog> {
@@ -27,7 +33,9 @@ class _ServicesSelectionDialogState extends State<ServicesSelectionDialog> {
     setState(() {
       _search = v;
       final q = _search.toLowerCase();
-      _filtered = widget.services.where((s) => s.name.toLowerCase().contains(q)).toList();
+      _filtered = widget.services
+          .where((s) => s.name.toLowerCase().contains(q))
+          .toList();
     });
   }
 
@@ -77,9 +85,14 @@ class _ServicesSelectionDialogState extends State<ServicesSelectionDialog> {
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancelar')),
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancelar'),
+        ),
         FilledButton(
-            onPressed: () => Navigator.pop(context, _selected), child: const Text('Aceptar')),
+          onPressed: () => Navigator.pop(context, _selected),
+          child: const Text('Aceptar'),
+        ),
       ],
     );
   }

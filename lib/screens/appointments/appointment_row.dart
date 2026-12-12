@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+
 import '../../utils/error_handler.dart';
 import '../../utils/formatters.dart';
 import 'appointment_controllers.dart';
+import 'appointment_layout.dart';
 
 Color? manicuristColor(int? id) {
   if (id == null) return null;
@@ -20,9 +22,6 @@ Color? manicuristColor(int? id) {
   return palette[id.abs() % palette.length];
 }
 
-const double appointmentDeleteWidth = 36;
-const double appointmentDividerWidth = 6;
-
 String formatTime12h(String time24) {
   if (time24.isEmpty) return '';
   final parts = time24.split(':');
@@ -40,7 +39,15 @@ class AppointmentRow extends StatelessWidget {
   final bool even;
   final bool readOnly;
   final bool hasPaymentError;
-  final ValueNotifier<double> horaW, clienteW, telW, serviciosW, descW, manW, adicW, pagoW, totalW;
+  final ValueNotifier<double> horaW,
+      clienteW,
+      telW,
+      serviciosW,
+      descW,
+      manW,
+      adicW,
+      pagoW,
+      totalW;
   final VoidCallback onTapClient;
   final VoidCallback onTapServices;
   final VoidCallback onTapManicurist;
@@ -56,9 +63,15 @@ class AppointmentRow extends StatelessWidget {
     required this.even,
     required this.readOnly,
     required this.hasPaymentError,
-    required this.horaW, required this.clienteW, required this.telW,
-    required this.serviciosW, required this.descW, required this.manW,
-    required this.adicW, required this.pagoW, required this.totalW,
+    required this.horaW,
+    required this.clienteW,
+    required this.telW,
+    required this.serviciosW,
+    required this.descW,
+    required this.manW,
+    required this.adicW,
+    required this.pagoW,
+    required this.totalW,
     required this.onTapClient,
     required this.onTapServices,
     required this.onTapManicurist,
@@ -80,27 +93,60 @@ class AppointmentRow extends StatelessWidget {
       decoration: BoxDecoration(color: bg, border: border),
       child: Row(
         children: [
-          _fixedTimeCell(controllers.time24, horaW, theme, readOnly ? null : onTapTime),
+          _fixedTimeCell(
+            controllers.time24,
+            horaW,
+            theme,
+            readOnly ? null : onTapTime,
+          ),
           const SizedBox(width: appointmentDividerWidth),
-          _fixedTapCell(controllers.clientName, 'Toca para seleccionar...', clienteW, theme,
-              readOnly ? null : onTapClient, null),
+          _fixedTapCell(
+            controllers.clientName,
+            'Toca para seleccionar...',
+            clienteW,
+            theme,
+            readOnly ? null : onTapClient,
+            null,
+          ),
           const SizedBox(width: appointmentDividerWidth),
           _fixedTapCell(controllers.clientPhone, '', telW, theme, null, null),
           const SizedBox(width: appointmentDividerWidth),
-          _fixedTapCell(controllers.servicesText, 'Toca para seleccionar...', serviciosW, theme,
-              readOnly ? null : onTapServices, null),
+          _fixedTapCell(
+            controllers.servicesText,
+            'Toca para seleccionar...',
+            serviciosW,
+            theme,
+            readOnly ? null : onTapServices,
+            null,
+          ),
           const SizedBox(width: appointmentDividerWidth),
-          _fixedTapCell(controllers.manicuristName, 'Toca para asignar...', manW, theme,
-              readOnly ? null : onTapManicurist, manicuristColor(controllers.selectedManicuristId),
-              fontWeight: FontWeight.w600),
+          _fixedTapCell(
+            controllers.manicuristName,
+            'Toca para asignar...',
+            manW,
+            theme,
+            readOnly ? null : onTapManicurist,
+            manicuristColor(controllers.selectedManicuristId),
+            fontWeight: FontWeight.w600,
+          ),
           const SizedBox(width: appointmentDividerWidth),
           _descCell(dc, descW, theme, readOnly),
           const SizedBox(width: appointmentDividerWidth),
           _adicCell(dc, adicW, theme, readOnly),
           const SizedBox(width: appointmentDividerWidth),
-          _fixedPaymentCell(controllers.paymentText, pagoW, theme, onTapPayment, hasPaymentError),
+          _fixedPaymentCell(
+            controllers.paymentText,
+            pagoW,
+            theme,
+            onTapPayment,
+            hasPaymentError,
+          ),
           const SizedBox(width: appointmentDividerWidth),
-          _fixedPriceCell(controllers.totalPrice + controllers.adicional, totalW, theme),
+          _fixedPriceCell(
+            controllers.totalPrice + controllers.adicional,
+            totalW,
+            theme,
+          ),
           const SizedBox(width: appointmentDividerWidth),
           Container(
             width: appointmentDeleteWidth,
@@ -109,7 +155,11 @@ class AppointmentRow extends StatelessWidget {
             child: onDelete != null
                 ? GestureDetector(
                     onTap: onDelete,
-                    child: Icon(Icons.delete_outline, size: 18, color: theme.colorScheme.error),
+                    child: Icon(
+                      Icons.delete_outline,
+                      size: 18,
+                      color: theme.colorScheme.error,
+                    ),
                   )
                 : null,
           ),
@@ -118,7 +168,12 @@ class AppointmentRow extends StatelessWidget {
     );
   }
 
-  Widget _descCell(AptRowControllers dc, ValueNotifier<double> widthNotifier, ThemeData theme, bool readOnly) {
+  Widget _descCell(
+    AptRowControllers dc,
+    ValueNotifier<double> widthNotifier,
+    ThemeData theme,
+    bool readOnly,
+  ) {
     return ValueListenableBuilder<double>(
       valueListenable: widthNotifier,
       builder: (context, w, _) => SizedBox(
@@ -131,22 +186,27 @@ class AppointmentRow extends StatelessWidget {
             }
           },
           child: TextField(
-              controller: dc.descCtrl,
-              decoration: const InputDecoration(
-                isDense: true,
-                border: InputBorder.none,
-                contentPadding: EdgeInsets.zero,
-              ),
-              style: const TextStyle(fontSize: 14),
-              maxLines: 1,
-              readOnly: readOnly,
+            controller: dc.descCtrl,
+            decoration: const InputDecoration(
+              isDense: true,
+              border: InputBorder.none,
+              contentPadding: EdgeInsets.zero,
             ),
+            style: const TextStyle(fontSize: 14),
+            maxLines: 1,
+            readOnly: readOnly,
+          ),
         ),
       ),
     );
   }
 
-  Widget _adicCell(AptRowControllers dc, ValueNotifier<double> widthNotifier, ThemeData theme, bool readOnly) {
+  Widget _adicCell(
+    AptRowControllers dc,
+    ValueNotifier<double> widthNotifier,
+    ThemeData theme,
+    bool readOnly,
+  ) {
     return ValueListenableBuilder<double>(
       valueListenable: widthNotifier,
       builder: (context, w, _) => SizedBox(
@@ -158,7 +218,10 @@ class AppointmentRow extends StatelessWidget {
               if (text.isNotEmpty) {
                 final val = double.tryParse(text.replaceAll(',', '.'));
                 if (val == null) {
-                  ErrorHandler.showMessage('El adicional debe ser un número válido', isError: true);
+                  ErrorHandler.showMessage(
+                    'El adicional debe ser un número válido',
+                    isError: true,
+                  );
                   return;
                 }
                 dc.adicional = val;
@@ -167,24 +230,32 @@ class AppointmentRow extends StatelessWidget {
             }
           },
           child: TextField(
-              controller: dc.adicCtrl,
-              decoration: const InputDecoration(
-                isDense: true,
-                border: InputBorder.none,
-                contentPadding: EdgeInsets.zero,
-                hintText: '0',
-                prefixText: '\$ ',
-              ),
-              style: const TextStyle(fontSize: 14),
-              keyboardType: TextInputType.numberWithOptions(signed: true, decimal: true),
-              readOnly: readOnly,
+            controller: dc.adicCtrl,
+            decoration: const InputDecoration(
+              isDense: true,
+              border: InputBorder.none,
+              contentPadding: EdgeInsets.zero,
+              hintText: '0',
+              prefixText: '\$ ',
             ),
+            style: const TextStyle(fontSize: 14),
+            keyboardType: TextInputType.numberWithOptions(
+              signed: true,
+              decimal: true,
+            ),
+            readOnly: readOnly,
+          ),
         ),
       ),
     );
   }
 
-  Widget _fixedTimeCell(String time24, ValueNotifier<double> widthNotifier, ThemeData theme, VoidCallback? onTap) {
+  Widget _fixedTimeCell(
+    String time24,
+    ValueNotifier<double> widthNotifier,
+    ThemeData theme,
+    VoidCallback? onTap,
+  ) {
     final display = formatTime12h(time24);
     return ValueListenableBuilder<double>(
       valueListenable: widthNotifier,
@@ -209,8 +280,15 @@ class AppointmentRow extends StatelessWidget {
     );
   }
 
-  Widget _fixedTapCell(String? text, String hint, ValueNotifier<double> widthNotifier, ThemeData theme,
-      VoidCallback? onTap, Color? textColor, {FontWeight? fontWeight}) {
+  Widget _fixedTapCell(
+    String? text,
+    String hint,
+    ValueNotifier<double> widthNotifier,
+    ThemeData theme,
+    VoidCallback? onTap,
+    Color? textColor, {
+    FontWeight? fontWeight,
+  }) {
     return ValueListenableBuilder<double>(
       valueListenable: widthNotifier,
       builder: (context, width, _) {
@@ -237,8 +315,13 @@ class AppointmentRow extends StatelessWidget {
     );
   }
 
-  Widget _fixedPaymentCell(String text, ValueNotifier<double> widthNotifier, ThemeData theme,
-      VoidCallback? onTap, bool hasError) {
+  Widget _fixedPaymentCell(
+    String text,
+    ValueNotifier<double> widthNotifier,
+    ThemeData theme,
+    VoidCallback? onTap,
+    bool hasError,
+  ) {
     return ValueListenableBuilder<double>(
       valueListenable: widthNotifier,
       builder: (context, width, _) {
@@ -250,7 +333,9 @@ class AppointmentRow extends StatelessWidget {
             width: width,
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
             decoration: BoxDecoration(
-              color: hasError ? theme.colorScheme.error.withValues(alpha: 0.15) : null,
+              color: hasError
+                  ? theme.colorScheme.error.withValues(alpha: 0.15)
+                  : null,
             ),
             child: Text(
               displayText,
@@ -269,7 +354,11 @@ class AppointmentRow extends StatelessWidget {
     );
   }
 
-  Widget _fixedPriceCell(double price, ValueNotifier<double> widthNotifier, ThemeData theme) {
+  Widget _fixedPriceCell(
+    double price,
+    ValueNotifier<double> widthNotifier,
+    ThemeData theme,
+  ) {
     final cp = '\$${formatPrice(price)}';
     return ValueListenableBuilder<double>(
       valueListenable: widthNotifier,

@@ -79,12 +79,50 @@ con una versión mucho más antigua de la app no está garantizado (downgrade).
 
 ## Estado actual
 
-- Versión de aplicación: `1.3.0+6`.
+- Versión de aplicación: `1.3.1+7`.
 - Versión de esquema SQLite: `3`.
-- Suite automatizada: **86 pruebas** de dominio, aplicación, repositorios,
-  migraciones, copias de seguridad, integración, widgets y controladores.
+- Suite automatizada: **103 pruebas** + **2 benchmarks** de rendimiento.
 - Integración continua: workflow de Windows en `.github/workflows/windows.yml`.
+- Registro de fallos operativos: `<carpeta de la BD>/logs/errors.log`.
 - Revisión técnica y backlog priorizado: [APP_REVIEW.md](APP_REVIEW.md).
+
+## Validaciones de negocio
+
+Política implementada sin eliminar la libertad de dejar campos opcionales en
+blanco:
+
+- El adicional en blanco equivale a `0`; los adicionales negativos se rechazan.
+- Los pagos pueden quedar en blanco o en `0`; los negativos se rechazan.
+- Los sobrepagos se permiten con una advertencia visible en el diálogo.
+- Si un rango de Caja queda invertido, `Desde` y `Hasta` se intercambian.
+- Los cumpleaños deben existir en el calendario (se acepta 29 de febrero).
+- No se puede repetir el mismo servicio dentro de una cita.
+- El porcentaje de ganancia debe estar entre `0` y `100`.
+
+## Errores y registros
+
+- Las pantallas muestran un estado de error con botón **Reintentar**.
+- Si falla un backup o una restauración, se escribe una entrada en
+  `<carpeta de la BD>/logs/errors.log` con fecha, operación, error y stack.
+- Ajustes muestra el último fallo y permite abrir el registro.
+- El arranque avisa si la copia de seguridad falló.
+
+## Rendimiento y benchmarks
+
+Los benchmarks se excluyen de la suite normal y del CI:
+
+```bash
+flutter test --exclude-tags benchmark
+flutter test --tags benchmark
+```
+
+Referencia local con datos sintéticos:
+
+- Estadísticas de caja con 10.000 citas: ~47 ms.
+- Estadísticas de caja con 100.000 citas: ~70 ms.
+- Exportación CSV de 10.000 filas: ~650 ms.
+
+Los valores dependen del equipo y deben compararse entre ejecuciones.
 
 ## Dinero y precisión
 
@@ -109,7 +147,8 @@ recibiendo `double` para no romper los widgets existentes.
 ## Pruebas
 
 ```bash
-flutter test
+flutter test --exclude-tags benchmark
+flutter test --tags benchmark
 flutter analyze
 ```
 
@@ -119,15 +158,19 @@ Cobertura principal:
 - Semanas ISO-8601 (incluye años de 53 semanas).
 - Orden de citas, cumpleaños y filtros de clientes.
 - Validación y normalización de entradas.
+- Validaciones de adicionales, pagos, cumpleaños, servicios duplicados y
+  porcentajes.
 - Servicios de aplicación con repositorios falsos.
 - Exportación CSV segura.
+- Registro persistente de fallos de backup/restauración.
 - Repositorios SQLite reales en memoria.
 - Tablas normalizadas y fallback al JSON legado.
 - Migración de una base de datos legada conservando los datos.
 - Recuperación de migraciones interrumpidas.
 - Copias de seguridad consistentes y restauración.
 - Cambio de carpeta de la base de datos.
-- Navegación de períodos en Caja.
+- Navegación de períodos en Caja y corrección automática de rangos invertidos.
 - Comportamiento de los divisores de columnas del Registro.
 - Flujo completo cliente → cita → caja → CSV.
-- Widget de navegación por fecha.
+- Widgets de navegación, pagos, cumpleaños y reintento de errores.
+- Benchmarks de estadísticas y exportación.

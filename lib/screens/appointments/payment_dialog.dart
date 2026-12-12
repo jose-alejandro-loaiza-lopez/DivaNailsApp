@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../domain/entities/appointment.dart';
+import '../../domain/services/validators.dart';
 import '../../utils/formatters.dart';
 
 class PaymentDialog extends StatefulWidget {
@@ -110,15 +111,11 @@ class _PaymentDialogState extends State<PaymentDialog> {
                         style: const TextStyle(fontSize: 14),
                         onChanged: (value) {
                           setState(() {
-                            if (value.isNotEmpty) {
-                              final parsed = double.tryParse(
-                                value.replaceAll(',', '.'),
-                              );
-                              _errorMessages[_methods[i]] = parsed == null
-                                  ? 'Número inválido'
-                                  : null;
-                            } else {
+                            try {
+                              InputValidators.parsePaymentAmount(value);
                               _errorMessages[_methods[i]] = null;
+                            } on ValidationException catch (error) {
+                              _errorMessages[_methods[i]] = error.message;
                             }
                           });
                         },
@@ -145,6 +142,15 @@ class _PaymentDialogState extends State<PaymentDialog> {
                 ),
               ],
             ),
+            if (remaining < -0.01)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(
+                  'El pago supera el total en \$${formatPrice(-remaining)}. '
+                  'Se guardará como sobrepago.',
+                  style: TextStyle(fontSize: 12, color: Colors.orange.shade800),
+                ),
+              ),
           ],
         ),
       ),
@@ -158,16 +164,12 @@ class _PaymentDialogState extends State<PaymentDialog> {
             bool hasError = false;
             for (final method in _methods) {
               final text = _controllers[method]!.text.trim();
-              if (text.isNotEmpty) {
-                final parsed = double.tryParse(text.replaceAll(',', '.'));
-                if (parsed == null) {
-                  _errorMessages[method] = 'Número inválido';
-                  hasError = true;
-                } else {
-                  _errorMessages[method] = null;
-                }
-              } else {
+              try {
+                InputValidators.parsePaymentAmount(text);
                 _errorMessages[method] = null;
+              } on ValidationException catch (error) {
+                _errorMessages[method] = error.message;
+                hasError = true;
               }
             }
             if (hasError) {

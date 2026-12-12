@@ -68,13 +68,67 @@ void main() {
     });
   });
 
+  group('appointment validation', () {
+    test('additional may be blank or zero but not negative', () {
+      expect(InputValidators.parseAdditional(''), 0);
+      expect(InputValidators.parseAdditional('0'), 0);
+      expect(InputValidators.parseAdditional('12,5'), 12.5);
+      expect(
+        () => InputValidators.parseAdditional('-1'),
+        throwsA(
+          isA<ValidationException>().having(
+            (error) => error.message,
+            'message',
+            'El adicional no puede ser negativo',
+          ),
+        ),
+      );
+      expect(
+        () => InputValidators.parseAdditional('abc'),
+        throwsA(isA<ValidationException>()),
+      );
+    });
+
+    test('payments may be blank but not negative', () {
+      expect(InputValidators.parsePaymentAmount(''), isNull);
+      expect(InputValidators.parsePaymentAmount('0'), 0);
+      expect(InputValidators.parsePaymentAmount('25,5'), 25.5);
+      expect(
+        () => InputValidators.parsePaymentAmount('-5'),
+        throwsA(
+          isA<ValidationException>().having(
+            (error) => error.message,
+            'message',
+            'Los pagos no pueden ser negativos',
+          ),
+        ),
+      );
+      expect(
+        () => InputValidators.parsePaymentAmount('abc'),
+        throwsA(isA<ValidationException>()),
+      );
+    });
+  });
+
   group('manicurist validation', () {
     test('defaults profitability to 40 and rejects malformed values', () {
       expect(InputValidators.requireManicuristName(' Rosa '), 'Rosa');
       expect(InputValidators.requireProfitPercentage(''), 40);
       expect(InputValidators.requireProfitPercentage('35,5'), 35.5);
+      expect(InputValidators.requireProfitPercentage('100'), 100);
       expect(
         () => InputValidators.requireProfitPercentage('x'),
+        throwsA(isA<ValidationException>()),
+      );
+    });
+
+    test('rejects percentages outside 0..100', () {
+      expect(
+        () => InputValidators.requireProfitPercentage('-1'),
+        throwsA(isA<ValidationException>()),
+      );
+      expect(
+        () => InputValidators.requireProfitPercentage('100.1'),
         throwsA(isA<ValidationException>()),
       );
     });

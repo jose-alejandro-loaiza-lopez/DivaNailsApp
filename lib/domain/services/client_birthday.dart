@@ -19,6 +19,15 @@ bool isBirthdayToday(Client client, DateTime today) {
   return today.day == client.birthDay && today.month == client.birthMonth;
 }
 
+/// Whether the day/month pair exists in the calendar. February 29 is accepted
+/// because it is a valid birthday even though it is not present every year.
+bool isValidBirthday(int? day, int? month) {
+  if (day == null || month == null) return false;
+  if (month < 1 || month > 12 || day < 1) return false;
+  final maxDay = DateTime(2000, month + 1, 0).day;
+  return day <= maxDay;
+}
+
 int compareClientsByNextBirthday(Client a, Client b, DateTime today) {
   final aNext = nextBirthday(a, today);
   final bNext = nextBirthday(b, today);

@@ -4,14 +4,30 @@ import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 
 import 'app_database.dart';
+import 'database_failure_log.dart';
 
 /// Creates one rolling backup per weekday next to the database file.
 class DatabaseBackupService {
-  DatabaseBackupService({required this.database, DateTime Function()? clock})
-    : _clock = clock ?? DateTime.now;
+  DatabaseBackupService({
+    required this.database,
+    DateTime Function()? clock,
+    DatabaseFailureLog? failureLog,
+  }) : _clock = clock ?? DateTime.now,
+       _failureLog =
+           failureLog ?? DatabaseFailureLog(database: database, clock: clock);
 
   final AppDatabase database;
   final DateTime Function() _clock;
+  final DatabaseFailureLog _failureLog;
+
+  DateTime? _lastFailureAt;
+  String? _lastFailureMessage;
+  String? _lastFailureOperation;
+
+  DateTime? get lastFailureAt => _lastFailureAt;
+  String? get lastFailureMessage => _lastFailureMessage;
+  String? get lastFailureOperation => _lastFailureOperation;
+  String get failureLogPath => _failureLog.failureLogPath;
 
   static const Map<int, String> _dayNames = {
     1: 'lunes',
@@ -51,13 +67,15 @@ class DatabaseBackupService {
       try {
         await database.createConsistentCopy(backupPath);
         await database.verifyIntegrity(backupPath);
+        _clearFailure();
       } catch (_) {
         if (await backupFile.exists()) {
           await backupFile.delete();
         }
         rethrow;
       }
-    } catch (error) {
+    } catch (error, stackTrace) {
+      await _recordFailure('backupIfNewDay', error, stackTrace);
       debugPrint('Error en backupIfNewDay: $error');
     }
   }
@@ -68,38 +86,61 @@ class DatabaseBackupService {
   /// selected file is verified and the connection is reopened. If anything
   /// fails, the safety copy is restored automatically.
   Future<void> restoreFromFile(String sourcePath) async {
-    final targetPath = database.currentPath;
-    final source = File(sourcePath);
-    if (!await source.exists()) {
-      throw StateError('La copia seleccionada no existe');
-    }
-    if (p.equals(source.path, targetPath)) {
-      throw StateError(
-        'Selecciona una copia distinta a la base de datos actual',
-      );
-    }
-
-    final safety = File('$targetPath.before_restore.db');
-    await database.close();
     try {
-      final target = File(targetPath);
-      if (await target.exists()) {
-        await target.copy(safety.path);
+      final targetPath = database.currentPath;
+      final source = File(sourcePath);
+      if (!await source.exists()) {
+        throw StateError('La copia seleccionada no existe');
       }
-      await source.copy(targetPath);
-      await database.verifyIntegrity(targetPath);
-      await database.initialize();
-    } catch (error) {
+      if (p.equals(source.path, targetPath)) {
+        throw StateError(
+          'Selecciona una copia distinta a la base de datos actual',
+        );
+      }
+
+      final safety = File('$targetPath.before_restore.db');
+      await database.close();
       try {
-        await database.close();
-        if (await safety.exists()) {
-          await safety.copy(targetPath);
-          await database.initialize();
+        final target = File(targetPath);
+        if (await target.exists()) {
+          await target.copy(safety.path);
         }
-      } catch (_) {
-        // Keep the original error; the safety file remains on disk.
+        await source.copy(targetPath);
+        await database.verifyIntegrity(targetPath);
+        await database.initialize();
+        _clearFailure();
+      } catch (error) {
+        try {
+          await database.close();
+          if (await safety.exists()) {
+            await safety.copy(targetPath);
+            await database.initialize();
+          }
+        } catch (_) {
+          // Keep the original error; the safety file remains on disk.
+        }
+        rethrow;
       }
+    } catch (error, stackTrace) {
+      await _recordFailure('restoreFromFile', error, stackTrace);
       rethrow;
     }
+  }
+
+  Future<void> _recordFailure(
+    String operation,
+    Object error,
+    StackTrace stackTrace,
+  ) async {
+    _lastFailureAt = _clock();
+    _lastFailureMessage = error.toString();
+    _lastFailureOperation = operation;
+    await _failureLog.record(operation, error, stackTrace);
+  }
+
+  void _clearFailure() {
+    _lastFailureAt = null;
+    _lastFailureMessage = null;
+    _lastFailureOperation = null;
   }
 }

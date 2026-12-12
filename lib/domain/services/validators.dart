@@ -43,6 +43,34 @@ class InputValidators {
     return price;
   }
 
+  /// Additional charges may be blank (interpreted as zero) but cannot be
+  /// negative.
+  static double parseAdditional(String input) {
+    if (input.trim().isEmpty) return 0;
+    final value = parseDecimal(input);
+    if (value == null) {
+      throw const ValidationException('El adicional debe ser un número válido');
+    }
+    if (value < 0) {
+      throw const ValidationException('El adicional no puede ser negativo');
+    }
+    return value;
+  }
+
+  /// Payment inputs may be blank. Negative payments are rejected; overpayments
+  /// are validated by the UI warning and are allowed by policy.
+  static double? parsePaymentAmount(String input) {
+    if (input.trim().isEmpty) return null;
+    final value = parseDecimal(input);
+    if (value == null) {
+      throw const ValidationException('El pago debe ser un número válido');
+    }
+    if (value < 0) {
+      throw const ValidationException('Los pagos no pueden ser negativos');
+    }
+    return value;
+  }
+
   static String requireManicuristName(String name) {
     if (name.trim().isEmpty) {
       throw const ValidationException(
@@ -57,6 +85,9 @@ class InputValidators {
     final value = parseDecimal(input);
     if (value == null) {
       throw const ValidationException('La ganancia debe ser un número válido');
+    }
+    if (value < 0 || value > 100) {
+      throw const ValidationException('La ganancia debe estar entre 0 y 100');
     }
     return value;
   }

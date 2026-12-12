@@ -11,6 +11,7 @@ import '../../services/time_config.dart';
 import '../../utils/error_handler.dart';
 import '../../utils/formatters.dart';
 import '../../widgets/date_navigation_bar.dart';
+import '../../widgets/error_retry_view.dart';
 import 'appointment_column_widths.dart';
 import 'appointment_controllers.dart';
 import 'appointment_header.dart';
@@ -48,6 +49,7 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
   final _vScrollCtrl = ScrollController();
   bool _isSyncingH = false;
   bool _loading = true;
+  String? _loadError;
   int _loadRequest = 0;
 
   @override
@@ -115,6 +117,7 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
 
   Future<void> _loadData({bool refreshCatalogs = false}) async {
     final request = ++_loadRequest;
+    _loadError = null;
     try {
       final data = await _schedule.loadDay(
         _selectedDate,
@@ -135,8 +138,10 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
       await _widths.saveToPreferences();
     } catch (error) {
       if (!mounted || request != _loadRequest) return;
-      setState(() => _loading = false);
-      ErrorHandler.show(error);
+      setState(() {
+        _loading = false;
+        _loadError = error.toString();
+      });
     }
   }
 
@@ -475,6 +480,15 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
   Widget build(BuildContext context) {
     if (_loading) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+    if (_loadError != null) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Registro'), centerTitle: true),
+        body: ErrorRetryView(
+          message: 'No se pudo cargar el registro',
+          onRetry: () => _loadData(refreshCatalogs: true),
+        ),
+      );
     }
     return Scaffold(
       appBar: AppBar(title: const Text('Registro'), centerTitle: true),

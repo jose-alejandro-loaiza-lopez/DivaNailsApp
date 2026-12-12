@@ -22,6 +22,15 @@ void main() {
     expect(isBirthdayToday(Client(name: 'Sin fecha'), today), isFalse);
   });
 
+  test('validates real calendar dates', () {
+    expect(isValidBirthday(29, 2), isTrue);
+    expect(isValidBirthday(30, 2), isFalse);
+    expect(isValidBirthday(31, 4), isFalse);
+    expect(isValidBirthday(31, 12), isTrue);
+    expect(isValidBirthday(null, 12), isFalse);
+    expect(isValidBirthday(1, 13), isFalse);
+  });
+
   test('sorts by next birthday and falls back to name', () {
     final clients = [
       Client(name: 'Zoe'),

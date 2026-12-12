@@ -11,7 +11,7 @@
 
 Diva Nails is a Flutter desktop application for Windows that centralizes the daily operation of a nail spa. It manages appointments, clients, services, manicurists and cash reports, with local persistence and a configurable visual theme.
 
-Current version: **1.3.0+6**.
+Current version: **1.3.1+7**.
 
 ## Features
 
@@ -20,6 +20,8 @@ Current version: **1.3.0+6**.
 - Weekly and date-range cash reports.
 - Export reports to Excel and back up the local database.
 - Safe backup verification and guided restore from a `.db` file.
+- Failure log for backup/restore problems and retry views for load errors.
+- Business validation for payments, additional charges, birthdays and profits.
 - Light and dark themes with a configurable accent color.
 - Local SQLite storage for offline operation.
 
@@ -65,9 +67,14 @@ flutter analyze
 flutter build windows --release
 ```
 
-The automated suite currently contains **86 tests**. Existing databases from
-previous versions are opened in place and upgraded automatically; no manual
-export/import is required.
+The automated suite currently contains **103 tests** plus **2 benchmark tests**.
+Databases from previous versions are opened in place and upgraded automatically;
+no manual export/import is required.
+
+```bash
+flutter test --exclude-tags benchmark
+flutter test --tags benchmark
+```
 
 ## Author
 

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../domain/services/validators.dart';
 import '../../utils/error_handler.dart';
 import '../../utils/formatters.dart';
 import 'appointment_controllers.dart';
@@ -214,17 +215,13 @@ class AppointmentRow extends StatelessWidget {
         child: Focus(
           onFocusChange: (f) {
             if (!f && !readOnly) {
-              final text = dc.adicCtrl.text.trim();
-              if (text.isNotEmpty) {
-                final val = double.tryParse(text.replaceAll(',', '.'));
-                if (val == null) {
-                  ErrorHandler.showMessage(
-                    'El adicional debe ser un número válido',
-                    isError: true,
-                  );
-                  return;
-                }
-                dc.adicional = val;
+              try {
+                dc.adicional = InputValidators.parseAdditional(
+                  dc.adicCtrl.text,
+                );
+              } on ValidationException catch (error) {
+                ErrorHandler.showMessage(error.message, isError: true);
+                return;
               }
               onSave().catchError(ErrorHandler.show);
             }

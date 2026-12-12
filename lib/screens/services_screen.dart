@@ -6,6 +6,7 @@ import '../../domain/services/validators.dart';
 import '../../services/app_data.dart';
 import '../../utils/error_handler.dart';
 import '../../utils/formatters.dart';
+import '../../widgets/error_retry_view.dart';
 import 'services/service_row.dart';
 
 class ServicesScreen extends StatefulWidget {
@@ -21,6 +22,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
 
   List<Service> _services = [];
   bool _loading = true;
+  String? _loadError;
   int _loadRequest = 0;
   final List<ServiceRowControllers> _rowControllers = [];
   final _newCtrl = ServiceRowControllers();
@@ -60,6 +62,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
 
   Future<void> _loadServices() async {
     final request = ++_loadRequest;
+    _loadError = null;
     try {
       final services = await _catalog.loadSorted();
       if (!mounted || request != _loadRequest) return;
@@ -70,8 +73,10 @@ class _ServicesScreenState extends State<ServicesScreen> {
       });
     } catch (error) {
       if (!mounted || request != _loadRequest) return;
-      setState(() => _loading = false);
-      ErrorHandler.show(error);
+      setState(() {
+        _loading = false;
+        _loadError = error.toString();
+      });
     }
   }
 
@@ -173,6 +178,15 @@ class _ServicesScreenState extends State<ServicesScreen> {
   Widget build(BuildContext context) {
     if (_loading) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+    if (_loadError != null) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Servicios'), centerTitle: true),
+        body: ErrorRetryView(
+          message: 'No se pudieron cargar los servicios',
+          onRetry: _loadServices,
+        ),
+      );
     }
     final theme = Theme.of(context);
     final filteredServices = _filteredServices;

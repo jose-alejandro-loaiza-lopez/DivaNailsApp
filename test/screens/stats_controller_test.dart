@@ -78,4 +78,14 @@ void main() {
     expect(controller.to, DateTime(2024, 1, 3));
     await pumpEventQueue();
   });
+
+  test('swaps an inverted date range automatically', () async {
+    await controller.initialize();
+
+    controller.setFrom(DateTime(2024, 3, 10));
+
+    expect(controller.from, DateTime.utc(2024, 1, 7));
+    expect(controller.to, DateTime(2024, 3, 10));
+    await pumpEventQueue();
+  });
 }

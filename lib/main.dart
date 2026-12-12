@@ -178,6 +178,14 @@ class _MainScreenState extends State<MainScreen> {
   void initState() {
     super.initState();
     AppData.instance.addListener(_onAppDataChanged);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (AppContainer.instance.backup.lastFailureMessage != null) {
+        ErrorHandler.showMessage(
+          'Falló la copia de seguridad. Revisa Ajustes > Copias de seguridad.',
+          isError: true,
+        );
+      }
+    });
   }
 
   @override

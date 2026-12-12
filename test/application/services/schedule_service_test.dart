@@ -77,6 +77,16 @@ void main() {
     expect(appointments.appointments.single.totalPrice, 75);
   });
 
+  test('rejects invalid appointments before touching the repository', () async {
+    await expectLater(
+      service.save(
+        appointment(date: DateTime(2024, 6, 2)).copyWith(adicional: -5),
+      ),
+      throwsA(isA<Exception>()),
+    );
+    expect(appointments.insertCalls, 0);
+  });
+
   test('deletes appointments', () async {
     await service.delete(1);
 

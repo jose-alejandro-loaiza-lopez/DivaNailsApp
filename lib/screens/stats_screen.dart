@@ -5,6 +5,7 @@ import '../../application/app_container.dart';
 import '../../services/app_data.dart';
 import '../../services/theme_service.dart';
 import '../../utils/error_handler.dart';
+import '../../widgets/error_retry_view.dart';
 import 'stats/stats_controller.dart';
 import 'stats/stats_summary.dart';
 import 'stats/week_picker_dialog.dart';
@@ -129,11 +130,9 @@ class _StatsScreenState extends State<StatsScreen> {
       return const Center(child: CircularProgressIndicator());
     }
     if (_controller.error != null) {
-      return Center(
-        child: Text(
-          'No se pudieron cargar los registros',
-          style: TextStyle(color: theme.colorScheme.error),
-        ),
+      return ErrorRetryView(
+        message: 'No se pudieron cargar los registros',
+        onRetry: _controller.refresh,
       );
     }
     final snapshot = _controller.snapshot;

@@ -183,6 +183,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
     final path = picked?.files.single.path;
     if (path == null) return;
+    if (!mounted) return;
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -207,6 +208,21 @@ class _SettingsScreenState extends State<SettingsScreen> {
     try {
       await _backup.restoreFromFile(path);
       if (mounted) Restart.restartApp();
+    } catch (error) {
+      ErrorHandler.show(error);
+    }
+  }
+
+  Future<void> _openBackupLog() async {
+    final path = _backup.failureLogPath;
+    if (path.isEmpty) return;
+    final file = File(path);
+    try {
+      if (await file.exists()) {
+        await Process.run('explorer.exe', ['/select,', file.path]);
+      } else {
+        await Process.run('explorer.exe', [file.parent.path]);
+      }
     } catch (error) {
       ErrorHandler.show(error);
     }
@@ -491,6 +507,60 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           ),
                         ),
                         const SizedBox(height: 12),
+                        if (_backup.lastFailureMessage != null) ...[
+                          Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color: theme.colorScheme.errorContainer,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'La última copia de seguridad falló.',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                    color: theme.colorScheme.onErrorContainer,
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  _backup.lastFailureMessage!,
+                                  maxLines: 3,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: theme.colorScheme.onErrorContainer,
+                                  ),
+                                ),
+                                if (_backup.failureLogPath.isNotEmpty) ...[
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    _backup.failureLogPath,
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      color: theme.colorScheme.onErrorContainer,
+                                    ),
+                                  ),
+                                ],
+                                Align(
+                                  alignment: Alignment.centerRight,
+                                  child: TextButton.icon(
+                                    icon: const Icon(
+                                      Icons.description,
+                                      size: 18,
+                                    ),
+                                    label: const Text('Ver registro'),
+                                    onPressed: _openBackupLog,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                        ],
                         Align(
                           alignment: Alignment.centerRight,
                           child: OutlinedButton.icon(

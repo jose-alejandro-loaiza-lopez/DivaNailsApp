@@ -10,6 +10,7 @@ import '../../domain/services/validators.dart';
 import '../../services/app_data.dart';
 import '../../services/time_config.dart';
 import '../../utils/error_handler.dart';
+import '../../widgets/error_retry_view.dart';
 import 'clients/birthday_dialog.dart';
 import 'clients/client_appointments_dialog.dart';
 import 'clients/client_display.dart';
@@ -39,6 +40,7 @@ class _ClientsScreenState extends State<ClientsScreen> {
   List<Client> _clients = [];
   Map<int, int> _appointmentCounts = {};
   bool _loading = true;
+  String? _loadError;
   int _loadRequest = 0;
   final _rowControllers = <ClientRowControllers>[];
   final _newCtrl = ClientRowControllers();
@@ -89,6 +91,7 @@ class _ClientsScreenState extends State<ClientsScreen> {
 
   Future<void> _load() async {
     final request = ++_loadRequest;
+    _loadError = null;
     try {
       final clients = await _clientsService.loadSorted();
       final counts = await _clientsService.appointmentCounts();
@@ -102,8 +105,10 @@ class _ClientsScreenState extends State<ClientsScreen> {
       });
     } catch (error) {
       if (!mounted || request != _loadRequest) return;
-      setState(() => _loading = false);
-      ErrorHandler.show(error);
+      setState(() {
+        _loading = false;
+        _loadError = error.toString();
+      });
     }
   }
 
@@ -280,6 +285,15 @@ class _ClientsScreenState extends State<ClientsScreen> {
   Widget build(BuildContext context) {
     if (_loading) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+    if (_loadError != null) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Clientes'), centerTitle: true),
+        body: ErrorRetryView(
+          message: 'No se pudieron cargar los clientes',
+          onRetry: _load,
+        ),
+      );
     }
     final theme = Theme.of(context);
     final filteredClients = _filteredClients;

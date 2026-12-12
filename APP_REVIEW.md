@@ -10,7 +10,7 @@ pruebas y distribución.
 
 ## Estado de implementación (actualización 2026-12-12)
 
-Se implementó la mayor parte del backlog de alto impacto:
+Se implementó el backlog de alta prioridad y la mayor parte del resto:
 
 - Robustez de entidades: parseo defensivo de JSON, fechas y campos faltantes.
 - `copyWith` con limpieza explícita de `clientId`/`manicuristId`.
@@ -20,21 +20,37 @@ Se implementó la mayor parte del backlog de alto impacto:
 - Escrituras omitidas cuando una fila no cambió.
 - Actualizaciones SQLite condicionales y menos recorridos de citas.
 - Eventos por dominio, caché de catálogos, lecturas en paralelo y request IDs.
-- Backups consistentes con `VACUUM INTO`, verificación y restauración desde
-  Ajustes.
+- Backups consistentes con `VACUUM INTO`, verificación y restauración.
 - Migración de `clients` transaccional con recuperación de interrupciones.
-- CI de Windows, pruebas de integración y prueba de widget.
-- Suite ampliada a **86 pruebas**.
+- CI de Windows, pruebas de integración y pruebas de widgets.
+- Suite ampliada a **103 pruebas** + **2 benchmarks**.
+- Validaciones de negocio:
+  - adicional negativo rechazado;
+  - pagos negativos rechazados y sobrepago permitido con aviso;
+  - rango de Caja invertido se corrige automáticamente;
+  - cumpleaños validado contra el calendario;
+  - servicios duplicados rechazados;
+  - ganancia de manicurista limitada a `0..100`.
+- Estados de error con botón **Reintentar** en las pantallas principales.
+- Registro persistente de fallos de backup/restauración en
+  `<carpeta de la BD>/logs/errors.log`.
+- Aviso visible al arrancar y en Ajustes si falló el backup.
+- Benchmarks de caja y CSV.
+- Corrección del workflow de Windows (`unzip`, cobertura y exclusión de
+  benchmarks).
 
 Pendiente o recomendado para siguientes iteraciones:
 
 - Localización formal con `.arb`.
 - Cifrado opcional de backups/BD.
-- Pruebas de rendimiento con 10k/100k citas.
-- Más pruebas de widgets para formularios y diálogos.
-- Eliminar definitivamente las columnas JSON cuando haya pasado un ciclo de
-  releases.
-- Instalador firmado (MSIX/Inno Setup) y publicación automatizada de releases.
+- Retención semanal/mensual de backups y carpeta configurable.
+- Diagnóstico de registros huérfanos e integridad referencial.
+- Accesibilidad completa: semantics, foco y navegación por teclado.
+- Aviso de ediciones sin guardar al cambiar de pestaña/cerrar.
+- Migrar singletons a inyección explícita o Riverpod.
+- Eliminar definitivamente las columnas JSON tras un ciclo de releases.
+- Instalador firmado (MSIX/Inno Setup) y publicación automatizada.
+
 
 
 ---
@@ -42,8 +58,9 @@ Pendiente o recomendado para siguientes iteraciones:
 ## 1. Resumen ejecutivo
 
 La aplicación está en buen estado: es funcional, offline, con arquitectura por
-capas, repositorios, servicios de aplicación y **64 pruebas automatizadas**.
-La base de datos conserva compatibilidad y existe cobertura para migraciones.
+capas, repositorios, servicios de aplicación y **103 pruebas automatizadas** más
+**2 benchmarks**. La base de datos conserva compatibilidad y existe cobertura
+para migraciones.
 
 Los principales riesgos ya no son estructurales, sino de **robustez de datos,
 consultas repetidas y escrituras innecesarias**. Los quick wins con mejor

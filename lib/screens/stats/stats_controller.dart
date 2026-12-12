@@ -119,11 +119,21 @@ class StatsController extends ChangeNotifier {
 
   void setFrom(DateTime date) {
     _from = date;
+    if (_from.isAfter(_to)) {
+      final previousFrom = _from;
+      _from = _to;
+      _to = previousFrom;
+    }
     refresh();
   }
 
   void setTo(DateTime date) {
     _to = date;
+    if (_from.isAfter(_to)) {
+      final previousTo = _to;
+      _to = _from;
+      _from = previousTo;
+    }
     refresh();
   }
 

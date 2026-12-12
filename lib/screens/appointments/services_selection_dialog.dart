@@ -90,7 +90,7 @@ class _ServicesSelectionDialogState extends State<ServicesSelectionDialog> {
           child: const Text('Cancelar'),
         ),
         FilledButton(
-          onPressed: () => Navigator.pop(context, _selected),
+          onPressed: () => Navigator.pop(context, _selected.toSet().toList()),
           child: const Text('Aceptar'),
         ),
       ],

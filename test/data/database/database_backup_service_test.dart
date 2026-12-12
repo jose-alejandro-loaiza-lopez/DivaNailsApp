@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:diva_nails/data/database/app_database.dart';
 import 'package:diva_nails/data/database/database_backup_service.dart';
+import 'package:diva_nails/data/database/database_failure_log.dart';
 import 'package:diva_nails/data/database/database_path_resolver.dart';
 import 'package:diva_nails/data/repositories/sqflite_client_repository.dart';
 import 'package:diva_nails/domain/entities/client.dart';
@@ -82,5 +83,40 @@ void main() {
     expect(clients.single.name, 'Restaurado');
     expect(await File('$targetPath.before_restore.db').exists(), isTrue);
     await target.verifyIntegrity(targetPath);
+  });
+
+  test('writes restore failures to the persistent log file', () async {
+    final directory = await Directory.systemTemp.createTemp('diva_log_');
+    addTearDown(() async {
+      if (await directory.exists()) {
+        await directory.delete(recursive: true);
+      }
+    });
+    final database = AppDatabase(
+      factory: databaseFactoryFfi,
+      pathResolver: StaticDatabasePathResolver(
+        '${directory.path}/diva_nails.db',
+      ),
+    );
+    final logPath = '${directory.path}/logs/errors.log';
+    final service = DatabaseBackupService(
+      database: database,
+      failureLog: DatabaseFailureLog(
+        database: database,
+        pathOverride: logPath,
+        clock: () => DateTime(2024, 6, 3, 12),
+      ),
+    );
+
+    await expectLater(
+      service.restoreFromFile('${directory.path}/no_existe.db'),
+      throwsA(isA<StateError>()),
+    );
+
+    expect(service.lastFailureOperation, 'restoreFromFile');
+    expect(service.lastFailureMessage, contains('no existe'));
+    final log = await File(logPath).readAsString();
+    expect(log, contains('operation: restoreFromFile'));
+    expect(log, contains('La copia seleccionada no existe'));
   });
 }

@@ -5,6 +5,7 @@ import '../../domain/entities/manicurist.dart';
 import '../../domain/services/validators.dart';
 import '../../services/app_data.dart';
 import '../../utils/error_handler.dart';
+import '../../widgets/error_retry_view.dart';
 import 'manicurists/manicurist_row.dart';
 
 class ManicuristsScreen extends StatefulWidget {
@@ -20,6 +21,7 @@ class _ManicuristsScreenState extends State<ManicuristsScreen> {
 
   List<Manicurist> _manicurists = [];
   bool _loading = true;
+  String? _loadError;
   int _loadRequest = 0;
   final _controllers = <ManicuristRowControllers>[];
 
@@ -32,6 +34,7 @@ class _ManicuristsScreenState extends State<ManicuristsScreen> {
 
   Future<void> _load() async {
     final request = ++_loadRequest;
+    _loadError = null;
     try {
       final data = await _service.load();
       if (!mounted || request != _loadRequest) return;
@@ -42,8 +45,10 @@ class _ManicuristsScreenState extends State<ManicuristsScreen> {
       });
     } catch (error) {
       if (!mounted || request != _loadRequest) return;
-      setState(() => _loading = false);
-      ErrorHandler.show(error);
+      setState(() {
+        _loading = false;
+        _loadError = error.toString();
+      });
     }
   }
 
@@ -144,6 +149,15 @@ class _ManicuristsScreenState extends State<ManicuristsScreen> {
   Widget build(BuildContext context) {
     if (_loading) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+    if (_loadError != null) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Manicuristas'), centerTitle: true),
+        body: ErrorRetryView(
+          message: 'No se pudieron cargar las manicuristas',
+          onRetry: _load,
+        ),
+      );
     }
     final theme = Theme.of(context);
     return Scaffold(

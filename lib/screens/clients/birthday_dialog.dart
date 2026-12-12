@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../domain/services/client_birthday.dart';
+
 class BirthdayDialog extends StatefulWidget {
   final int? day;
   final int? month;
@@ -37,46 +39,66 @@ class _BirthdayDialogState extends State<BirthdayDialog> {
       'Noviembre',
       'Diciembre',
     ];
+    final bothSelected = _day != null && _month != null;
+    final valid = bothSelected && isValidBirthday(_day, _month);
 
     return AlertDialog(
       title: const Text('Cumpleaños'),
-      content: Row(
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(
-            width: 80,
-            child: DropdownButtonFormField<int>(
-              initialValue: _day,
-              decoration: const InputDecoration(
-                labelText: 'Día',
-                isDense: true,
+          Row(
+            children: [
+              SizedBox(
+                width: 80,
+                child: DropdownButtonFormField<int>(
+                  initialValue: _day,
+                  decoration: const InputDecoration(
+                    labelText: 'Día',
+                    isDense: true,
+                  ),
+                  items: List.generate(31, (index) => index + 1)
+                      .map(
+                        (day) =>
+                            DropdownMenuItem(value: day, child: Text('$day')),
+                      )
+                      .toList(),
+                  onChanged: (value) => setState(() => _day = value),
+                ),
               ),
-              items: List.generate(31, (index) => index + 1)
-                  .map(
-                    (day) => DropdownMenuItem(value: day, child: Text('$day')),
-                  )
-                  .toList(),
-              onChanged: (value) => setState(() => _day = value),
-            ),
-          ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: DropdownButtonFormField<int>(
-              initialValue: _month,
-              decoration: const InputDecoration(
-                labelText: 'Mes',
-                isDense: true,
+              const SizedBox(width: 16),
+              Expanded(
+                child: DropdownButtonFormField<int>(
+                  initialValue: _month,
+                  decoration: const InputDecoration(
+                    labelText: 'Mes',
+                    isDense: true,
+                  ),
+                  items: List.generate(12, (index) => index + 1)
+                      .map(
+                        (month) => DropdownMenuItem(
+                          value: month,
+                          child: Text(months[month - 1]),
+                        ),
+                      )
+                      .toList(),
+                  onChanged: (value) => setState(() => _month = value),
+                ),
               ),
-              items: List.generate(12, (index) => index + 1)
-                  .map(
-                    (month) => DropdownMenuItem(
-                      value: month,
-                      child: Text(months[month - 1]),
-                    ),
-                  )
-                  .toList(),
-              onChanged: (value) => setState(() => _month = value),
-            ),
+            ],
           ),
+          if (bothSelected && !valid)
+            Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: Text(
+                'La fecha seleccionada no existe en el calendario.',
+                style: TextStyle(
+                  fontSize: 12,
+                  color: Theme.of(context).colorScheme.error,
+                ),
+              ),
+            ),
         ],
       ),
       actions: [
@@ -89,7 +111,7 @@ class _BirthdayDialogState extends State<BirthdayDialog> {
           child: const Text('Sin cumpleaños'),
         ),
         FilledButton(
-          onPressed: _day != null && _month != null
+          onPressed: valid
               ? () => Navigator.pop(context, _month! * 100 + _day!)
               : null,
           child: const Text('Aceptar'),

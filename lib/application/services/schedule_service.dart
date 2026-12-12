@@ -6,6 +6,7 @@ import '../../domain/repositories/appointment_repository.dart';
 import '../../domain/repositories/client_repository.dart';
 import '../../domain/repositories/manicurist_repository.dart';
 import '../../domain/repositories/service_repository.dart';
+import '../../domain/services/appointment_validator.dart';
 
 /// Everything the daily appointment screen needs in a single read model.
 class DailySchedule {
@@ -95,6 +96,7 @@ class ScheduleService {
   /// Inserts a new appointment or updates an existing one and returns the
   /// persisted entity (with its generated id for new records).
   Future<Appointment> save(Appointment appointment) async {
+    validateAppointmentForSave(appointment);
     if (appointment.id == null) {
       final id = await _appointments.insert(appointment);
       return appointment.copyWith(id: id);

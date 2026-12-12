@@ -1,13 +1,17 @@
 import 'package:flutter/material.dart';
 
 import '../../application/app_container.dart';
+import '../../application/services/schedule_service.dart';
 import '../../domain/entities/appointment.dart';
+import '../../l10n/generated/app_localizations.dart';
 import '../../domain/entities/client.dart';
 import '../../domain/entities/manicurist.dart';
 import '../../domain/entities/service.dart';
 import '../../domain/services/appointment_sort.dart';
+import '../../domain/services/number_parser.dart';
 import '../../services/app_data.dart';
 import '../../services/time_config.dart';
+import '../../services/unsaved_changes_guard.dart';
 import '../../utils/error_handler.dart';
 import '../../utils/formatters.dart';
 import '../../widgets/date_navigation_bar.dart';
@@ -22,16 +26,23 @@ import 'payment_dialog.dart';
 import 'services_selection_dialog.dart';
 
 class AppointmentsScreen extends StatefulWidget {
-  const AppointmentsScreen({super.key});
+  final AppContainer? container;
+  final AppData? appData;
+
+  const AppointmentsScreen({super.key, this.container, this.appData});
 
   @override
   State<AppointmentsScreen> createState() => _AppointmentsScreenState();
 }
 
 class _AppointmentsScreenState extends State<AppointmentsScreen> {
-  final _schedule = AppContainer.instance.schedule;
+  late final AppContainer _container;
+  late final AppData _appData;
+  late final ScheduleService _schedule;
   final _widths = AppointmentColumnWidths();
-  final _changes = DataChangeTracker();
+  late final DataChangeTracker _changes;
+  final _guard = UnsavedChangesGuard.instance;
+  final _dirtyOwner = Object();
 
   DateTime _selectedDate = TimeConfig.today();
   DateTime get _today => TimeConfig.today();
@@ -55,7 +66,12 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
   @override
   void initState() {
     super.initState();
-    AppData.instance.addListener(_onAppDataChanged);
+    _container = widget.container ?? AppContainer.instance;
+    _appData = widget.appData ?? AppData.instance;
+    _schedule = _container.schedule;
+    _changes = DataChangeTracker(source: _appData);
+    _appData.addListener(_onAppDataChanged);
+    _guard.register(_dirtyOwner, _hasUnsavedChanges);
     _hScrollCtrl.addListener(_syncHeaderScroll);
     _hScrollCtrl.addListener(_syncToScrollBar);
     _hScrollBarCtrl.addListener(_syncFromScrollBar);
@@ -84,7 +100,8 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
 
   @override
   void dispose() {
-    AppData.instance.removeListener(_onAppDataChanged);
+    _appData.removeListener(_onAppDataChanged);
+    _guard.unregister(_dirtyOwner);
     _hScrollCtrl
       ..removeListener(_syncHeaderScroll)
       ..removeListener(_syncToScrollBar)
@@ -102,7 +119,7 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
   }
 
   void _onAppDataChanged() {
-    final targetDate = AppData.instance.consumeNavigateToDate();
+    final targetDate = _appData.consumeNavigateToDate();
     final changed = _changes.poll();
     if (targetDate != null) {
       setState(() => _selectedDate = targetDate);
@@ -210,12 +227,11 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
   }
 
   bool get _isViewingPast =>
-      !AppData.instance.devMode && _selectedDate.isBefore(_today);
+      !_appData.devMode && _selectedDate.isBefore(_today);
 
   bool _isPast(int index) {
     if (index >= _appointments.length) return false;
-    return !AppData.instance.devMode &&
-        _appointments[index].date.isBefore(_today);
+    return !_appData.devMode && _appointments[index].date.isBefore(_today);
   }
 
   void _moveToDate(DateTime date) {
@@ -247,6 +263,65 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
 
   void _sortAppointments() {
     _appointments = sortAppointmentsByTime(_appointments);
+  }
+
+  bool _hasUnsavedChanges() {
+    for (var index = 0; index < _rowControllers.length; index++) {
+      final controller = _rowControllers[index];
+      final total = controller.selectedServiceEntries.fold<double>(
+        0,
+        (sum, entry) => sum + entry.price,
+      );
+      final additional =
+          parseDecimal(controller.adicCtrl.text) ?? controller.adicional;
+      if (index >= _appointments.length) {
+        if (controller.clientName.isNotEmpty ||
+            controller.time24.isNotEmpty ||
+            controller.selectedServiceEntries.isNotEmpty ||
+            controller.selectedManicuristId != null ||
+            controller.payments.isNotEmpty ||
+            controller.descCtrl.text.isNotEmpty ||
+            (controller.adicCtrl.text.trim().isNotEmpty && additional != 0)) {
+          return true;
+        }
+        continue;
+      }
+
+      final current = _appointments[index];
+      if (controller.clientName.trim() != current.clientName ||
+          controller.clientId != current.clientId ||
+          (controller.clientPhone ?? '') != current.clientPhone ||
+          !_sameEntries(
+            controller.selectedServiceEntries,
+            current.serviceEntries,
+          ) ||
+          controller.selectedManicuristId != current.manicuristId ||
+          controller.manicuristName != current.manicuristName ||
+          total != current.totalPrice ||
+          !_samePayments(controller.payments, current.payments) ||
+          controller.time24 != current.time ||
+          additional != current.adicional ||
+          controller.descCtrl.text != current.descripcion) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  bool _sameEntries(List<ServiceEntry> a, List<ServiceEntry> b) {
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) return false;
+    }
+    return true;
+  }
+
+  bool _samePayments(List<PaymentEntry> a, List<PaymentEntry> b) {
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) return false;
+    }
+    return true;
   }
 
   Future<void> _saveRow(int index) async {
@@ -320,10 +395,7 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
         _syncControllers();
       }
       if (mounted) setState(() {});
-      AppData.instance.notifyChanged([
-        DataDomain.appointments,
-        DataDomain.clients,
-      ]);
+      _appData.notifyChanged([DataDomain.appointments, DataDomain.clients]);
     } catch (error) {
       ErrorHandler.show(error);
     }
@@ -353,10 +425,7 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
     if (confirm != true) return;
     try {
       await _schedule.delete(_appointments[index].id!);
-      AppData.instance.notifyChanged([
-        DataDomain.appointments,
-        DataDomain.clients,
-      ]);
+      _appData.notifyChanged([DataDomain.appointments, DataDomain.clients]);
       await _loadData();
       ErrorHandler.showMessage('Eliminado correctamente');
     } catch (error) {
@@ -483,7 +552,10 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
     }
     if (_loadError != null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Registro'), centerTitle: true),
+        appBar: AppBar(
+          title: Text(AppLocalizations.of(context).appointmentsTitle),
+          centerTitle: true,
+        ),
         body: ErrorRetryView(
           message: 'No se pudo cargar el registro',
           onRetry: () => _loadData(refreshCatalogs: true),
@@ -491,7 +563,10 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
       );
     }
     return Scaffold(
-      appBar: AppBar(title: const Text('Registro'), centerTitle: true),
+      appBar: AppBar(
+        title: Text(AppLocalizations.of(context).appointmentsTitle),
+        centerTitle: true,
+      ),
       body: Column(
         children: [
           DateNavigationBar(

@@ -23,7 +23,7 @@ Se implementó el backlog de alta prioridad y la mayor parte del resto:
 - Backups consistentes con `VACUUM INTO`, verificación y restauración.
 - Migración de `clients` transaccional con recuperación de interrupciones.
 - CI de Windows, pruebas de integración y pruebas de widgets.
-- Suite ampliada a **103 pruebas** + **2 benchmarks**.
+- Suite ampliada a **116 pruebas** + **2 benchmarks**.
 - Validaciones de negocio:
   - adicional negativo rechazado;
   - pagos negativos rechazados y sobrepago permitido con aviso;
@@ -38,18 +38,34 @@ Se implementó el backlog de alta prioridad y la mayor parte del resto:
 - Benchmarks de caja y CSV.
 - Corrección del workflow de Windows (`unzip`, cobertura y exclusión de
   benchmarks).
+- Verificación completa con `PRAGMA integrity_check`.
+- Diagnóstico de huérfanos, duplicados y valores históricos.
+- Triggers de base de datos para bloquear importes negativos (esquema v4).
+- Inyección de `AppContainer`/`AppData` por constructor en las pantallas.
+- Aviso de cambios sin guardar al cambiar de pestaña o cerrar.
+- Fechas normalizadas como date-only.
+- Accesibilidad base con Semantics, tooltips y foco en acciones.
+- Servicio de rutas de exportación separado de `ThemeService`.
+- `ThemeService` tolerante a preferencias corruptas.
+- Eliminación de los shims de `lib/models/`.
+- Política de privacidad (`PRIVACY.md`), validación de rutas y errores técnicos
+  secundarios.
+- Cobertura de 81% con umbral de 70% en CI.
+- Pruebas de widget, concurrencia, golden y triggers.
+- Instalador Inno Setup, ZIP portable, workflow de tags, firma opcional y
+  publicación automática de releases.
+- Localización base español/inglés con selector de idioma.
 
 Pendiente o recomendado para siguientes iteraciones:
 
-- Localización formal con `.arb`.
-- Cifrado opcional de backups/BD.
-- Retención semanal/mensual de backups y carpeta configurable.
-- Diagnóstico de registros huérfanos e integridad referencial.
-- Accesibilidad completa: semantics, foco y navegación por teclado.
-- Aviso de ediciones sin guardar al cambiar de pestaña/cerrar.
-- Migrar singletons a inyección explícita o Riverpod.
-- Eliminar definitivamente las columnas JSON tras un ciclo de releases.
-- Instalador firmado (MSIX/Inno Setup) y publicación automatizada.
+- Migrar el resto de textos específicos de pantalla a `.arb` (la base y la
+  navegación ya están localizadas).
+- Auditoría completa de navegación por teclado en tablas y diálogos.
+- Cifrado de BD/backups: descartado explícitamente por decisión de producto.
+- Retención/carpeta configurable de backups: descartado.
+- Benchmarks de UI completa a gran escala: descartado.
+- Normalización para eliminar columnas JSON: explicado, no implementado en esta
+  iteración.
 
 
 
@@ -58,7 +74,7 @@ Pendiente o recomendado para siguientes iteraciones:
 ## 1. Resumen ejecutivo
 
 La aplicación está en buen estado: es funcional, offline, con arquitectura por
-capas, repositorios, servicios de aplicación y **103 pruebas automatizadas** más
+capas, repositorios, servicios de aplicación y **116 pruebas automatizadas** más
 **2 benchmarks**. La base de datos conserva compatibilidad y existe cobertura
 para migraciones.
 

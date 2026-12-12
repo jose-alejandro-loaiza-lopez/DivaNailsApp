@@ -83,7 +83,7 @@ class AppDatabase {
       options: OpenDatabaseOptions(readOnly: true),
     );
     try {
-      final result = await db.rawQuery('PRAGMA quick_check');
+      final result = await db.rawQuery('PRAGMA integrity_check');
       final status = result.isEmpty ? null : result.first.values.first;
       if (status?.toString().toLowerCase() != 'ok') {
         throw StateError('La copia de seguridad no superó la verificación');

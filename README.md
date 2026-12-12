@@ -11,7 +11,7 @@
 
 Diva Nails is a Flutter desktop application for Windows that centralizes the daily operation of a nail spa. It manages appointments, clients, services, manicurists and cash reports, with local persistence and a configurable visual theme.
 
-Current version: **1.3.1+8**.
+Current version: **1.4.0+9**.
 
 ## Features
 
@@ -21,6 +21,9 @@ Current version: **1.3.1+8**.
 - Export reports to Excel and back up the local database.
 - Safe backup verification and guided restore from a `.db` file.
 - Failure log for backup/restore problems and retry views for load errors.
+- Database integrity diagnostics and versioned validation triggers.
+- Unsaved-changes protection when switching tabs or closing the app.
+- Spanish/English localization for the main navigation shell.
 - Business validation for payments, additional charges, birthdays and profits.
 - Light and dark themes with a configurable accent color.
 - Local SQLite storage for offline operation.
@@ -44,6 +47,7 @@ strategy.
 
 - [ARCHITECTURE.md](ARCHITECTURE.md): layers, patterns and database compatibility.
 - [APP_REVIEW.md](APP_REVIEW.md): technical review, priorities and improvement roadmap.
+- [PRIVACY.md](PRIVACY.md): local data storage and privacy policy.
 
 ## Getting Started
 
@@ -67,13 +71,24 @@ flutter analyze
 flutter build windows --release
 ```
 
-The automated suite currently contains **103 tests** plus **2 benchmark tests**.
+The automated suite currently contains **116 tests** plus **2 benchmark tests**.
 Databases from previous versions are opened in place and upgraded automatically;
 no manual export/import is required.
 
 ```bash
 flutter test --exclude-tags benchmark
 flutter test --tags benchmark
+```
+
+### Installer
+
+A tag like `v1.4.0` triggers the Windows workflow to build a portable ZIP and an
+Inno Setup installer. Signing runs automatically when the certificate secrets
+are configured.
+
+```powershell
+# Local installer build (Inno Setup required)
+iscc /DMyAppVersion=1.4.0 installer\diva_nails.iss
 ```
 
 ## Author

@@ -42,23 +42,25 @@ screens ──▶ application ──▶ domain ◀── data
 | Patrón | Dónde se usa |
 |---|---|
 | Repository | `domain/repositories` + `data/repositories` |
-| Dependency Injection / Composition Root | `AppContainer` |
+| Dependency Injection / Composition Root | `AppContainer` + inyección por constructor en pantallas |
 | Service Layer / Use Cases | `application/services` |
 | Domain Services | `stats_calculator`, `iso_week`, `validators`, `client_birthday` |
-| Presentation State | `StatsController` y `AppointmentColumnWidths` |
-| Facade / Compatibility shim | `lib/models/*.dart` reexporta las entidades |
+| Presentation State | `StatsController`, `AppointmentColumnWidths`, `UnsavedChangesGuard` |
+| Localization | `lib/l10n/*.arb` + `AppLocalizations` |
 
 ## Compatibilidad de base de datos
 
 La aplicación conserva el archivo `diva_nails.db` y las tablas históricas. El
 esquema se actualiza en sitio, sin exportar ni formatear la base:
 
-- La versión de esquema actual es `3`.
+- La versión de esquema actual es `4`.
 - Las tablas y columnas originales (`appointments`, `clients`, `services`,
   `manicurists`) se mantienen intactas.
 - La versión 3 añade `appointment_services` y `appointment_payments` para
   normalizar servicios y pagos. Los datos se copian desde el JSON legado
   (`service_ids`, `payment_data`) durante la migración.
+- La versión 4 añade triggers que bloquean importes negativos en las tablas
+  normalizadas y en `appointments.adicional`; no modifica filas históricas.
 - Las columnas JSON legadas se siguen escribiendo y se usan como fallback si
   una cita antigua aún no tiene filas normalizadas.
 - Se conservan `onCreate`, `onUpgrade`, la reparación de `clients` y los
@@ -70,8 +72,10 @@ esquema se actualiza en sitio, sin exportar ni formatear la base:
 - La ruta personalizada y la copia del archivo al cambiar de carpeta se
   mantienen mediante `DatabaseLocationService`.
 - Los backups diarios por día de la semana se crean con `VACUUM INTO`, se
-  verifican con `PRAGMA quick_check` y pueden restaurarse desde Ajustes. Antes
-  de restaurar se conserva una copia `.before_restore.db`.
+  verifican con `PRAGMA integrity_check` y pueden restaurarse desde Ajustes.
+  Antes de restaurar se conserva una copia `.before_restore.db`.
+- Ajustes incluye un diagnóstico de integridad que detecta huérfanos,
+  duplicados y valores históricos problemáticos.
 
 Por tanto, una instalación existente puede actualizar la aplicación sin
 exportar, importar ni formatear la base de datos. Abrir una base de datos nueva
@@ -79,9 +83,10 @@ con una versión mucho más antigua de la app no está garantizado (downgrade).
 
 ## Estado actual
 
-- Versión de aplicación: `1.3.1+8`.
-- Versión de esquema SQLite: `3`.
-- Suite automatizada: **103 pruebas** + **2 benchmarks** de rendimiento.
+- Versión de aplicación: `1.4.0+9`.
+- Versión de esquema SQLite: `4`.
+- Suite automatizada: **116 pruebas** + **2 benchmarks** de rendimiento.
+- Cobertura de líneas: ~81% (umbral de CI: 70%).
 - Integración continua: workflow de Windows en `.github/workflows/windows.yml`.
 - Registro de fallos operativos: `<carpeta de la BD>/logs/errors.log`.
 - Revisión técnica y backlog priorizado: [APP_REVIEW.md](APP_REVIEW.md).
@@ -143,6 +148,59 @@ recibiendo `double` para no romper los widgets existentes.
 - `StatsController` memoiza el cálculo de caja y descarta respuestas antiguas.
 - La exportación CSV escapa separadores, comillas, saltos de línea y fórmulas de
   hoja de cálculo.
+
+## Inyección de dependencias y estado
+
+- `MainScreen` construye las pantallas pasando `AppContainer` y `AppData`.
+- Cada pantalla acepta dependencias opcionales por constructor y usa los
+  singletons solo como fallback, lo que facilita pruebas aisladas.
+- `AppData` mantiene revisiones por dominio y `DataChangeTracker` evita
+  recargas irrelevantes.
+
+## Fechas
+
+- `dateOnly` normaliza todas las fechas de negocio a año/mes/día.
+- La persistencia SQL usa el mismo formato `yyyy-MM-dd`.
+- Las semanas ISO se calculan aparte y se convierten a fecha local antes de
+  mostrarse.
+
+## Cambios sin guardar
+
+- `UnsavedChangesGuard` registra verificadores de las pantallas editables.
+- Al cambiar de pestaña o cerrar la aplicación se solicita confirmación si hay
+  ediciones pendientes.
+- En escritorio se intercepta el cierre con `AppLifecycleListener`.
+
+## Accesibilidad
+
+- Las celdas y acciones principales usan `Semantics` con etiquetas.
+- Los botones de eliminar/guardar son `IconButton` con tooltip y foco.
+- La barra de fecha expone una acción semántica para seleccionar fecha.
+- Queda pendiente una auditoría completa de navegación por teclado en tablas.
+
+## Seguridad y privacidad
+
+- `PRIVACY.md` documenta el almacenamiento local, backups, logs y CSV.
+- La base de datos **no está cifrada** (SQLCipher no está implementado).
+- Las rutas de base de datos y exportación se validan como carpetas escribibles.
+- Los errores inesperados muestran un mensaje genérico; el detalle se copia al
+  portapapeles para soporte.
+
+## Localización
+
+- `lib/l10n/app_es.arb` y `app_en.arb` contienen los textos de la navegación,
+  títulos y acciones comunes.
+- `LocaleService` persiste el idioma y Ajustes permite cambiarlo.
+- La migración del resto de textos específicos de pantalla queda como tarea
+  incremental.
+
+## Distribución
+
+- `installer/diva_nails.iss` genera un instalador Inno Setup.
+- El workflow de tags produce ZIP portable + instalador y publica un release.
+- La firma se ejecuta si existen `WINDOWS_CERTIFICATE_BASE64` y
+  `WINDOWS_CERTIFICATE_PASSWORD`.
+- CI publica cobertura y exige un mínimo de 70%.
 
 ## Pruebas
 

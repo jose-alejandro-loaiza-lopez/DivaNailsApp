@@ -1,24 +1,34 @@
 import 'package:flutter/material.dart';
 
 import '../../application/app_container.dart';
+import '../../application/services/service_catalog_service.dart';
 import '../../domain/entities/service.dart';
+import '../../l10n/generated/app_localizations.dart';
 import '../../domain/services/validators.dart';
 import '../../services/app_data.dart';
+import '../../services/unsaved_changes_guard.dart';
 import '../../utils/error_handler.dart';
 import '../../utils/formatters.dart';
 import '../../widgets/error_retry_view.dart';
 import 'services/service_row.dart';
 
 class ServicesScreen extends StatefulWidget {
-  const ServicesScreen({super.key});
+  final AppContainer? container;
+  final AppData? appData;
+
+  const ServicesScreen({super.key, this.container, this.appData});
 
   @override
   State<ServicesScreen> createState() => _ServicesScreenState();
 }
 
 class _ServicesScreenState extends State<ServicesScreen> {
-  final _catalog = AppContainer.instance.catalog;
-  final _changes = DataChangeTracker();
+  late final AppContainer _container;
+  late final AppData _appData;
+  late final ServiceCatalogService _catalog;
+  late final DataChangeTracker _changes;
+  final _guard = UnsavedChangesGuard.instance;
+  final _dirtyOwner = Object();
 
   List<Service> _services = [];
   bool _loading = true;
@@ -39,13 +49,19 @@ class _ServicesScreenState extends State<ServicesScreen> {
   @override
   void initState() {
     super.initState();
-    AppData.instance.addListener(_onAppDataChanged);
+    _container = widget.container ?? AppContainer.instance;
+    _appData = widget.appData ?? AppData.instance;
+    _catalog = _container.catalog;
+    _changes = DataChangeTracker(source: _appData);
+    _appData.addListener(_onAppDataChanged);
+    _guard.register(_dirtyOwner, _hasUnsavedChanges);
     _loadServices();
   }
 
   @override
   void dispose() {
-    AppData.instance.removeListener(_onAppDataChanged);
+    _appData.removeListener(_onAppDataChanged);
+    _guard.unregister(_dirtyOwner);
     _newCtrl.dispose();
     for (final controller in _rowControllers) {
       controller.dispose();
@@ -99,6 +115,21 @@ class _ServicesScreenState extends State<ServicesScreen> {
     }
   }
 
+  bool _hasUnsavedChanges() {
+    if (_newCtrl.name.text.isNotEmpty || _newCtrl.price.text.isNotEmpty) {
+      return true;
+    }
+    for (var i = 0; i < _rowControllers.length && i < _services.length; i++) {
+      final controller = _rowControllers[i];
+      final service = _services[i];
+      if (controller.name.text != service.name ||
+          controller.price.text != formatPrice(service.price)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   Future<void> _saveNew() async {
     try {
       await _catalog.create(
@@ -107,10 +138,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
       );
       _newCtrl.name.clear();
       _newCtrl.price.clear();
-      AppData.instance.notifyChanged([
-        DataDomain.services,
-        DataDomain.appointments,
-      ]);
+      _appData.notifyChanged([DataDomain.services, DataDomain.appointments]);
       await _loadServices();
       ErrorHandler.showMessage('Servicio guardado');
     } on ValidationException catch (error) {
@@ -129,10 +157,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
         name: controller.name.text,
         priceInput: controller.price.text,
       );
-      AppData.instance.notifyChanged([
-        DataDomain.services,
-        DataDomain.appointments,
-      ]);
+      _appData.notifyChanged([DataDomain.services, DataDomain.appointments]);
       await _loadServices();
     } on ValidationException catch (error) {
       ErrorHandler.showMessage(error.message, isError: true);
@@ -163,10 +188,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
     if (confirm != true) return;
     try {
       await _catalog.delete(_services[index].id!);
-      AppData.instance.notifyChanged([
-        DataDomain.services,
-        DataDomain.appointments,
-      ]);
+      _appData.notifyChanged([DataDomain.services, DataDomain.appointments]);
       await _loadServices();
       ErrorHandler.showMessage('Eliminado correctamente');
     } catch (error) {
@@ -181,7 +203,10 @@ class _ServicesScreenState extends State<ServicesScreen> {
     }
     if (_loadError != null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Servicios'), centerTitle: true),
+        appBar: AppBar(
+          title: Text(AppLocalizations.of(context).servicesTitle),
+          centerTitle: true,
+        ),
         body: ErrorRetryView(
           message: 'No se pudieron cargar los servicios',
           onRetry: _loadServices,
@@ -191,7 +216,10 @@ class _ServicesScreenState extends State<ServicesScreen> {
     final theme = Theme.of(context);
     final filteredServices = _filteredServices;
     return Scaffold(
-      appBar: AppBar(title: const Text('Servicios'), centerTitle: true),
+      appBar: AppBar(
+        title: Text(AppLocalizations.of(context).servicesTitle),
+        centerTitle: true,
+      ),
       body: Column(
         children: [
           Padding(
@@ -268,6 +296,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
                     width: 44,
                     child: Center(
                       child: IconButton(
+                        tooltip: 'Guardar servicio',
                         icon: const Icon(
                           Icons.check_circle,
                           color: Colors.green,

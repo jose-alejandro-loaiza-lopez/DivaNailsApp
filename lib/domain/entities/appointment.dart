@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import '../services/money.dart';
+import '../services/date_only.dart';
 
 class ServiceEntry {
   final int serviceId;
@@ -272,7 +273,7 @@ class Appointment {
     if (value is String) {
       final parsed = DateTime.tryParse(value);
       if (parsed != null) {
-        return DateTime(parsed.year, parsed.month, parsed.day);
+        return dateOnly(parsed);
       }
     }
     return DateTime(1970, 1, 1);

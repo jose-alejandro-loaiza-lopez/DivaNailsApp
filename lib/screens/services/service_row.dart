@@ -160,9 +160,15 @@ class _ServiceRowState extends State<ServiceRow> {
             height: 48,
             alignment: Alignment.centerLeft,
             child: widget.onDelete != null
-                ? GestureDetector(
-                    onTap: widget.onDelete,
-                    child: Icon(
+                ? IconButton(
+                    tooltip: 'Eliminar servicio',
+                    onPressed: widget.onDelete,
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints.tightFor(
+                      width: 42,
+                      height: 48,
+                    ),
+                    icon: Icon(
                       Icons.delete_outline,
                       size: 18,
                       color: theme.colorScheme.error,

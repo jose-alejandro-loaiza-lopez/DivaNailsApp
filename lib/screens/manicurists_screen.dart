@@ -1,23 +1,33 @@
 import 'package:flutter/material.dart';
 
 import '../../application/app_container.dart';
+import '../../application/services/manicurist_service.dart';
 import '../../domain/entities/manicurist.dart';
+import '../../l10n/generated/app_localizations.dart';
 import '../../domain/services/validators.dart';
 import '../../services/app_data.dart';
+import '../../services/unsaved_changes_guard.dart';
 import '../../utils/error_handler.dart';
 import '../../widgets/error_retry_view.dart';
 import 'manicurists/manicurist_row.dart';
 
 class ManicuristsScreen extends StatefulWidget {
-  const ManicuristsScreen({super.key});
+  final AppContainer? container;
+  final AppData? appData;
+
+  const ManicuristsScreen({super.key, this.container, this.appData});
 
   @override
   State<ManicuristsScreen> createState() => _ManicuristsScreenState();
 }
 
 class _ManicuristsScreenState extends State<ManicuristsScreen> {
-  final _service = AppContainer.instance.manicurists;
-  final _changes = DataChangeTracker();
+  late final AppContainer _container;
+  late final AppData _appData;
+  late final ManicuristService _service;
+  late final DataChangeTracker _changes;
+  final _guard = UnsavedChangesGuard.instance;
+  final _dirtyOwner = Object();
 
   List<Manicurist> _manicurists = [];
   bool _loading = true;
@@ -28,7 +38,12 @@ class _ManicuristsScreenState extends State<ManicuristsScreen> {
   @override
   void initState() {
     super.initState();
-    AppData.instance.addListener(_onAppDataChanged);
+    _container = widget.container ?? AppContainer.instance;
+    _appData = widget.appData ?? AppData.instance;
+    _service = _container.manicurists;
+    _changes = DataChangeTracker(source: _appData);
+    _appData.addListener(_onAppDataChanged);
+    _guard.register(_dirtyOwner, _hasUnsavedChanges);
     _load();
   }
 
@@ -75,7 +90,8 @@ class _ManicuristsScreenState extends State<ManicuristsScreen> {
 
   @override
   void dispose() {
-    AppData.instance.removeListener(_onAppDataChanged);
+    _appData.removeListener(_onAppDataChanged);
+    _guard.unregister(_dirtyOwner);
     for (final controller in _controllers) {
       controller.dispose();
     }
@@ -89,6 +105,26 @@ class _ManicuristsScreenState extends State<ManicuristsScreen> {
     }
   }
 
+  bool _hasUnsavedChanges() {
+    for (var i = 0; i < _controllers.length; i++) {
+      final controller = _controllers[i];
+      if (i >= _manicurists.length) {
+        if (controller.name.text.isNotEmpty ||
+            controller.profitText.trim() != '40') {
+          return true;
+        }
+        continue;
+      }
+      final manicurist = _manicurists[i];
+      if (controller.name.text != manicurist.name ||
+          controller.profitText !=
+              manicurist.profitPercentage.toStringAsFixed(0)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   Future<void> _saveRow(int index) async {
     if (index >= _controllers.length) return;
     final controller = _controllers[index];
@@ -99,10 +135,7 @@ class _ManicuristsScreenState extends State<ManicuristsScreen> {
         name: controller.name.text,
         profitInput: controller.profitText,
       );
-      AppData.instance.notifyChanged([
-        DataDomain.manicurists,
-        DataDomain.appointments,
-      ]);
+      _appData.notifyChanged([DataDomain.manicurists, DataDomain.appointments]);
       await _load();
       if (isNew) ErrorHandler.showMessage('Manicurista guardada');
     } on ValidationException catch (error) {
@@ -134,10 +167,7 @@ class _ManicuristsScreenState extends State<ManicuristsScreen> {
     if (confirm != true) return;
     try {
       await _service.delete(_manicurists[index].id!);
-      AppData.instance.notifyChanged([
-        DataDomain.manicurists,
-        DataDomain.appointments,
-      ]);
+      _appData.notifyChanged([DataDomain.manicurists, DataDomain.appointments]);
       await _load();
       ErrorHandler.showMessage('Eliminado correctamente');
     } catch (error) {
@@ -152,7 +182,10 @@ class _ManicuristsScreenState extends State<ManicuristsScreen> {
     }
     if (_loadError != null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Manicuristas'), centerTitle: true),
+        appBar: AppBar(
+          title: Text(AppLocalizations.of(context).manicuristsTitle),
+          centerTitle: true,
+        ),
         body: ErrorRetryView(
           message: 'No se pudieron cargar las manicuristas',
           onRetry: _load,
@@ -161,7 +194,10 @@ class _ManicuristsScreenState extends State<ManicuristsScreen> {
     }
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Manicuristas'), centerTitle: true),
+      appBar: AppBar(
+        title: Text(AppLocalizations.of(context).manicuristsTitle),
+        centerTitle: true,
+      ),
       body: Column(
         children: [
           Container(

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/generated/app_localizations.dart';
+
 class ErrorRetryView extends StatelessWidget {
   const ErrorRetryView({
     super.key,
@@ -29,7 +31,7 @@ class ErrorRetryView extends StatelessWidget {
             const SizedBox(height: 16),
             FilledButton.icon(
               icon: const Icon(Icons.refresh),
-              label: const Text('Reintentar'),
+              label: Text(AppLocalizations.of(context).commonRetry),
               onPressed: onRetry,
             ),
           ],

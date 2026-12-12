@@ -4,11 +4,14 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 
 import '../../application/app_container.dart';
+import '../../application/services/client_service.dart';
 import '../../domain/entities/client.dart';
+import '../../l10n/generated/app_localizations.dart';
 import '../../domain/services/client_birthday.dart';
 import '../../domain/services/validators.dart';
 import '../../services/app_data.dart';
 import '../../services/time_config.dart';
+import '../../services/unsaved_changes_guard.dart';
 import '../../utils/error_handler.dart';
 import '../../widgets/error_retry_view.dart';
 import 'clients/birthday_dialog.dart';
@@ -27,15 +30,22 @@ double _tw(String text, TextStyle style) {
 }
 
 class ClientsScreen extends StatefulWidget {
-  const ClientsScreen({super.key});
+  final AppContainer? container;
+  final AppData? appData;
+
+  const ClientsScreen({super.key, this.container, this.appData});
 
   @override
   State<ClientsScreen> createState() => _ClientsScreenState();
 }
 
 class _ClientsScreenState extends State<ClientsScreen> {
-  final _clientsService = AppContainer.instance.clients;
-  final _changes = DataChangeTracker();
+  late final AppContainer _container;
+  late final AppData _appData;
+  late final ClientService _clientsService;
+  late final DataChangeTracker _changes;
+  final _guard = UnsavedChangesGuard.instance;
+  final _dirtyOwner = Object();
 
   List<Client> _clients = [];
   Map<int, int> _appointmentCounts = {};
@@ -85,7 +95,12 @@ class _ClientsScreenState extends State<ClientsScreen> {
   @override
   void initState() {
     super.initState();
-    AppData.instance.addListener(_onAppDataChanged);
+    _container = widget.container ?? AppContainer.instance;
+    _appData = widget.appData ?? AppData.instance;
+    _clientsService = _container.clients;
+    _changes = DataChangeTracker(source: _appData);
+    _appData.addListener(_onAppDataChanged);
+    _guard.register(_dirtyOwner, _hasUnsavedChanges);
     _load();
   }
 
@@ -141,7 +156,8 @@ class _ClientsScreenState extends State<ClientsScreen> {
 
   @override
   void dispose() {
-    AppData.instance.removeListener(_onAppDataChanged);
+    _appData.removeListener(_onAppDataChanged);
+    _guard.unregister(_dirtyOwner);
     _newCtrl.dispose();
     for (final controller in _rowControllers) {
       controller.dispose();
@@ -155,6 +171,30 @@ class _ClientsScreenState extends State<ClientsScreen> {
         changed.contains(DataDomain.appointments)) {
       _load();
     }
+  }
+
+  bool _hasUnsavedChanges() {
+    if (_newCtrl.phone.text.isNotEmpty ||
+        _newCtrl.name.text.isNotEmpty ||
+        _newCtrl.lastName.text.isNotEmpty ||
+        _newCtrl.location.text.isNotEmpty ||
+        _newCtrl.birthDay != null ||
+        _newCtrl.birthMonth != null) {
+      return true;
+    }
+    for (var i = 0; i < _rowControllers.length && i < _clients.length; i++) {
+      final controller = _rowControllers[i];
+      final client = _clients[i];
+      if (controller.phone.text != client.phone ||
+          controller.name.text != client.name ||
+          controller.lastName.text != client.lastName ||
+          controller.birthDay != client.birthDay ||
+          controller.birthMonth != client.birthMonth ||
+          controller.location.text != client.location) {
+        return true;
+      }
+    }
+    return false;
   }
 
   Future<void> _saveNew() async {
@@ -173,10 +213,7 @@ class _ClientsScreenState extends State<ClientsScreen> {
       _newCtrl.birthDay = null;
       _newCtrl.birthMonth = null;
       _newCtrl.location.clear();
-      AppData.instance.notifyChanged([
-        DataDomain.clients,
-        DataDomain.appointments,
-      ]);
+      _appData.notifyChanged([DataDomain.clients, DataDomain.appointments]);
       await _load();
       ErrorHandler.showMessage('Cliente guardado');
     } on ValidationException catch (error) {
@@ -202,10 +239,7 @@ class _ClientsScreenState extends State<ClientsScreen> {
       controller.name.text = saved.name;
       controller.lastName.text = saved.lastName;
       controller.location.text = saved.location;
-      AppData.instance.notifyChanged([
-        DataDomain.clients,
-        DataDomain.appointments,
-      ]);
+      _appData.notifyChanged([DataDomain.clients, DataDomain.appointments]);
       await _load();
     } on ValidationException catch (error) {
       ErrorHandler.showMessage(error.message, isError: true);
@@ -236,10 +270,7 @@ class _ClientsScreenState extends State<ClientsScreen> {
     if (confirm != true) return;
     try {
       await _clientsService.delete(_clients[index].id!);
-      AppData.instance.notifyChanged([
-        DataDomain.clients,
-        DataDomain.appointments,
-      ]);
+      _appData.notifyChanged([DataDomain.clients, DataDomain.appointments]);
       await _load();
       ErrorHandler.showMessage('Eliminado correctamente');
     } catch (error) {
@@ -256,6 +287,7 @@ class _ClientsScreenState extends State<ClientsScreen> {
         builder: (ctx) => ClientAppointmentsDialog(
           client: client,
           appointments: appointments,
+          appData: _appData,
         ),
       );
     } catch (error) {
@@ -288,7 +320,10 @@ class _ClientsScreenState extends State<ClientsScreen> {
     }
     if (_loadError != null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Clientes'), centerTitle: true),
+        appBar: AppBar(
+          title: Text(AppLocalizations.of(context).clientsTitle),
+          centerTitle: true,
+        ),
         body: ErrorRetryView(
           message: 'No se pudieron cargar los clientes',
           onRetry: _load,
@@ -298,7 +333,10 @@ class _ClientsScreenState extends State<ClientsScreen> {
     final theme = Theme.of(context);
     final filteredClients = _filteredClients;
     return Scaffold(
-      appBar: AppBar(title: const Text('Clientes'), centerTitle: true),
+      appBar: AppBar(
+        title: Text(AppLocalizations.of(context).clientsTitle),
+        centerTitle: true,
+      ),
       body: Column(
         children: [
           Padding(
@@ -367,6 +405,7 @@ class _ClientsScreenState extends State<ClientsScreen> {
                     width: clientDeleteWidth + 8,
                     child: Center(
                       child: IconButton(
+                        tooltip: 'Guardar cliente',
                         icon: const Icon(
                           Icons.check_circle,
                           color: Colors.green,

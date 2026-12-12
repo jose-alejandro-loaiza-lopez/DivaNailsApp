@@ -7,13 +7,24 @@ import 'package:restart_app/restart_app.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 import '../application/app_container.dart';
+import '../data/database/database_backup_service.dart';
+import '../data/database/database_integrity_service.dart';
+import '../data/database/database_location_service.dart';
+import '../l10n/generated/app_localizations.dart';
+import '../l10n/generated/app_localizations.dart';
+import '../services/export_settings_service.dart';
+import '../services/locale_service.dart';
+import '../services/path_validator.dart';
 import '../services/theme_service.dart';
 import '../services/app_data.dart';
 import 'appointments/appointment_column_widths.dart';
 import '../utils/error_handler.dart';
 
 class SettingsScreen extends StatefulWidget {
-  const SettingsScreen({super.key});
+  final AppContainer? container;
+  final AppData? appData;
+
+  const SettingsScreen({super.key, this.container, this.appData});
 
   @override
   State<SettingsScreen> createState() => _SettingsScreenState();
@@ -22,8 +33,10 @@ class SettingsScreen extends StatefulWidget {
 class _SettingsScreenState extends State<SettingsScreen> {
   String _defaultDbDir = '';
   String _appVersion = '';
-  final _location = AppContainer.instance.databaseLocation;
-  final _backup = AppContainer.instance.backup;
+  late final AppData _appData;
+  late final DatabaseLocationService _location;
+  late final DatabaseBackupService _backup;
+  late final DatabaseIntegrityService _integrity;
   final _dbDirCtrl = TextEditingController();
   final _exportCtrl = TextEditingController();
   final _konamiBuffer = <LogicalKeyboardKey>[];
@@ -43,8 +56,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   void initState() {
     super.initState();
+    final container = widget.container ?? AppContainer.instance;
+    _appData = widget.appData ?? AppData.instance;
+    _location = container.databaseLocation;
+    _backup = container.backup;
+    _integrity = container.integrity;
     _loadSettings();
-    _exportCtrl.text = ThemeService.instance.exportPath;
+    _exportCtrl.text = ExportSettingsService.instance.exportPath;
     _loadVersion();
   }
 
@@ -102,8 +120,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   void _toggleDevMode() {
-    AppData.instance.toggleDevMode();
-    if (AppData.instance.devMode) {
+    _appData.toggleDevMode();
+    if (_appData.devMode) {
       ErrorHandler.showMessage('Modo desarrollador activado');
     } else {
       ErrorHandler.showMessage('Modo desarrollador desactivado', isError: true);
@@ -123,6 +141,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ErrorHandler.showMessage('La ruta no existe');
       return;
     }
+    if (newDir.isNotEmpty) {
+      final validation = await PathValidator.validateWritableDirectory(newDir);
+      if (validation != null) {
+        ErrorHandler.showMessage(validation, isError: true);
+        return;
+      }
+    }
+    if (!mounted) return;
     final isReset = newDir.isEmpty;
     final confirm = await showDialog<bool>(
       context: context,
@@ -228,6 +254,95 @@ class _SettingsScreenState extends State<SettingsScreen> {
     }
   }
 
+  Future<void> _runIntegrityCheck() async {
+    try {
+      final report = await _integrity.check();
+      if (!mounted) return;
+      final l10n = AppLocalizations.of(context);
+      await showDialog<void>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: Text(l10n.settingsDiagnostics),
+          content: SizedBox(
+            width: 480,
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    report.isHealthy
+                        ? 'Sin errores de integridad.'
+                        : 'Se encontraron problemas.',
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 8),
+                  Text('integrity_check: ${report.integrityStatus}'),
+                  if (report.errors.isNotEmpty) ...[
+                    const SizedBox(height: 12),
+                    const Text(
+                      'Errores',
+                      style: TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                    for (final error in report.errors) Text('• $error'),
+                  ],
+                  if (report.warnings.isNotEmpty) ...[
+                    const SizedBox(height: 12),
+                    const Text(
+                      'Advertencias',
+                      style: TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                    for (final warning in report.warnings) Text('• $warning'),
+                  ],
+                ],
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('Cerrar'),
+            ),
+          ],
+        ),
+      );
+    } catch (error) {
+      ErrorHandler.show(error);
+    }
+  }
+
+  Future<void> _showPrivacyPolicy() async {
+    if (!mounted) return;
+    final l10n = AppLocalizations.of(context);
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.settingsPrivacy),
+        content: const SizedBox(
+          width: 520,
+          child: SingleChildScrollView(
+            child: Text(
+              'Diva Nails funciona completamente offline y no envía datos a '
+              'servidores externos.\n\n'
+              'La base de datos, los backups y los CSV se guardan localmente '
+              'en las rutas configuradas. La base de datos no está cifrada; '
+              'se recomienda proteger el equipo y limitar el acceso a esas '
+              'carpetas.\n\n'
+              'Los registros técnicos de fallos se guardan en la subcarpeta '
+              'logs junto a la base de datos.\n\n'
+              'Consulta PRIVACY.md para la política completa.',
+            ),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Cerrar'),
+          ),
+        ],
+      ),
+    );
+  }
+
   static const _colors = [
     ('Rosa', Color(0xFFE91E63)),
     ('Rojo', Color(0xFFF44336)),
@@ -244,13 +359,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
     final svc = ThemeService.instance;
     return ListenableBuilder(
-      listenable: svc,
+      listenable: Listenable.merge([svc, LocaleService.instance]),
       builder: (context, _) {
         final currentColor = svc.seedColor;
         return Scaffold(
-          appBar: AppBar(title: const Text('Ajustes'), centerTitle: true),
+          appBar: AppBar(
+            title: Text(AppLocalizations.of(context).settingsTitle),
+            centerTitle: true,
+          ),
           body: KeyboardListener(
             focusNode: _focusNode,
             autofocus: true,
@@ -264,9 +383,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Modo oscuro', style: theme.textTheme.titleMedium),
+                        Text(
+                          l10n.settingsDarkMode,
+                          style: theme.textTheme.titleMedium,
+                        ),
                         SwitchListTile(
-                          title: const Text('Activar modo oscuro'),
+                          title: Text(l10n.settingsEnableDarkMode),
                           value: svc.darkMode,
                           onChanged: (_) => svc.toggleDarkMode(),
                           contentPadding: EdgeInsets.zero,
@@ -283,7 +405,38 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Color de la aplicación',
+                          l10n.settingsLanguage,
+                          style: theme.textTheme.titleMedium,
+                        ),
+                        const SizedBox(height: 12),
+                        SegmentedButton<Locale>(
+                          segments: const [
+                            ButtonSegment(
+                              value: Locale('es'),
+                              label: Text('Español'),
+                            ),
+                            ButtonSegment(
+                              value: Locale('en'),
+                              label: Text('English'),
+                            ),
+                          ],
+                          selected: {LocaleService.instance.locale},
+                          onSelectionChanged: (selection) =>
+                              LocaleService.instance.setLocale(selection.first),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          l10n.settingsColor,
                           style: theme.textTheme.titleMedium,
                         ),
                         const SizedBox(height: 12),
@@ -344,12 +497,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Rutas', style: theme.textTheme.titleMedium),
+                        Text(
+                          l10n.settingsRoutes,
+                          style: theme.textTheme.titleMedium,
+                        ),
                         const SizedBox(height: 12),
                         Row(
                           children: [
                             Text(
-                              'Base de datos',
+                              l10n.settingsDatabase,
                               style: const TextStyle(
                                 fontWeight: FontWeight.w600,
                                 fontSize: 14,
@@ -414,7 +570,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         Row(
                           children: [
                             Text(
-                              'Exportar Excel',
+                              l10n.settingsExportExcel,
                               style: const TextStyle(
                                 fontWeight: FontWeight.w600,
                                 fontSize: 14,
@@ -454,7 +610,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                       vertical: 8,
                                     ),
                                     border: const OutlineInputBorder(),
-                                    hintText: ThemeService
+                                    hintText: ExportSettingsService
                                         .instance
                                         .effectiveExportPath,
                                     hintStyle: TextStyle(
@@ -463,7 +619,21 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                     ),
                                   ),
                                   style: const TextStyle(fontSize: 13),
-                                  onChanged: (v) => svc.setExportPath(v.trim()),
+                                  onChanged: (v) => ExportSettingsService
+                                      .instance
+                                      .setExportPath(v.trim()),
+                                  onSubmitted: (v) async {
+                                    final validation =
+                                        await PathValidator.validateWritableDirectory(
+                                          v,
+                                        );
+                                    if (validation != null) {
+                                      ErrorHandler.showMessage(
+                                        validation,
+                                        isError: true,
+                                      );
+                                    }
+                                  },
                                 ),
                               ),
                               const SizedBox(width: 4),
@@ -474,8 +644,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                   final dir = await FilePicker.platform
                                       .getDirectoryPath();
                                   if (dir != null) {
+                                    final validation =
+                                        await PathValidator.validateWritableDirectory(
+                                          dir,
+                                        );
+                                    if (validation != null) {
+                                      ErrorHandler.showMessage(
+                                        validation,
+                                        isError: true,
+                                      );
+                                      return;
+                                    }
                                     _exportCtrl.text = dir;
-                                    svc.setExportPath(dir);
+                                    ExportSettingsService.instance
+                                        .setExportPath(dir);
                                   }
                                 },
                               ),
@@ -494,7 +676,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Copias de seguridad',
+                          l10n.settingsBackup,
                           style: theme.textTheme.titleMedium,
                         ),
                         const SizedBox(height: 4),
@@ -565,7 +747,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           alignment: Alignment.centerRight,
                           child: OutlinedButton.icon(
                             icon: const Icon(Icons.restore),
-                            label: const Text('Restaurar copia...'),
+                            label: Text(l10n.settingsRestore),
                             onPressed: _restoreBackup,
                           ),
                         ),
@@ -580,17 +762,87 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     child: Row(
                       children: [
                         Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                l10n.settingsDiagnostics,
+                                style: theme.textTheme.titleMedium,
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                'Revisa integrity_check, registros huérfanos y '
+                                'valores históricos problemáticos.',
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  color: theme.hintColor,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        OutlinedButton.icon(
+                          icon: const Icon(Icons.health_and_safety),
+                          label: Text(l10n.settingsVerify),
+                          onPressed: _runIntegrityCheck,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Row(
+                      children: [
+                        Expanded(
                           child: Text(
-                            'Columnas de registros',
+                            l10n.settingsColumns,
                             style: theme.textTheme.titleMedium,
                           ),
                         ),
                         OutlinedButton.icon(
                           icon: const Icon(Icons.restore),
-                          label: const Text(
-                            'Restablecer anchos predeterminados',
-                          ),
+                          label: Text(l10n.settingsResetWidths),
                           onPressed: _resetColumnWidths,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                l10n.settingsPrivacy,
+                                style: theme.textTheme.titleMedium,
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                'Funcionamiento offline, ubicación de datos y '
+                                'recomendaciones de seguridad.',
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  color: theme.hintColor,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        OutlinedButton.icon(
+                          icon: const Icon(Icons.privacy_tip_outlined),
+                          label: Text(l10n.settingsPrivacyAction),
+                          onPressed: _showPrivacyPolicy,
                         ),
                       ],
                     ),
@@ -603,21 +855,24 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Acerca de', style: theme.textTheme.titleMedium),
+                        Text(
+                          l10n.settingsAbout,
+                          style: theme.textTheme.titleMedium,
+                        ),
                         const SizedBox(height: 12),
-                        const _InfoRow(label: 'Nombre', value: 'Diva Nails'),
+                        _InfoRow(label: l10n.settingsName, value: 'Diva Nails'),
                         _InfoRow(
-                          label: 'Versión',
+                          label: l10n.settingsVersion,
                           value: _appVersion.isNotEmpty
                               ? _appVersion
                               : 'Cargando...',
                         ),
-                        const _InfoRow(
-                          label: 'Propósito',
+                        _InfoRow(
+                          label: l10n.settingsPurpose,
                           value: 'Gestión de servicios para spa de uñas',
                         ),
-                        const _InfoRow(
-                          label: 'Desarrollado con',
+                        _InfoRow(
+                          label: l10n.settingsBuiltWith,
                           value: 'Flutter + SQLite',
                         ),
                       ],

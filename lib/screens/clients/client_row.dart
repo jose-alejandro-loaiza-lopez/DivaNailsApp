@@ -139,9 +139,15 @@ class _ClientRowState extends State<ClientRow> {
             height: 48,
             alignment: Alignment.centerLeft,
             child: widget.onDelete != null
-                ? GestureDetector(
-                    onTap: widget.onDelete,
-                    child: Icon(
+                ? IconButton(
+                    tooltip: 'Eliminar cliente',
+                    onPressed: widget.onDelete,
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints.tightFor(
+                      width: clientDeleteWidth - 6,
+                      height: 48,
+                    ),
+                    icon: Icon(
                       Icons.delete_outline,
                       size: 18,
                       color: theme.colorScheme.error,
@@ -155,21 +161,25 @@ class _ClientRowState extends State<ClientRow> {
   }
 
   Widget _citasCell(ThemeData theme) {
-    return GestureDetector(
-      onTap: widget.onTapCitas,
-      child: Container(
-        width: 78,
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-        child: Text(
-          '${widget.appointmentCount}',
-          style: TextStyle(
-            fontSize: 14,
-            color: widget.appointmentCount > 0
-                ? theme.colorScheme.primary
-                : theme.hintColor,
-            fontWeight: widget.appointmentCount > 0 ? FontWeight.w600 : null,
+    return Semantics(
+      button: true,
+      label: 'Ver ${widget.appointmentCount} citas',
+      child: GestureDetector(
+        onTap: widget.onTapCitas,
+        child: Container(
+          width: 78,
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+          child: Text(
+            '${widget.appointmentCount}',
+            style: TextStyle(
+              fontSize: 14,
+              color: widget.appointmentCount > 0
+                  ? theme.colorScheme.primary
+                  : theme.hintColor,
+              fontWeight: widget.appointmentCount > 0 ? FontWeight.w600 : null,
+            ),
+            textAlign: TextAlign.center,
           ),
-          textAlign: TextAlign.center,
         ),
       ),
     );
@@ -239,18 +249,22 @@ class _ClientRowState extends State<ClientRow> {
         : Colors.transparent;
     final foreground = isToday ? theme.colorScheme.onTertiaryContainer : null;
 
-    return SizedBox(
-      width: width,
-      child: GestureDetector(
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-          decoration: BoxDecoration(color: background),
-          child: Text(
-            text.isEmpty ? 'DD/MM' : text,
-            style: TextStyle(
-              fontSize: 14,
-              color: foreground ?? (text.isEmpty ? theme.hintColor : null),
+    return Semantics(
+      button: true,
+      label: text.isEmpty ? 'Sin cumpleaños' : 'Cumpleaños $text',
+      child: SizedBox(
+        width: width,
+        child: GestureDetector(
+          onTap: onTap,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+            decoration: BoxDecoration(color: background),
+            child: Text(
+              text.isEmpty ? 'DD/MM' : text,
+              style: TextStyle(
+                fontSize: 14,
+                color: foreground ?? (text.isEmpty ? theme.hintColor : null),
+              ),
             ),
           ),
         ),

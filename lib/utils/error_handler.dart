@@ -25,7 +25,11 @@ class ErrorHandler {
       SnackBar(
         content: GestureDetector(
           onTap: () => _copyAndNotify(msg),
-          child: Text(msg, maxLines: 3, overflow: TextOverflow.ellipsis),
+          child: const Text(
+            'Ocurrió un error inesperado. Toca para copiar el detalle.',
+            maxLines: 3,
+            overflow: TextOverflow.ellipsis,
+          ),
         ),
         backgroundColor: Colors.red.shade700,
         duration: const Duration(seconds: 6),

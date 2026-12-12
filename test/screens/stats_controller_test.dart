@@ -5,6 +5,20 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers/fake_repositories.dart';
 
+class DelayedRangeRepository extends FakeAppointmentRepository {
+  DelayedRangeRepository(super.seed);
+
+  @override
+  Future<List<Appointment>> getInRange(DateTime from, DateTime to) async {
+    await Future<void>.delayed(
+      from.month == 1
+          ? const Duration(milliseconds: 120)
+          : const Duration(milliseconds: 5),
+    );
+    return super.getInRange(from, to);
+  }
+}
+
 void main() {
   late FakeAppointmentRepository appointments;
   late StatsController controller;
@@ -38,8 +52,8 @@ void main() {
 
     expect(controller.weekNumber, 1);
     expect(controller.weekYear, 2024);
-    expect(controller.from, DateTime.utc(2024, 1, 1));
-    expect(controller.to, DateTime.utc(2024, 1, 7));
+    expect(controller.from, DateTime(2024, 1, 1));
+    expect(controller.to, DateTime(2024, 1, 7));
     expect(controller.stats.gross, 10);
   });
 
@@ -63,8 +77,8 @@ void main() {
     controller.selectWeek(10, 2024);
     await pumpEventQueue();
 
-    expect(controller.from, DateTime.utc(2024, 3, 4));
-    expect(controller.to, DateTime.utc(2024, 3, 10));
+    expect(controller.from, DateTime(2024, 3, 4));
+    expect(controller.to, DateTime(2024, 3, 10));
     expect(controller.stats.gross, 30);
   });
 
@@ -84,8 +98,36 @@ void main() {
 
     controller.setFrom(DateTime(2024, 3, 10));
 
-    expect(controller.from, DateTime.utc(2024, 1, 7));
+    expect(controller.from, DateTime(2024, 1, 7));
     expect(controller.to, DateTime(2024, 3, 10));
     await pumpEventQueue();
   });
+
+  test(
+    'discards stale responses when navigation is faster than loading',
+    () async {
+      controller.dispose();
+      appointments = DelayedRangeRepository([
+        appointment(DateTime(2024, 1, 1), 10),
+        appointment(DateTime(2024, 3, 5), 30),
+      ]);
+      controller = StatsController(
+        StatsService(
+          appointments,
+          FakeManicuristRepository(),
+          FakeServiceRepository(),
+          FakeClientRepository(),
+        ),
+        clock: () => DateTime(2024, 1, 3),
+      );
+      await controller.initialize();
+
+      controller.setFrom(DateTime(2024, 1, 20));
+      controller.selectWeek(10, 2024);
+      await Future<void>.delayed(const Duration(milliseconds: 250));
+
+      expect(controller.from, DateTime(2024, 3, 4));
+      expect(controller.stats.gross, 30);
+    },
+  );
 }

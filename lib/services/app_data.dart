@@ -47,18 +47,20 @@ class AppData extends ChangeNotifier {
 /// Tracks revision changes per screen and returns only the domains that
 /// changed since the previous poll.
 class DataChangeTracker {
-  DataChangeTracker()
-    : _seen = {
+  DataChangeTracker({AppData? source})
+    : _source = source ?? AppData.instance,
+      _seen = {
         for (final domain in DataDomain.values)
-          domain: AppData.instance.revisionOf(domain),
+          domain: (source ?? AppData.instance).revisionOf(domain),
       };
 
+  final AppData _source;
   final Map<DataDomain, int> _seen;
 
   Set<DataDomain> poll() {
     final changed = <DataDomain>{};
     for (final domain in DataDomain.values) {
-      final revision = AppData.instance.revisionOf(domain);
+      final revision = _source.revisionOf(domain);
       if (revision != _seen[domain]) {
         _seen[domain] = revision;
         changed.add(domain);

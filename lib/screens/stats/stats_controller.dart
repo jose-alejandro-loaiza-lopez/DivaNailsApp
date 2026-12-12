@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../../application/services/stats_service.dart';
+import '../../domain/services/date_only.dart';
 import '../../domain/services/iso_week.dart';
 import '../../domain/services/stats_calculator.dart';
 import '../../services/time_config.dart';
@@ -118,7 +119,7 @@ class StatsController extends ChangeNotifier {
   }
 
   void setFrom(DateTime date) {
-    _from = date;
+    _from = dateOnly(date);
     if (_from.isAfter(_to)) {
       final previousFrom = _from;
       _from = _to;
@@ -128,7 +129,7 @@ class StatsController extends ChangeNotifier {
   }
 
   void setTo(DateTime date) {
-    _to = date;
+    _to = dateOnly(date);
     if (_from.isAfter(_to)) {
       final previousTo = _to;
       _to = _from;
@@ -146,8 +147,8 @@ class StatsController extends ChangeNotifier {
 
   void _applyWeek() {
     final monday = mondayOfIsoWeek(_weekYear, _weekNumber);
-    _from = monday;
-    _to = monday.add(const Duration(days: 6));
+    _from = dateOnly(monday);
+    _to = dateOnly(monday.add(const Duration(days: 6)));
   }
 
   void _notify() {

@@ -57,16 +57,20 @@ class DateNavigationBar extends StatelessWidget {
             tooltip: 'Día anterior',
           ),
           Expanded(
-            child: GestureDetector(
-              onTap: onTapDate,
-              child: Text(
-                isToday
-                    ? 'Hoy - ${DateFormat('EEEE d/M/yyyy', 'es').format(selectedDate)}'
-                    : DateFormat('EEEE d/M/yyyy', 'es').format(selectedDate),
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
+            child: Semantics(
+              button: onTapDate != null,
+              label: 'Seleccionar fecha',
+              child: GestureDetector(
+                onTap: onTapDate,
+                child: Text(
+                  isToday
+                      ? 'Hoy - ${DateFormat('EEEE d/M/yyyy', 'es').format(selectedDate)}'
+                      : DateFormat('EEEE d/M/yyyy', 'es').format(selectedDate),
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ),

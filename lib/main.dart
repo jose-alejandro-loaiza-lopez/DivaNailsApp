@@ -1,10 +1,14 @@
+import 'dart:ui' show AppExitResponse;
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import 'application/app_container.dart';
+import 'l10n/generated/app_localizations.dart';
 import 'screens/services_screen.dart';
 import 'screens/appointments/appointments_screen.dart';
 import 'screens/manicurists_screen.dart';
@@ -12,7 +16,10 @@ import 'screens/clients_screen.dart';
 import 'screens/stats_screen.dart';
 import 'screens/settings_screen.dart';
 import 'services/app_data.dart';
+import 'services/export_settings_service.dart';
+import 'services/locale_service.dart';
 import 'services/theme_service.dart';
+import 'services/unsaved_changes_guard.dart';
 import 'utils/error_handler.dart';
 
 Future<void> main() async {
@@ -22,6 +29,8 @@ Future<void> main() async {
   Intl.defaultLocale = 'es';
   await initializeDateFormatting('es');
   await ThemeService.instance.load();
+  await ExportSettingsService.instance.load();
+  await LocaleService.instance.load();
   runApp(const DivaNailsApp());
 }
 
@@ -37,11 +46,13 @@ class _DivaNailsAppState extends State<DivaNailsApp> {
   void initState() {
     super.initState();
     ThemeService.instance.addListener(_onThemeChanged);
+    LocaleService.instance.addListener(_onThemeChanged);
   }
 
   @override
   void dispose() {
     ThemeService.instance.removeListener(_onThemeChanged);
+    LocaleService.instance.removeListener(_onThemeChanged);
     super.dispose();
   }
 
@@ -51,10 +62,12 @@ class _DivaNailsAppState extends State<DivaNailsApp> {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Diva Nails',
+      onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       debugShowCheckedModeBanner: false,
-      locale: const Locale('es'),
-      supportedLocales: const [Locale('es'), Locale('en', 'US')],
+      locale: LocaleService.instance.locale,
+      supportedLocales: const [Locale('es'), Locale('en')],
       localizationsDelegates: const [
+        AppLocalizations.delegate,
         GlobalMaterialLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
@@ -165,7 +178,10 @@ class _SplashScreenState extends State<_SplashScreen> {
 }
 
 class MainScreen extends StatefulWidget {
-  const MainScreen({super.key});
+  final AppContainer? container;
+  final AppData? appData;
+
+  const MainScreen({super.key, this.container, this.appData});
 
   @override
   State<MainScreen> createState() => _MainScreenState();
@@ -173,13 +189,20 @@ class MainScreen extends StatefulWidget {
 
 class _MainScreenState extends State<MainScreen> {
   int _currentIndex = 0;
+  late final AppContainer _container;
+  late final AppData _appData;
+  late final AppLifecycleListener _lifecycle;
+  final _guard = UnsavedChangesGuard.instance;
 
   @override
   void initState() {
     super.initState();
-    AppData.instance.addListener(_onAppDataChanged);
+    _container = widget.container ?? AppContainer.instance;
+    _appData = widget.appData ?? AppData.instance;
+    _appData.addListener(_onAppDataChanged);
+    _lifecycle = AppLifecycleListener(onExitRequested: _onExitRequested);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (AppContainer.instance.backup.lastFailureMessage != null) {
+      if (_container.backup.lastFailureMessage != null) {
         ErrorHandler.showMessage(
           'Falló la copia de seguridad. Revisa Ajustes > Copias de seguridad.',
           isError: true,
@@ -190,65 +213,104 @@ class _MainScreenState extends State<MainScreen> {
 
   @override
   void dispose() {
-    AppData.instance.removeListener(_onAppDataChanged);
+    _lifecycle.dispose();
+    _appData.removeListener(_onAppDataChanged);
     super.dispose();
   }
 
+  Future<AppExitResponse> _onExitRequested() async {
+    if (!_guard.hasUnsavedChanges || !mounted) {
+      return AppExitResponse.exit;
+    }
+    final leave = await _confirmDiscardChanges();
+    return leave == true ? AppExitResponse.exit : AppExitResponse.cancel;
+  }
+
+  Future<bool?> _confirmDiscardChanges() {
+    return showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Cambios sin guardar'),
+        content: const Text(
+          'Hay ediciones sin guardar. ¿Deseas descartarlas y continuar?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Descartar'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _selectTab(int index) async {
+    if (index == _currentIndex) return;
+    if (_guard.hasUnsavedChanges) {
+      final leave = await _confirmDiscardChanges();
+      if (leave != true || !mounted) return;
+    }
+    setState(() => _currentIndex = index);
+  }
+
   void _onAppDataChanged() {
-    if (AppData.instance.navigateToDate != null) {
+    if (_appData.navigateToDate != null) {
       setState(() => _currentIndex = 0);
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       body: IndexedStack(
         index: _currentIndex,
-        children: const [
-          AppointmentsScreen(),
-          ClientsScreen(),
-          ServicesScreen(),
-          ManicuristsScreen(),
-          StatsScreen(),
-          SettingsScreen(),
+        children: [
+          AppointmentsScreen(container: _container, appData: _appData),
+          ClientsScreen(container: _container, appData: _appData),
+          ServicesScreen(container: _container, appData: _appData),
+          ManicuristsScreen(container: _container, appData: _appData),
+          StatsScreen(container: _container, appData: _appData),
+          SettingsScreen(container: _container, appData: _appData),
         ],
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _currentIndex,
-        onDestinationSelected: (index) {
-          setState(() => _currentIndex = index);
-        },
-        destinations: const [
+        onDestinationSelected: _selectTab,
+        destinations: [
           NavigationDestination(
             icon: Icon(Icons.calendar_today_outlined),
             selectedIcon: Icon(Icons.calendar_today),
-            label: 'Registro',
+            label: l10n.navAppointments,
           ),
           NavigationDestination(
             icon: Icon(Icons.person_outline),
             selectedIcon: Icon(Icons.person),
-            label: 'Clientes',
+            label: l10n.navClients,
           ),
           NavigationDestination(
             icon: Icon(Icons.spa_outlined),
             selectedIcon: Icon(Icons.spa),
-            label: 'Servicios',
+            label: l10n.navServices,
           ),
           NavigationDestination(
             icon: Icon(Icons.people_outline),
             selectedIcon: Icon(Icons.people),
-            label: 'Manicuristas',
+            label: l10n.navManicurists,
           ),
           NavigationDestination(
             icon: Icon(Icons.monetization_on_outlined),
             selectedIcon: Icon(Icons.monetization_on),
-            label: 'Caja',
+            label: l10n.navCash,
           ),
           NavigationDestination(
             icon: Icon(Icons.settings_outlined),
             selectedIcon: Icon(Icons.settings),
-            label: 'Ajustes',
+            label: l10n.navSettings,
           ),
         ],
       ),

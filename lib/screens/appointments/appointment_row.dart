@@ -154,9 +154,15 @@ class AppointmentRow extends StatelessWidget {
             height: 48,
             alignment: Alignment.centerLeft,
             child: onDelete != null
-                ? GestureDetector(
-                    onTap: onDelete,
-                    child: Icon(
+                ? IconButton(
+                    tooltip: 'Eliminar cita',
+                    onPressed: onDelete,
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints.tightFor(
+                      width: appointmentDeleteWidth,
+                      height: 48,
+                    ),
+                    icon: Icon(
                       Icons.delete_outline,
                       size: 18,
                       color: theme.colorScheme.error,
@@ -257,18 +263,22 @@ class AppointmentRow extends StatelessWidget {
     return ValueListenableBuilder<double>(
       valueListenable: widthNotifier,
       builder: (context, width, _) {
-        return GestureDetector(
-          onTap: onTap,
-          child: Container(
-            width: width,
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-            child: Text(
-              display.isEmpty ? '--:--' : display,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-                color: display.isEmpty ? theme.hintColor : null,
+        return Semantics(
+          button: onTap != null,
+          label: 'Hora ${display.isEmpty ? 'sin asignar' : display}',
+          child: GestureDetector(
+            onTap: onTap,
+            child: Container(
+              width: width,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+              child: Text(
+                display.isEmpty ? '--:--' : display,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: display.isEmpty ? theme.hintColor : null,
+                ),
               ),
             ),
           ),
@@ -292,19 +302,23 @@ class AppointmentRow extends StatelessWidget {
         final t = text ?? '';
         final displayText = t.isEmpty ? hint : t;
         final isHint = t.isEmpty;
-        return GestureDetector(
-          onTap: onTap,
-          child: Container(
-            width: width,
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-            child: Text(
-              displayText,
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: isHint ? null : fontWeight,
-                color: textColor ?? (isHint ? theme.hintColor : null),
+        return Semantics(
+          button: onTap != null,
+          label: displayText,
+          child: GestureDetector(
+            onTap: onTap,
+            child: Container(
+              width: width,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+              child: Text(
+                displayText,
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: isHint ? null : fontWeight,
+                  color: textColor ?? (isHint ? theme.hintColor : null),
+                ),
+                overflow: TextOverflow.ellipsis,
               ),
-              overflow: TextOverflow.ellipsis,
             ),
           ),
         );
@@ -324,26 +338,30 @@ class AppointmentRow extends StatelessWidget {
       builder: (context, width, _) {
         final displayText = text.isEmpty ? 'Toca para configurar...' : text;
         final isHint = text.isEmpty;
-        return GestureDetector(
-          onTap: onTap,
-          child: Container(
-            width: width,
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-            decoration: BoxDecoration(
-              color: hasError
-                  ? theme.colorScheme.error.withValues(alpha: 0.15)
-                  : null,
-            ),
-            child: Text(
-              displayText,
-              style: TextStyle(
-                fontSize: 14,
-                color: isHint
-                    ? theme.colorScheme.error
-                    : (hasError ? theme.colorScheme.error : null),
-                fontWeight: hasError ? FontWeight.w600 : null,
+        return Semantics(
+          button: onTap != null,
+          label: displayText,
+          child: GestureDetector(
+            onTap: onTap,
+            child: Container(
+              width: width,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+              decoration: BoxDecoration(
+                color: hasError
+                    ? theme.colorScheme.error.withValues(alpha: 0.15)
+                    : null,
               ),
-              overflow: TextOverflow.ellipsis,
+              child: Text(
+                displayText,
+                style: TextStyle(
+                  fontSize: 14,
+                  color: isHint
+                      ? theme.colorScheme.error
+                      : (hasError ? theme.colorScheme.error : null),
+                  fontWeight: hasError ? FontWeight.w600 : null,
+                ),
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
           ),
         );

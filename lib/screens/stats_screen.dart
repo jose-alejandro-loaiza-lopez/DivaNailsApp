@@ -2,8 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../../application/app_container.dart';
+import '../../l10n/generated/app_localizations.dart';
 import '../../services/app_data.dart';
-import '../../services/theme_service.dart';
+import '../../services/export_settings_service.dart';
 import '../../utils/error_handler.dart';
 import '../../widgets/error_retry_view.dart';
 import 'stats/stats_controller.dart';
@@ -11,21 +12,29 @@ import 'stats/stats_summary.dart';
 import 'stats/week_picker_dialog.dart';
 
 class StatsScreen extends StatefulWidget {
-  const StatsScreen({super.key});
+  final AppContainer? container;
+  final AppData? appData;
+
+  const StatsScreen({super.key, this.container, this.appData});
 
   @override
   State<StatsScreen> createState() => _StatsScreenState();
 }
 
 class _StatsScreenState extends State<StatsScreen> {
+  late final AppContainer _container;
+  late final AppData _appData;
   late final StatsController _controller;
-  final _changes = DataChangeTracker();
+  late final DataChangeTracker _changes;
 
   @override
   void initState() {
     super.initState();
-    _controller = StatsController(AppContainer.instance.stats);
-    AppData.instance.addListener(_onAppDataChanged);
+    _container = widget.container ?? AppContainer.instance;
+    _appData = widget.appData ?? AppData.instance;
+    _controller = StatsController(_container.stats);
+    _changes = DataChangeTracker(source: _appData);
+    _appData.addListener(_onAppDataChanged);
     _controller.initialize();
   }
 
@@ -41,7 +50,7 @@ class _StatsScreenState extends State<StatsScreen> {
 
   @override
   void dispose() {
-    AppData.instance.removeListener(_onAppDataChanged);
+    _appData.removeListener(_onAppDataChanged);
     _controller.dispose();
     super.dispose();
   }
@@ -85,8 +94,8 @@ class _StatsScreenState extends State<StatsScreen> {
     final snapshot = _controller.snapshot;
     if (snapshot == null || snapshot.appointments.isEmpty) return;
     try {
-      final file = await AppContainer.instance.reports.exportCsv(
-        directory: ThemeService.instance.effectiveExportPath,
+      final file = await _container.reports.exportCsv(
+        directory: ExportSettingsService.instance.effectiveExportPath,
         from: _controller.from,
         to: _controller.to,
         appointments: snapshot.appointments,
@@ -107,7 +116,10 @@ class _StatsScreenState extends State<StatsScreen> {
       builder: (context, _) {
         final theme = Theme.of(context);
         return Scaffold(
-          appBar: AppBar(title: const Text('Caja'), centerTitle: true),
+          appBar: AppBar(
+            title: Text(AppLocalizations.of(context).cashTitle),
+            centerTitle: true,
+          ),
           body: Column(
             children: [
               _DateControls(

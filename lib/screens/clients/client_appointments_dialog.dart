@@ -9,11 +9,13 @@ import '../../services/time_config.dart';
 class ClientAppointmentsDialog extends StatefulWidget {
   final Client client;
   final List<Appointment> appointments;
+  final AppData? appData;
 
   const ClientAppointmentsDialog({
     super.key,
     required this.client,
     required this.appointments,
+    this.appData,
   });
 
   @override
@@ -120,9 +122,8 @@ class _ClientAppointmentsDialogState extends State<ClientAppointmentsDialog> {
                       ),
                       onTap: () {
                         Navigator.pop(context);
-                        AppData.instance.requestNavigateToDate(
-                          appointment.date,
-                        );
+                        (widget.appData ?? AppData.instance)
+                            .requestNavigateToDate(appointment.date);
                       },
                     ),
                   );

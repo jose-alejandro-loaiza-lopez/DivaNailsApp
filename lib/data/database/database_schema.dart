@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 /// Current schema version. It must stay in sync with released databases.
-const int kDatabaseVersion = 3;
+const int kDatabaseVersion = 4;
 
 /// SQL schema and migrations.
 ///
@@ -58,6 +58,7 @@ class DatabaseSchema {
     ''');
     await _createIndexes(db);
     await _createNormalizedTables(db);
+    await _createIntegrityTriggers(db);
   }
 
   static Future<void> upgrade(
@@ -71,6 +72,9 @@ class DatabaseSchema {
     if (oldVersion < 3) {
       await _createNormalizedTables(db);
       await _backfillNormalizedAppointments(db);
+    }
+    if (oldVersion < 4) {
+      await _createIntegrityTriggers(db);
     }
   }
 
@@ -170,6 +174,60 @@ class DatabaseSchema {
         }
       }
     }
+  }
+
+  /// Applies database-level guards for values that must never be negative.
+  ///
+  /// Existing historical rows are not modified; only new writes are blocked.
+  static Future<void> _createIntegrityTriggers(DatabaseExecutor db) async {
+    await db.execute('''
+      CREATE TRIGGER IF NOT EXISTS trg_appointment_services_insert_non_negative
+      BEFORE INSERT ON appointment_services
+      WHEN NEW.price < 0
+      BEGIN
+        SELECT RAISE(ABORT, 'appointment_services.price must be >= 0');
+      END
+    ''');
+    await db.execute('''
+      CREATE TRIGGER IF NOT EXISTS trg_appointment_services_update_non_negative
+      BEFORE UPDATE ON appointment_services
+      WHEN NEW.price < 0
+      BEGIN
+        SELECT RAISE(ABORT, 'appointment_services.price must be >= 0');
+      END
+    ''');
+    await db.execute('''
+      CREATE TRIGGER IF NOT EXISTS trg_appointment_payments_insert_non_negative
+      BEFORE INSERT ON appointment_payments
+      WHEN NEW.amount < 0
+      BEGIN
+        SELECT RAISE(ABORT, 'appointment_payments.amount must be >= 0');
+      END
+    ''');
+    await db.execute('''
+      CREATE TRIGGER IF NOT EXISTS trg_appointment_payments_update_non_negative
+      BEFORE UPDATE ON appointment_payments
+      WHEN NEW.amount < 0
+      BEGIN
+        SELECT RAISE(ABORT, 'appointment_payments.amount must be >= 0');
+      END
+    ''');
+    await db.execute('''
+      CREATE TRIGGER IF NOT EXISTS trg_appointments_insert_non_negative_adicional
+      BEFORE INSERT ON appointments
+      WHEN NEW.adicional < 0
+      BEGIN
+        SELECT RAISE(ABORT, 'appointments.adicional must be >= 0');
+      END
+    ''');
+    await db.execute('''
+      CREATE TRIGGER IF NOT EXISTS trg_appointments_update_non_negative_adicional
+      BEFORE UPDATE ON appointments
+      WHEN NEW.adicional < 0
+      BEGIN
+        SELECT RAISE(ABORT, 'appointments.adicional must be >= 0');
+      END
+    ''');
   }
 
   /// Recreates a missing `clients` table in old/corrupt installations.

@@ -47,8 +47,11 @@ class SqfliteClientRepository implements ClientRepository {
       await txn.update(
         'appointments',
         {'client_name': client.fullName, 'client_phone': client.phone},
-        where: 'client_id = ?',
-        whereArgs: [client.id],
+        where:
+            'client_id = ? AND '
+            '(COALESCE(client_name, \'\') <> ? OR '
+            'COALESCE(client_phone, \'\') <> ?)',
+        whereArgs: [client.id, client.fullName, client.phone],
       );
       return id;
     });

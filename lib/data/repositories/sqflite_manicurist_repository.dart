@@ -34,8 +34,10 @@ class SqfliteManicuristRepository implements ManicuristRepository {
       await txn.update(
         'appointments',
         {'manicurist_name': manicurist.name},
-        where: 'manicurist_id = ?',
-        whereArgs: [manicurist.id],
+        where:
+            'manicurist_id = ? AND '
+            'COALESCE(manicurist_name, \'\') <> ?',
+        whereArgs: [manicurist.id, manicurist.name],
       );
       return id;
     });

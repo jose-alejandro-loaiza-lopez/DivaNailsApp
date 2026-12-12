@@ -31,7 +31,7 @@ class StatsSnapshot {
 /// Loads report data and delegates the arithmetic to the pure domain
 /// calculator. Widgets never perform financial calculations.
 class StatsService {
-  const StatsService(
+  StatsService(
     this._appointments,
     this._manicurists,
     this._services,
@@ -43,16 +43,53 @@ class StatsService {
   final ServiceRepository _services;
   final ClientRepository _clients;
 
-  Future<StatsSnapshot> load(DateTime from, DateTime to) async {
-    final appointments = await _appointments.getInRange(from, to);
-    final manicurists = await _manicurists.getAll();
-    final services = await _services.getAll();
-    final clients = await _clients.getAll();
+  List<Manicurist>? _manicuristsCache;
+  List<Service>? _servicesCache;
+  List<Client>? _clientsCache;
+
+  Future<StatsSnapshot> load(
+    DateTime from,
+    DateTime to, {
+    bool refreshCatalogs = false,
+  }) async {
+    if (refreshCatalogs) invalidateCatalogs();
+
+    final results = await Future.wait<Object>([
+      _appointments.getInRange(from, to),
+      _loadManicurists(),
+      _loadServices(),
+      _loadClients(),
+    ]);
+
     return StatsSnapshot(
-      appointments: appointments,
-      manicurists: manicurists,
-      services: services,
-      clients: clients,
+      appointments: results[0] as List<Appointment>,
+      manicurists: results[1] as List<Manicurist>,
+      services: results[2] as List<Service>,
+      clients: results[3] as List<Client>,
     );
+  }
+
+  void invalidateCatalogs() {
+    _manicuristsCache = null;
+    _servicesCache = null;
+    _clientsCache = null;
+  }
+
+  Future<List<Manicurist>> _loadManicurists() async {
+    final cached = _manicuristsCache;
+    if (cached != null) return cached;
+    return _manicuristsCache = await _manicurists.getAll();
+  }
+
+  Future<List<Service>> _loadServices() async {
+    final cached = _servicesCache;
+    if (cached != null) return cached;
+    return _servicesCache = await _services.getAll();
+  }
+
+  Future<List<Client>> _loadClients() async {
+    final cached = _clientsCache;
+    if (cached != null) return cached;
+    return _clientsCache = await _clients.getAll();
   }
 }

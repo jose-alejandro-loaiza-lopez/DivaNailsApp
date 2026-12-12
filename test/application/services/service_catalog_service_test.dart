@@ -46,6 +46,19 @@ void main() {
     expect(repository.services.single.price, 15);
   });
 
+  test('does not write when the service has no real changes', () async {
+    repository.services.add(Service(id: 1, name: 'Manicure', price: 10));
+    repository.updateCalls = 0;
+
+    await service.update(
+      repository.services.single,
+      name: ' Manicure ',
+      priceInput: '10,0',
+    );
+
+    expect(repository.updateCalls, 0);
+  });
+
   test('loads services sorted by name', () async {
     repository.services.addAll([
       Service(id: 1, name: 'Zeta', price: 1),

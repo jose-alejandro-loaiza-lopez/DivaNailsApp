@@ -64,6 +64,19 @@ void main() {
     expect(appointments.single['client_name'], 'Ana');
     expect(appointments.single['total_price'], 50.0);
 
+    final normalizedServices = await db.query('appointment_services');
+    expect(normalizedServices, hasLength(1));
+    expect(normalizedServices.single['appointment_id'], 1);
+    expect(normalizedServices.single['service_id'], 1);
+    expect(normalizedServices.single['name'], 'Manicure');
+    expect(normalizedServices.single['price'], 50.0);
+
+    final normalizedPayments = await db.query('appointment_payments');
+    expect(normalizedPayments, hasLength(1));
+    expect(normalizedPayments.single['appointment_id'], 1);
+    expect(normalizedPayments.single['method'], 'nequi');
+    expect(normalizedPayments.single['amount'], 50.0);
+
     final indexes = await db.rawQuery(
       "SELECT name FROM sqlite_master WHERE type = 'index'",
     );
@@ -182,10 +195,10 @@ Future<void> _createLegacyDatabase(String path) async {
           'client_name': 'Ana',
           'client_id': 1,
           'client_phone': '300 111 2222',
-          'service_ids': '[]',
+          'service_ids': '[{"service_id":1,"name":"Manicure","price":50}]',
           'date': '2024-06-01',
           'total_price': 50.0,
-          'payment_data': '[]',
+          'payment_data': '[{"method":"nequi","amount":50}]',
         });
       },
     ),

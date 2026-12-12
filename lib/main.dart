@@ -210,7 +210,6 @@ class _MainScreenState extends State<MainScreen> {
         selectedIndex: _currentIndex,
         onDestinationSelected: (index) {
           setState(() => _currentIndex = index);
-          AppData.instance.notifyChanged();
         },
         destinations: const [
           NavigationDestination(

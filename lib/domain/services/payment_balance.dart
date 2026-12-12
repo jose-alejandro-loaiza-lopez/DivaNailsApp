@@ -1,7 +1,8 @@
 import '../entities/appointment.dart';
+import 'money.dart';
 
-double paymentsTotal(Iterable<PaymentEntry> payments) =>
-    payments.fold<double>(0, (sum, payment) => sum + payment.amount);
+Money paymentsTotal(Iterable<PaymentEntry> payments) =>
+    payments.fold(Money.zero, (sum, payment) => sum + payment.amountMoney);
 
 /// A mismatch exists only when payments were registered and they do not add
 /// up to the total (including the additional charge).
@@ -12,5 +13,7 @@ bool hasPaymentMismatch({
 }) {
   final registered = payments.toList();
   if (registered.isEmpty) return false;
-  return (paymentsTotal(registered) - total - adicional).abs() > 0.01;
+  final expected = Money.fromDouble(total) + Money.fromDouble(adicional);
+  final actual = paymentsTotal(registered);
+  return (actual - expected).cents.abs() > 1;
 }

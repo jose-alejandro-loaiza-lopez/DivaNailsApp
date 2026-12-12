@@ -30,6 +30,7 @@ class AppointmentsScreen extends StatefulWidget {
 class _AppointmentsScreenState extends State<AppointmentsScreen> {
   final _schedule = AppContainer.instance.schedule;
   final _widths = AppointmentColumnWidths();
+  final _changes = DataChangeTracker();
 
   DateTime _selectedDate = TimeConfig.today();
   DateTime get _today => TimeConfig.today();
@@ -47,6 +48,7 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
   final _vScrollCtrl = ScrollController();
   bool _isSyncingH = false;
   bool _loading = true;
+  int _loadRequest = 0;
 
   @override
   void initState() {
@@ -99,16 +101,26 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
 
   void _onAppDataChanged() {
     final targetDate = AppData.instance.consumeNavigateToDate();
+    final changed = _changes.poll();
     if (targetDate != null) {
       setState(() => _selectedDate = targetDate);
     }
-    _loadData();
+    if (targetDate == null && changed.isEmpty) return;
+    _loadData(
+      refreshCatalogs: changed.any(
+        (domain) => domain != DataDomain.appointments,
+      ),
+    );
   }
 
-  Future<void> _loadData() async {
+  Future<void> _loadData({bool refreshCatalogs = false}) async {
+    final request = ++_loadRequest;
     try {
-      final data = await _schedule.loadDay(_selectedDate);
-      if (!mounted) return;
+      final data = await _schedule.loadDay(
+        _selectedDate,
+        refreshCatalogs: refreshCatalogs,
+      );
+      if (!mounted || request != _loadRequest) return;
       setState(() {
         _appointments = data.appointments;
         _services = data.services;
@@ -122,7 +134,8 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
       await _widths.loadFromPreferences();
       await _widths.saveToPreferences();
     } catch (error) {
-      if (mounted) setState(() => _loading = false);
+      if (!mounted || request != _loadRequest) return;
+      setState(() => _loading = false);
       ErrorHandler.show(error);
     }
   }
@@ -255,11 +268,8 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
 
     final wasNew = index >= _appointments.length;
     final oldTime = wasNew ? null : _appointments[index].time;
-
-    try {
-      if (wasNew) {
-        final saved = await _schedule.save(
-          Appointment(
+    final draft = wasNew
+        ? Appointment(
             clientName: controller.clientName.trim(),
             clientId: controller.clientId,
             clientPhone: controller.clientPhone ?? '',
@@ -272,25 +282,30 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
             time: controller.time24,
             adicional: controller.adicional,
             descripcion: controller.descripcion,
-          ),
-        );
-        _appointments.add(saved);
-      } else {
-        final saved = await _schedule.save(
-          _appointments[index].copyWith(
+          )
+        : _appointments[index].copyWith(
             clientName: controller.clientName.trim(),
             clientId: controller.clientId,
+            clearClientId: controller.clientId == null,
             clientPhone: controller.clientPhone ?? '',
             serviceEntries: entries,
             manicuristId: controller.selectedManicuristId,
+            clearManicuristId: controller.selectedManicuristId == null,
             manicuristName: controller.manicuristName,
             totalPrice: total,
             payments: payments,
             time: controller.time24,
             adicional: controller.adicional,
             descripcion: controller.descripcion,
-          ),
-        );
+          );
+
+    if (!wasNew && draft == _appointments[index]) return;
+
+    try {
+      final saved = await _schedule.save(draft);
+      if (wasNew) {
+        _appointments.add(saved);
+      } else {
         _appointments[index] = saved;
       }
 
@@ -300,6 +315,10 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
         _syncControllers();
       }
       if (mounted) setState(() {});
+      AppData.instance.notifyChanged([
+        DataDomain.appointments,
+        DataDomain.clients,
+      ]);
     } catch (error) {
       ErrorHandler.show(error);
     }
@@ -329,6 +348,10 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
     if (confirm != true) return;
     try {
       await _schedule.delete(_appointments[index].id!);
+      AppData.instance.notifyChanged([
+        DataDomain.appointments,
+        DataDomain.clients,
+      ]);
       await _loadData();
       ErrorHandler.showMessage('Eliminado correctamente');
     } catch (error) {

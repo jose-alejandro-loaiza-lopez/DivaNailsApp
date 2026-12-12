@@ -1,5 +1,6 @@
 import '../entities/appointment.dart';
 import '../entities/manicurist.dart';
+import 'money.dart';
 
 class ManicuristStats {
   ManicuristStats({
@@ -11,43 +12,80 @@ class ManicuristStats {
   final int id;
   final String name;
   final double percentage;
-  double gross = 0;
+  int _grossCents = 0;
   int count = 0;
 
-  double get net => gross * percentage / 100;
+  void addGross(Money value) {
+    _grossCents += value.cents;
+  }
+
+  int get grossCents => _grossCents;
+
+  Money get grossMoney => Money.fromCents(_grossCents);
+
+  double get gross => grossMoney.amount;
+
+  int get netCents => (_grossCents * percentage / 100).round();
+
+  Money get netMoney => Money.fromCents(netCents);
+
+  double get net => netMoney.amount;
 }
 
 class PeriodStats {
   PeriodStats({
-    required this.gross,
+    required this.grossCents,
     required this.byManicurist,
-    required this.paymentsByMethod,
-  });
+    required Map<String, int> paymentCents,
+  }) : _paymentCents = paymentCents {
+    paymentsByMethod = {
+      for (final entry in paymentCents.entries)
+        entry.key: Money.fromCents(entry.value).amount,
+    };
+  }
 
-  final double gross;
+  final int grossCents;
   final Map<int, ManicuristStats> byManicurist;
-  final Map<String, double> paymentsByMethod;
+  final Map<String, int> _paymentCents;
 
-  double get manicuristPay =>
-      byManicurist.values.fold<double>(0, (sum, stats) => sum + stats.net);
+  late final Map<String, double> paymentsByMethod;
 
-  double get businessProfit => gross - manicuristPay;
+  Money get grossMoney => Money.fromCents(grossCents);
 
-  double get totalPayments =>
-      paymentsByMethod.values.fold<double>(0, (sum, amount) => sum + amount);
+  double get gross => grossMoney.amount;
 
-  double get outstanding => gross - totalPayments;
+  Money get manicuristPayMoney => byManicurist.values.fold(
+    Money.zero,
+    (sum, stats) => sum + stats.netMoney,
+  );
 
-  bool get hasOutstanding => outstanding > 1;
+  double get manicuristPay => manicuristPayMoney.amount;
+
+  Money get businessProfitMoney => grossMoney - manicuristPayMoney;
+
+  double get businessProfit => businessProfitMoney.amount;
+
+  int get totalPaymentsCents =>
+      _paymentCents.values.fold(0, (sum, cents) => sum + cents);
+
+  Money get totalPaymentsMoney => Money.fromCents(totalPaymentsCents);
+
+  double get totalPayments => totalPaymentsMoney.amount;
+
+  Money get outstandingMoney => grossMoney - totalPaymentsMoney;
+
+  double get outstanding => outstandingMoney.amount;
+
+  bool get hasOutstanding => outstandingMoney > const Money.fromCents(100);
 
   int get appointmentCount =>
-      byManicurist.values.fold<int>(0, (sum, stats) => sum + stats.count);
+      byManicurist.values.fold(0, (sum, stats) => sum + stats.count);
 }
 
 /// Pure calculation of the cash report values.
 ///
-/// Extracted from the UI so it can be covered by unit tests and reused by
-/// any future report.
+/// All arithmetic is done in integer cents; the UI receives doubles for
+/// backward compatibility.
 PeriodStats calculatePeriodStats({
   required Iterable<Appointment> appointments,
   required Iterable<Manicurist> manicurists,
@@ -59,12 +97,13 @@ PeriodStats calculatePeriodStats({
     }
   }
 
-  var gross = 0.0;
+  var grossCents = 0;
   final byManicurist = <int, ManicuristStats>{};
-  final paymentsByMethod = <String, double>{};
+  final paymentCents = <String, int>{};
 
   for (final appointment in appointments) {
-    gross += appointment.grandTotal;
+    final grandTotal = appointment.grandTotalMoney;
+    grossCents += grandTotal.cents;
 
     final manicuristId = appointment.manicuristId;
     if (manicuristId != null) {
@@ -77,19 +116,20 @@ PeriodStats calculatePeriodStats({
           percentage: manicurist?.profitPercentage ?? 40.0,
         ),
       );
-      stats.gross += appointment.grandTotal;
+      stats.addGross(grandTotal);
       stats.count++;
     }
 
     for (final payment in appointment.payments) {
-      paymentsByMethod[payment.method] =
-          (paymentsByMethod[payment.method] ?? 0) + payment.amount;
+      final amount = payment.amountMoney;
+      paymentCents[payment.method] =
+          (paymentCents[payment.method] ?? 0) + amount.cents;
     }
   }
 
   return PeriodStats(
-    gross: gross,
+    grossCents: grossCents,
     byManicurist: byManicurist,
-    paymentsByMethod: paymentsByMethod,
+    paymentCents: paymentCents,
   );
 }

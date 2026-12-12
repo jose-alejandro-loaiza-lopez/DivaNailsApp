@@ -36,6 +36,7 @@ class ServiceCatalogService {
       name: InputValidators.requireServiceName(name),
       price: InputValidators.requireServicePrice(priceInput),
     );
+    if (updated == current) return;
     await _repository.update(updated);
   }
 

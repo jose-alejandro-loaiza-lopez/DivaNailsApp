@@ -74,9 +74,9 @@ void main() {
     final lines = csv.split('\n').where((line) => line.isNotEmpty).toList();
     expect(lines.first, startsWith('\uFEFFFecha;Hora;Cliente'));
     expect(lines.length, 3);
-    expect(lines[1], contains('1/6/2024;;Maria;300;"Otro (\$20)";'));
+    expect(lines[1], contains('1/6/2024;;Maria;300;Otro (\$20);'));
     expect(lines[2], contains('2/6/2024;09:00;Ana;311;'));
-    expect(lines[2], contains('"Manicure (\$50)"'));
+    expect(lines[2], contains('Manicure (\$50)'));
     expect(lines[2], contains('Rosa;Diseño;'));
     expect(lines[2], contains('Nequi (\$100) | Diferencia: \$10'));
     expect(lines[2], contains('\$110'));
@@ -98,6 +98,32 @@ void main() {
     );
 
     expect(csv, contains(';--;\$100'));
+  });
+
+  test('escapes separators, quotes, newlines and spreadsheet formulas', () {
+    final csv = const AppointmentsCsvBuilder().build(
+      appointments: [
+        appointment(
+          date: DateTime(2024, 6, 1),
+          time: '08:00',
+          services: [
+            ServiceEntry(serviceId: 1, name: 'Corte; "especial"', price: 10),
+          ],
+          clientName: '=SUM(1;2)',
+          clientPhone: '+57;300',
+          description: 'Linea 1\nLinea 2; "x"',
+          total: 10,
+        ),
+      ],
+      services: const [],
+      manicurists: const [],
+      clients: const [],
+    );
+
+    expect(csv, contains('"\'=SUM(1;2)"'));
+    expect(csv, contains('"Corte; ""especial"" (\$10)"'));
+    expect(csv, contains('"Linea 1\nLinea 2; ""x"""'));
+    expect(csv, contains('"\'+57;300"'));
   });
 
   test('writes the file using the configured clock and range', () async {

@@ -18,6 +18,7 @@ class StatsScreen extends StatefulWidget {
 
 class _StatsScreenState extends State<StatsScreen> {
   late final StatsController _controller;
+  final _changes = DataChangeTracker();
 
   @override
   void initState() {
@@ -27,7 +28,15 @@ class _StatsScreenState extends State<StatsScreen> {
     _controller.initialize();
   }
 
-  void _onAppDataChanged() => _controller.refresh();
+  void _onAppDataChanged() {
+    final changed = _changes.poll();
+    if (changed.isEmpty) return;
+    _controller.refresh(
+      refreshCatalogs: changed.any(
+        (domain) => domain != DataDomain.appointments,
+      ),
+    );
+  }
 
   @override
   void dispose() {

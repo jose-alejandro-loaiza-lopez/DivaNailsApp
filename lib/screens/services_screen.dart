@@ -17,9 +17,11 @@ class ServicesScreen extends StatefulWidget {
 
 class _ServicesScreenState extends State<ServicesScreen> {
   final _catalog = AppContainer.instance.catalog;
+  final _changes = DataChangeTracker();
 
   List<Service> _services = [];
   bool _loading = true;
+  int _loadRequest = 0;
   final List<ServiceRowControllers> _rowControllers = [];
   final _newCtrl = ServiceRowControllers();
   String _search = '';
@@ -49,19 +51,26 @@ class _ServicesScreenState extends State<ServicesScreen> {
     super.dispose();
   }
 
-  void _onAppDataChanged() => _loadServices();
+  void _onAppDataChanged() {
+    final changed = _changes.poll();
+    if (changed.contains(DataDomain.services)) {
+      _loadServices();
+    }
+  }
 
   Future<void> _loadServices() async {
+    final request = ++_loadRequest;
     try {
       final services = await _catalog.loadSorted();
-      if (!mounted) return;
+      if (!mounted || request != _loadRequest) return;
       setState(() {
         _services = services;
         _loading = false;
         _syncControllers();
       });
     } catch (error) {
-      if (mounted) setState(() => _loading = false);
+      if (!mounted || request != _loadRequest) return;
+      setState(() => _loading = false);
       ErrorHandler.show(error);
     }
   }
@@ -93,7 +102,10 @@ class _ServicesScreenState extends State<ServicesScreen> {
       );
       _newCtrl.name.clear();
       _newCtrl.price.clear();
-      AppData.instance.notifyChanged();
+      AppData.instance.notifyChanged([
+        DataDomain.services,
+        DataDomain.appointments,
+      ]);
       await _loadServices();
       ErrorHandler.showMessage('Servicio guardado');
     } on ValidationException catch (error) {
@@ -112,7 +124,10 @@ class _ServicesScreenState extends State<ServicesScreen> {
         name: controller.name.text,
         priceInput: controller.price.text,
       );
-      AppData.instance.notifyChanged();
+      AppData.instance.notifyChanged([
+        DataDomain.services,
+        DataDomain.appointments,
+      ]);
       await _loadServices();
     } on ValidationException catch (error) {
       ErrorHandler.showMessage(error.message, isError: true);
@@ -143,7 +158,10 @@ class _ServicesScreenState extends State<ServicesScreen> {
     if (confirm != true) return;
     try {
       await _catalog.delete(_services[index].id!);
-      AppData.instance.notifyChanged();
+      AppData.instance.notifyChanged([
+        DataDomain.services,
+        DataDomain.appointments,
+      ]);
       await _loadServices();
       ErrorHandler.showMessage('Eliminado correctamente');
     } catch (error) {

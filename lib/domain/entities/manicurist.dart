@@ -28,4 +28,14 @@ class Manicurist {
       profitPercentage: profitPercentage ?? this.profitPercentage,
     );
   }
+
+  @override
+  bool operator ==(Object other) =>
+      other is Manicurist &&
+      other.id == id &&
+      other.name == name &&
+      other.profitPercentage == profitPercentage;
+
+  @override
+  int get hashCode => Object.hash(id, name, profitPercentage);
 }

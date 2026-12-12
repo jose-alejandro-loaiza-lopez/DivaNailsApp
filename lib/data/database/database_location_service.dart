@@ -47,7 +47,8 @@ class DatabaseLocationService {
     if (!await File(newPath).exists()) {
       final oldPath = database.currentPath;
       if (await File(oldPath).exists()) {
-        await File(oldPath).copy(newPath);
+        await database.createConsistentCopy(newPath);
+        await database.verifyIntegrity(newPath);
       }
     }
 

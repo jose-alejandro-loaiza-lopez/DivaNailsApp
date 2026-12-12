@@ -69,6 +69,7 @@ class ClientService {
       birthMonth: birthMonth,
       location: location,
     );
+    if (client == current) return current;
     await _repository.update(client);
     return client;
   }

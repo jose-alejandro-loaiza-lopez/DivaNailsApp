@@ -23,6 +23,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   String _defaultDbDir = '';
   String _appVersion = '';
   final _location = AppContainer.instance.databaseLocation;
+  final _backup = AppContainer.instance.backup;
   final _dbDirCtrl = TextEditingController();
   final _exportCtrl = TextEditingController();
   final _konamiBuffer = <LogicalKeyboardKey>[];
@@ -172,6 +173,43 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (confirm != true) return;
     await AppointmentColumnWidths.clearSavedPreferences();
     if (mounted) Restart.restartApp();
+  }
+
+  Future<void> _restoreBackup() async {
+    final picked = await FilePicker.platform.pickFiles(
+      dialogTitle: 'Seleccionar copia de seguridad',
+      type: FileType.custom,
+      allowedExtensions: ['db'],
+    );
+    final path = picked?.files.single.path;
+    if (path == null) return;
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Restaurar copia de seguridad'),
+        content: const Text(
+          'La base de datos actual se reemplazará por la copia seleccionada. '
+          'Se guardará una copia de seguridad previa. ¿Desea continuar?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Restaurar'),
+          ),
+        ],
+      ),
+    );
+    if (confirm != true) return;
+    try {
+      await _backup.restoreFromFile(path);
+      if (mounted) Restart.restartApp();
+    } catch (error) {
+      ErrorHandler.show(error);
+    }
   }
 
   static const _colors = [
@@ -426,6 +464,39 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                 },
                               ),
                             ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Copias de seguridad',
+                          style: theme.textTheme.titleMedium,
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          'Las copias se crean con una instantánea consistente '
+                          'de SQLite y se verifican antes de restaurarlas.',
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: theme.hintColor,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: OutlinedButton.icon(
+                            icon: const Icon(Icons.restore),
+                            label: const Text('Restaurar copia...'),
+                            onPressed: _restoreBackup,
                           ),
                         ),
                       ],

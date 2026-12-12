@@ -23,27 +23,48 @@ class SqfliteServiceRepository implements ServiceRepository {
   }
 
   /// Updates the service and keeps the denormalised service names stored in
-  /// historical appointments in sync (same behaviour as the legacy helper).
+  /// historical appointments and normalized child rows in sync.
   @override
   Future<int> update(Service service) async {
     final db = await _database.database;
     return db.transaction((txn) async {
+      final currentRows = await txn.query(
+        'services',
+        where: 'id = ?',
+        whereArgs: [service.id],
+        limit: 1,
+      );
+      final current = currentRows.isEmpty
+          ? null
+          : Service.fromMap(currentRows.first);
+
       final id = await txn.update(
         'services',
         service.toMap(),
         where: 'id = ?',
         whereArgs: [service.id],
       );
+
+      if (current != null && current.name == service.name) {
+        return id;
+      }
+
+      await txn.update(
+        'appointment_services',
+        {'name': service.name},
+        where: 'service_id = ?',
+        whereArgs: [service.id],
+      );
+
       final rows = await txn.query(
         'appointments',
         columns: ['id', 'service_ids'],
       );
       for (final row in rows) {
-        final raw = jsonDecode(row['service_ids'] as String) as List<dynamic>;
+        final raw = _decodeEntries(row['service_ids']);
         var changed = false;
         for (final entry in raw) {
-          if (entry is Map<String, dynamic> &&
-              entry['service_id'] == service.id) {
+          if (entry['service_id'] == service.id) {
             entry['name'] = service.name;
             changed = true;
           }
@@ -59,6 +80,19 @@ class SqfliteServiceRepository implements ServiceRepository {
       }
       return id;
     });
+  }
+
+  List<Map<String, dynamic>> _decodeEntries(dynamic raw) {
+    if (raw is! String || raw.trim().isEmpty) return [];
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! List) return [];
+      return decoded.whereType<Map>().map((entry) {
+        return Map<String, dynamic>.from(entry);
+      }).toList();
+    } catch (_) {
+      return [];
+    }
   }
 
   @override

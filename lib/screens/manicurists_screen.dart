@@ -16,9 +16,11 @@ class ManicuristsScreen extends StatefulWidget {
 
 class _ManicuristsScreenState extends State<ManicuristsScreen> {
   final _service = AppContainer.instance.manicurists;
+  final _changes = DataChangeTracker();
 
   List<Manicurist> _manicurists = [];
   bool _loading = true;
+  int _loadRequest = 0;
   final _controllers = <ManicuristRowControllers>[];
 
   @override
@@ -29,16 +31,18 @@ class _ManicuristsScreenState extends State<ManicuristsScreen> {
   }
 
   Future<void> _load() async {
+    final request = ++_loadRequest;
     try {
       final data = await _service.load();
-      if (!mounted) return;
+      if (!mounted || request != _loadRequest) return;
       setState(() {
         _manicurists = data;
         _loading = false;
         _syncControllers();
       });
     } catch (error) {
-      if (mounted) setState(() => _loading = false);
+      if (!mounted || request != _loadRequest) return;
+      setState(() => _loading = false);
       ErrorHandler.show(error);
     }
   }
@@ -73,7 +77,12 @@ class _ManicuristsScreenState extends State<ManicuristsScreen> {
     super.dispose();
   }
 
-  void _onAppDataChanged() => _load();
+  void _onAppDataChanged() {
+    final changed = _changes.poll();
+    if (changed.contains(DataDomain.manicurists)) {
+      _load();
+    }
+  }
 
   Future<void> _saveRow(int index) async {
     if (index >= _controllers.length) return;
@@ -85,7 +94,10 @@ class _ManicuristsScreenState extends State<ManicuristsScreen> {
         name: controller.name.text,
         profitInput: controller.profitText,
       );
-      AppData.instance.notifyChanged();
+      AppData.instance.notifyChanged([
+        DataDomain.manicurists,
+        DataDomain.appointments,
+      ]);
       await _load();
       if (isNew) ErrorHandler.showMessage('Manicurista guardada');
     } on ValidationException catch (error) {
@@ -117,7 +129,10 @@ class _ManicuristsScreenState extends State<ManicuristsScreen> {
     if (confirm != true) return;
     try {
       await _service.delete(_manicurists[index].id!);
-      AppData.instance.notifyChanged();
+      AppData.instance.notifyChanged([
+        DataDomain.manicurists,
+        DataDomain.appointments,
+      ]);
       await _load();
       ErrorHandler.showMessage('Eliminado correctamente');
     } catch (error) {

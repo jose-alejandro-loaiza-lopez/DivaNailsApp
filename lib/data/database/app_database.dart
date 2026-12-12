@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import 'database_path_resolver.dart';
@@ -54,6 +56,39 @@ class AppDatabase {
     final db = _database;
     _database = null;
     if (db != null) {
+      await db.close();
+    }
+  }
+
+  /// Creates a consistent snapshot without copying a database that may be in
+  /// the middle of a write. Uses `VACUUM INTO` while the connection is open.
+  Future<void> createConsistentCopy(String targetPath) async {
+    final db = _database;
+    if (db != null) {
+      final escaped = targetPath.replaceAll("'", "''");
+      await db.execute("VACUUM INTO '$escaped'");
+      return;
+    }
+    final source = File(_currentPath);
+    if (await source.exists()) {
+      await source.copy(targetPath);
+    }
+  }
+
+  /// Verifies that [path] is a readable SQLite database with no obvious
+  /// corruption.
+  Future<void> verifyIntegrity(String path) async {
+    final db = await _factory.openDatabase(
+      path,
+      options: OpenDatabaseOptions(readOnly: true),
+    );
+    try {
+      final result = await db.rawQuery('PRAGMA quick_check');
+      final status = result.isEmpty ? null : result.first.values.first;
+      if (status?.toString().toLowerCase() != 'ok') {
+        throw StateError('La copia de seguridad no superó la verificación');
+      }
+    } finally {
       await db.close();
     }
   }

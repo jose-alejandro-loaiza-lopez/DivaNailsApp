@@ -30,6 +30,10 @@ class StatsController extends ChangeNotifier {
   late int _weekYear;
   bool _loading = true;
   StatsSnapshot? _snapshot;
+  PeriodStats _stats = calculatePeriodStats(
+    appointments: const [],
+    manicurists: const [],
+  );
   Object? _error;
   bool _disposed = false;
   int _requestId = 0;
@@ -43,22 +47,24 @@ class StatsController extends ChangeNotifier {
   StatsSnapshot? get snapshot => _snapshot;
   Object? get error => _error;
 
-  PeriodStats get stats => calculatePeriodStats(
-    appointments: _snapshot?.appointments ?? const [],
-    manicurists: _snapshot?.manicurists ?? const [],
-  );
+  PeriodStats get stats => _stats;
 
   Future<void> initialize() => refresh();
 
-  Future<void> refresh() async {
+  Future<void> refresh({bool refreshCatalogs = false}) async {
     final requestId = ++_requestId;
     _loading = true;
     _error = null;
     _notify();
     try {
-      final snapshot = await _service.load(_from, _to);
+      final snapshot = await _service.load(
+        _from,
+        _to,
+        refreshCatalogs: refreshCatalogs,
+      );
       if (_disposed || requestId != _requestId) return;
       _snapshot = snapshot;
+      _stats = snapshot.stats;
     } catch (error) {
       if (_disposed || requestId != _requestId) return;
       _error = error;

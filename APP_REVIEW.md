@@ -8,6 +8,35 @@ pruebas y distribución.
 > CPU/memoria ni benchmarks con datos de producción. Las mejoras de rendimiento
 > deben validarse con Flutter DevTools y mediciones antes/después.
 
+## Estado de implementación (actualización 2026-12-12)
+
+Se implementó la mayor parte del backlog de alto impacto:
+
+- Robustez de entidades: parseo defensivo de JSON, fechas y campos faltantes.
+- `copyWith` con limpieza explícita de `clientId`/`manicuristId`.
+- CSV con escaping completo y mitigación de fórmulas.
+- `Money` en centavos para cálculos financieros.
+- Esquema SQLite v3 con tablas normalizadas y fallback al JSON legado.
+- Escrituras omitidas cuando una fila no cambió.
+- Actualizaciones SQLite condicionales y menos recorridos de citas.
+- Eventos por dominio, caché de catálogos, lecturas en paralelo y request IDs.
+- Backups consistentes con `VACUUM INTO`, verificación y restauración desde
+  Ajustes.
+- Migración de `clients` transaccional con recuperación de interrupciones.
+- CI de Windows, pruebas de integración y prueba de widget.
+- Suite ampliada a **86 pruebas**.
+
+Pendiente o recomendado para siguientes iteraciones:
+
+- Localización formal con `.arb`.
+- Cifrado opcional de backups/BD.
+- Pruebas de rendimiento con 10k/100k citas.
+- Más pruebas de widgets para formularios y diálogos.
+- Eliminar definitivamente las columnas JSON cuando haya pasado un ciclo de
+  releases.
+- Instalador firmado (MSIX/Inno Setup) y publicación automatizada de releases.
+
+
 ---
 
 ## 1. Resumen ejecutivo

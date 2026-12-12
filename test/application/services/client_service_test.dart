@@ -65,6 +65,21 @@ void main() {
     expect(clients.clients.single.phone, '2');
   });
 
+  test('does not write when the client has no real changes', () async {
+    final created = await service.create(phone: '1', name: 'Ana');
+    clients.clients[0] = created.copyWith(id: 7);
+    clients.updateCalls = 0;
+
+    final updated = await service.update(
+      clients.clients[0],
+      phone: '1',
+      name: 'ana',
+    );
+
+    expect(updated.name, 'Ana');
+    expect(clients.updateCalls, 0);
+  });
+
   test('loads clients sorted by next birthday', () async {
     clients.clients.addAll([
       Client(id: 1, name: 'Zoe'),

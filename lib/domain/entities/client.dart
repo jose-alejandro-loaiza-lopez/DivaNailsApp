@@ -84,4 +84,19 @@ class Client {
         : '?';
     return '$birthDay $m';
   }
+
+  @override
+  bool operator ==(Object other) =>
+      other is Client &&
+      other.id == id &&
+      other.phone == phone &&
+      other.name == name &&
+      other.lastName == lastName &&
+      other.birthDay == birthDay &&
+      other.birthMonth == birthMonth &&
+      other.location == location;
+
+  @override
+  int get hashCode =>
+      Object.hash(id, phone, name, lastName, birthDay, birthMonth, location);
 }

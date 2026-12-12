@@ -140,6 +140,91 @@ void main() {
     expect(await manicurists.getAll(), isEmpty);
   });
 
+  test('writes normalized child rows and keeps legacy JSON in sync', () async {
+    final id = await appointments.insert(
+      appointment(
+        serviceEntries: [
+          ServiceEntry(serviceId: 1, name: 'Manicure', price: 50),
+        ],
+        total: 50,
+      ).copyWith(payments: [PaymentEntry(method: 'nequi', amount: 40)]),
+    );
+
+    final db = await database.database;
+    final serviceRows = await db.query(
+      'appointment_services',
+      where: 'appointment_id = ?',
+      whereArgs: [id],
+    );
+    final paymentRows = await db.query(
+      'appointment_payments',
+      where: 'appointment_id = ?',
+      whereArgs: [id],
+    );
+    final legacyRow = await db.query(
+      'appointments',
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+
+    expect(serviceRows, hasLength(1));
+    expect(serviceRows.single['name'], 'Manicure');
+    expect(paymentRows, hasLength(1));
+    expect(paymentRows.single['method'], 'nequi');
+    expect(legacyRow.single['service_ids'], contains('Manicure'));
+    expect(legacyRow.single['payment_data'], contains('nequi'));
+  });
+
+  test('falls back to legacy JSON when normalized rows are absent', () async {
+    final db = await database.database;
+    await db.insert('appointments', {
+      'client_name': 'Legacy',
+      'service_ids': '[{"service_id":1,"name":"Viejo","price":15}]',
+      'date': '2024-06-01',
+      'total_price': 15.0,
+      'payment_data': '[{"method":"efectivo","amount":10}]',
+      'time': '10:00',
+    });
+
+    final loaded = await appointments.getByDate(DateTime(2024, 6, 1));
+
+    expect(loaded.single.serviceEntries.single.name, 'Viejo');
+    expect(loaded.single.payments.single.method, 'efectivo');
+  });
+
+  test('updating an appointment replaces its normalized child rows', () async {
+    final id = await appointments.insert(
+      appointment(
+        serviceEntries: [
+          ServiceEntry(serviceId: 1, name: 'Manicure', price: 50),
+        ],
+        total: 50,
+      ),
+    );
+    final current = (await appointments.getByDate(DateTime(2024, 6, 1))).single;
+
+    await appointments.update(
+      current.copyWith(
+        serviceEntries: [
+          ServiceEntry(serviceId: 2, name: 'Pedicure', price: 70),
+        ],
+        payments: [PaymentEntry(method: 'efectivo', amount: 70)],
+        totalPrice: 70,
+      ),
+    );
+
+    final db = await database.database;
+    final serviceRows = await db.query(
+      'appointment_services',
+      where: 'appointment_id = ?',
+      whereArgs: [id],
+    );
+    expect(serviceRows, hasLength(1));
+    expect(serviceRows.single['name'], 'Pedicure');
+    final loaded = await appointments.getByDate(DateTime(2024, 6, 1));
+    expect(loaded.single.payments.single.amount, 70);
+  });
+
   test('appointment queries order, filter and delete correctly', () async {
     await appointments.insert(
       appointment(date: DateTime(2024, 6, 1), time: '10:00', total: 10),

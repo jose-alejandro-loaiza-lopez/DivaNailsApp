@@ -20,13 +20,21 @@ class FakeServiceRepository implements ServiceRepository {
   }
 
   final List<Service> services;
+  int getAllCalls = 0;
+  int insertCalls = 0;
+  int updateCalls = 0;
+  int deleteCalls = 0;
   late int _nextId;
 
   @override
-  Future<List<Service>> getAll() async => List<Service>.from(services);
+  Future<List<Service>> getAll() async {
+    getAllCalls++;
+    return List<Service>.from(services);
+  }
 
   @override
   Future<int> insert(Service service) async {
+    insertCalls++;
     final id = service.id ?? _nextId++;
     services.add(service.copyWith(id: id));
     return id;
@@ -34,6 +42,7 @@ class FakeServiceRepository implements ServiceRepository {
 
   @override
   Future<int> update(Service service) async {
+    updateCalls++;
     final index = services.indexWhere(
       (candidate) => candidate.id == service.id,
     );
@@ -44,6 +53,7 @@ class FakeServiceRepository implements ServiceRepository {
 
   @override
   Future<int> delete(int id) async {
+    deleteCalls++;
     final before = services.length;
     services.removeWhere((service) => service.id == id);
     return before - services.length;
@@ -64,13 +74,21 @@ class FakeManicuristRepository implements ManicuristRepository {
   }
 
   final List<Manicurist> manicurists;
+  int getAllCalls = 0;
+  int insertCalls = 0;
+  int updateCalls = 0;
+  int deleteCalls = 0;
   late int _nextId;
 
   @override
-  Future<List<Manicurist>> getAll() async => List<Manicurist>.from(manicurists);
+  Future<List<Manicurist>> getAll() async {
+    getAllCalls++;
+    return List<Manicurist>.from(manicurists);
+  }
 
   @override
   Future<int> insert(Manicurist manicurist) async {
+    insertCalls++;
     final id = manicurist.id ?? _nextId++;
     manicurists.add(manicurist.copyWith(id: id));
     return id;
@@ -78,6 +96,7 @@ class FakeManicuristRepository implements ManicuristRepository {
 
   @override
   Future<int> update(Manicurist manicurist) async {
+    updateCalls++;
     final index = manicurists.indexWhere(
       (candidate) => candidate.id == manicurist.id,
     );
@@ -88,6 +107,7 @@ class FakeManicuristRepository implements ManicuristRepository {
 
   @override
   Future<int> delete(int id) async {
+    deleteCalls++;
     final before = manicurists.length;
     manicurists.removeWhere((manicurist) => manicurist.id == id);
     return before - manicurists.length;
@@ -108,10 +128,17 @@ class FakeClientRepository implements ClientRepository {
 
   final List<Client> clients;
   final Map<int, int> counts = {};
+  int getAllCalls = 0;
+  int insertCalls = 0;
+  int updateCalls = 0;
+  int deleteCalls = 0;
   late int _nextId;
 
   @override
-  Future<List<Client>> getAll() async => List<Client>.from(clients);
+  Future<List<Client>> getAll() async {
+    getAllCalls++;
+    return List<Client>.from(clients);
+  }
 
   @override
   Future<Client?> getByPhone(String phone) async {
@@ -123,6 +150,7 @@ class FakeClientRepository implements ClientRepository {
 
   @override
   Future<int> insert(Client client) async {
+    insertCalls++;
     final id = client.id ?? _nextId++;
     clients.add(client.copyWith(id: id));
     return id;
@@ -130,6 +158,7 @@ class FakeClientRepository implements ClientRepository {
 
   @override
   Future<int> update(Client client) async {
+    updateCalls++;
     final index = clients.indexWhere((candidate) => candidate.id == client.id);
     if (index == -1) return 0;
     clients[index] = client;
@@ -138,6 +167,7 @@ class FakeClientRepository implements ClientRepository {
 
   @override
   Future<int> delete(int id) async {
+    deleteCalls++;
     final before = clients.length;
     clients.removeWhere((client) => client.id == id);
     counts.remove(id);
@@ -166,10 +196,14 @@ class FakeAppointmentRepository implements AppointmentRepository {
   }
 
   final List<Appointment> appointments;
+  int insertCalls = 0;
+  int updateCalls = 0;
+  int deleteCalls = 0;
   late int _nextId;
 
   @override
   Future<int> insert(Appointment appointment) async {
+    insertCalls++;
     final id = appointment.id ?? _nextId++;
     appointments.add(appointment.copyWith(id: id));
     return id;
@@ -177,6 +211,7 @@ class FakeAppointmentRepository implements AppointmentRepository {
 
   @override
   Future<int> update(Appointment appointment) async {
+    updateCalls++;
     final index = appointments.indexWhere(
       (candidate) => candidate.id == appointment.id,
     );
@@ -187,6 +222,7 @@ class FakeAppointmentRepository implements AppointmentRepository {
 
   @override
   Future<int> delete(int id) async {
+    deleteCalls++;
     final before = appointments.length;
     appointments.removeWhere((appointment) => appointment.id == id);
     return before - appointments.length;

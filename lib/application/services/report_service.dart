@@ -86,17 +86,39 @@ class AppointmentsCsvBuilder {
       }
 
       final dateText = DateFormat('d/M/yyyy', 'es').format(appointment.date);
-      final timeText = appointment.time;
-      buffer.writeln(
-        '$dateText;$timeText;${appointment.clientName};$phone;"$servicesText";'
-        '$manicurist;${appointment.descripcion};'
-        '\$${formatPriceWithDots(appointment.adicional)};$paymentText;'
+      final fields = [
+        dateText,
+        appointment.time,
+        appointment.clientName,
+        phone,
+        servicesText,
+        manicurist,
+        appointment.descripcion,
+        '\$${formatPriceWithDots(appointment.adicional)}',
+        paymentText,
         '\$${formatPriceWithDots(total)}',
-      );
+      ];
+      buffer.writeln(fields.map(_csvField).join(';'));
     }
 
     return buffer.toString();
   }
+}
+
+/// Escapes a field for a semicolon-separated CSV and prevents spreadsheet
+/// formula injection without changing blank values.
+String _csvField(Object? value) {
+  var text = value?.toString() ?? '';
+  if (text != '--' && RegExp(r'^[=+\-@]').hasMatch(text)) {
+    text = "'$text";
+  }
+  final needsQuotes =
+      text.contains(';') ||
+      text.contains('"') ||
+      text.contains('\n') ||
+      text.contains('\r');
+  if (!needsQuotes) return text;
+  return '"${text.replaceAll('"', '""')}"';
 }
 
 /// Writes the CSV into the configured export directory.

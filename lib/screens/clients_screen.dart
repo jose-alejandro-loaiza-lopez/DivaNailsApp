@@ -34,10 +34,12 @@ class ClientsScreen extends StatefulWidget {
 
 class _ClientsScreenState extends State<ClientsScreen> {
   final _clientsService = AppContainer.instance.clients;
+  final _changes = DataChangeTracker();
 
   List<Client> _clients = [];
   Map<int, int> _appointmentCounts = {};
   bool _loading = true;
+  int _loadRequest = 0;
   final _rowControllers = <ClientRowControllers>[];
   final _newCtrl = ClientRowControllers();
   String _search = '';
@@ -86,10 +88,11 @@ class _ClientsScreenState extends State<ClientsScreen> {
   }
 
   Future<void> _load() async {
+    final request = ++_loadRequest;
     try {
       final clients = await _clientsService.loadSorted();
       final counts = await _clientsService.appointmentCounts();
-      if (!mounted) return;
+      if (!mounted || request != _loadRequest) return;
       setState(() {
         _clients = clients;
         _appointmentCounts = counts;
@@ -98,7 +101,8 @@ class _ClientsScreenState extends State<ClientsScreen> {
         _recalcWidths();
       });
     } catch (error) {
-      if (mounted) setState(() => _loading = false);
+      if (!mounted || request != _loadRequest) return;
+      setState(() => _loading = false);
       ErrorHandler.show(error);
     }
   }
@@ -140,7 +144,13 @@ class _ClientsScreenState extends State<ClientsScreen> {
     super.dispose();
   }
 
-  void _onAppDataChanged() => _load();
+  void _onAppDataChanged() {
+    final changed = _changes.poll();
+    if (changed.contains(DataDomain.clients) ||
+        changed.contains(DataDomain.appointments)) {
+      _load();
+    }
+  }
 
   Future<void> _saveNew() async {
     try {
@@ -158,7 +168,10 @@ class _ClientsScreenState extends State<ClientsScreen> {
       _newCtrl.birthDay = null;
       _newCtrl.birthMonth = null;
       _newCtrl.location.clear();
-      AppData.instance.notifyChanged();
+      AppData.instance.notifyChanged([
+        DataDomain.clients,
+        DataDomain.appointments,
+      ]);
       await _load();
       ErrorHandler.showMessage('Cliente guardado');
     } on ValidationException catch (error) {
@@ -184,7 +197,10 @@ class _ClientsScreenState extends State<ClientsScreen> {
       controller.name.text = saved.name;
       controller.lastName.text = saved.lastName;
       controller.location.text = saved.location;
-      AppData.instance.notifyChanged();
+      AppData.instance.notifyChanged([
+        DataDomain.clients,
+        DataDomain.appointments,
+      ]);
       await _load();
     } on ValidationException catch (error) {
       ErrorHandler.showMessage(error.message, isError: true);
@@ -215,7 +231,10 @@ class _ClientsScreenState extends State<ClientsScreen> {
     if (confirm != true) return;
     try {
       await _clientsService.delete(_clients[index].id!);
-      AppData.instance.notifyChanged();
+      AppData.instance.notifyChanged([
+        DataDomain.clients,
+        DataDomain.appointments,
+      ]);
       await _load();
       ErrorHandler.showMessage('Eliminado correctamente');
     } catch (error) {

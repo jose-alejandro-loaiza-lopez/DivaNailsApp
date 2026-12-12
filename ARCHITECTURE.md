@@ -50,36 +50,61 @@ screens ──▶ application ──▶ domain ◀── data
 
 ## Compatibilidad de base de datos
 
-La refactorización **no cambia el esquema** ni el archivo `diva_nails.db`:
+La aplicación conserva el archivo `diva_nails.db` y las tablas históricas. El
+esquema se actualiza en sitio, sin exportar ni formatear la base:
 
-- La versión de SQLite sigue siendo `2`.
-- Las tablas y columnas son idénticas a la versión anterior.
+- La versión de esquema actual es `3`.
+- Las tablas y columnas originales (`appointments`, `clients`, `services`,
+  `manicurists`) se mantienen intactas.
+- La versión 3 añade `appointment_services` y `appointment_payments` para
+  normalizar servicios y pagos. Los datos se copian desde el JSON legado
+  (`service_ids`, `payment_data`) durante la migración.
+- Las columnas JSON legadas se siguen escribiendo y se usan como fallback si
+  una cita antigua aún no tiene filas normalizadas.
 - Se conservan `onCreate`, `onUpgrade`, la reparación de `clients` y los
   índices de `appointments`.
 - La migración de `clients` es más robusta: copia columnas explícitas, por lo
   que acepta bases antiguas sin `last_name` o con `phone NOT NULL`.
+- La migración de `clients` se ejecuta dentro de una transacción y recupera
+  una migración interrumpida antes del rename.
 - La ruta personalizada y la copia del archivo al cambiar de carpeta se
   mantienen mediante `DatabaseLocationService`.
-- Los backups diarios por día de la semana se mantienen en
-  `DatabaseBackupService`.
+- Los backups diarios por día de la semana se crean con `VACUUM INTO`, se
+  verifican con `PRAGMA quick_check` y pueden restaurarse desde Ajustes. Antes
+  de restaurar se conserva una copia `.before_restore.db`.
 
 Por tanto, una instalación existente puede actualizar la aplicación sin
-exportar, importar ni formatear la base de datos.
+exportar, importar ni formatear la base de datos. Abrir una base de datos nueva
+con una versión mucho más antigua de la app no está garantizado (downgrade).
 
 ## Estado actual
 
-- Versión de aplicación: `1.2.0+5`.
-- Versión de esquema SQLite: `2` (sin cambios respecto a releases anteriores).
-- Suite automatizada: **64 pruebas** de dominio, aplicación, repositorios,
-  migraciones y controladores.
+- Versión de aplicación: `1.3.0+6`.
+- Versión de esquema SQLite: `3`.
+- Suite automatizada: **86 pruebas** de dominio, aplicación, repositorios,
+  migraciones, copias de seguridad, integración, widgets y controladores.
+- Integración continua: workflow de Windows en `.github/workflows/windows.yml`.
 - Revisión técnica y backlog priorizado: [APP_REVIEW.md](APP_REVIEW.md).
 
-## Eventos de datos
+## Dinero y precisión
 
-`AppData` sigue siendo el bus ligero de notificaciones para las pantallas. Al
-guardar o borrar datos se notifica a las pantallas suscritas para que refresquen
-su información. Una mejora futura es reemplazar las notificaciones globales por
-eventos tipados o invalidación selectiva por entidad.
+`Money` representa importes en **centavos** y se usa para pagos, totales,
+comisiones y comparaciones. La base de datos sigue guardando `REAL` para
+mantener compatibilidad; la conversión se hace al leer y escribir. La UI sigue
+recibiendo `double` para no romper los widgets existentes.
+
+## Eventos y rendimiento
+
+- `AppData` mantiene una revisión por dominio (`appointments`, `clients`,
+  `services`, `manicurists`). Cada pantalla procesa solo los dominios que le
+  afectan.
+- `DataChangeTracker` evita recargas por cambios irrelevantes.
+- `ScheduleService` y `StatsService` cachean catálogos y ejecutan lecturas
+  independientes en paralelo con `Future.wait`.
+- Los formularios evitan escrituras cuando una fila no cambió.
+- `StatsController` memoiza el cálculo de caja y descarta respuestas antiguas.
+- La exportación CSV escapa separadores, comillas, saltos de línea y fórmulas de
+  hoja de cálculo.
 
 ## Pruebas
 
@@ -90,15 +115,19 @@ flutter analyze
 
 Cobertura principal:
 
-- Cálculos de caja, comisiones y medios de pago.
+- Cálculos de caja, comisiones y medios de pago en centavos.
 - Semanas ISO-8601 (incluye años de 53 semanas).
 - Orden de citas, cumpleaños y filtros de clientes.
 - Validación y normalización de entradas.
 - Servicios de aplicación con repositorios falsos.
-- Exportación CSV.
+- Exportación CSV segura.
 - Repositorios SQLite reales en memoria.
+- Tablas normalizadas y fallback al JSON legado.
 - Migración de una base de datos legada conservando los datos.
 - Recuperación de migraciones interrumpidas.
+- Copias de seguridad consistentes y restauración.
 - Cambio de carpeta de la base de datos.
 - Navegación de períodos en Caja.
 - Comportamiento de los divisores de columnas del Registro.
+- Flujo completo cliente → cita → caja → CSV.
+- Widget de navegación por fecha.

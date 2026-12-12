@@ -36,6 +36,21 @@ void main() {
     expect(repository.manicurists.single.profitPercentage, 55.5);
   });
 
+  test('does not write when the manicurist has no real changes', () async {
+    repository.manicurists.add(
+      Manicurist(id: 1, name: 'Rosa', profitPercentage: 40),
+    );
+    repository.updateCalls = 0;
+
+    await service.save(
+      current: repository.manicurists.single,
+      name: ' Rosa ',
+      profitInput: '40,0',
+    );
+
+    expect(repository.updateCalls, 0);
+  });
+
   test('rejects invalid values', () async {
     await expectLater(
       service.save(name: '', profitInput: '40'),

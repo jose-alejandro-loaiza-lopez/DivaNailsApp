@@ -24,4 +24,14 @@ class Service {
       price: price ?? this.price,
     );
   }
+
+  @override
+  bool operator ==(Object other) =>
+      other is Service &&
+      other.id == id &&
+      other.name == name &&
+      other.price == price;
+
+  @override
+  int get hashCode => Object.hash(id, name, price);
 }

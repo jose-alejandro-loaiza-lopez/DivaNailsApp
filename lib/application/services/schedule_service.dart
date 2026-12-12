@@ -28,7 +28,7 @@ class DailySchedule {
 
 /// Coordinates the repositories for the appointment screen.
 class ScheduleService {
-  const ScheduleService(
+  ScheduleService(
     this._appointments,
     this._services,
     this._manicurists,
@@ -40,20 +40,56 @@ class ScheduleService {
   final ManicuristRepository _manicurists;
   final ClientRepository _clients;
 
-  Future<DailySchedule> loadDay(DateTime date) async {
-    final appointments = await _appointments.getByDate(date);
-    final services = await _services.getAll();
-    final manicurists = await _manicurists.getAll();
-    final clients = await _clients.getAll();
-    final counts = await _clients.appointmentCountsByClient();
+  List<Service>? _servicesCache;
+  List<Manicurist>? _manicuristsCache;
+  List<Client>? _clientsCache;
+
+  Future<DailySchedule> loadDay(
+    DateTime date, {
+    bool refreshCatalogs = false,
+  }) async {
+    if (refreshCatalogs) invalidateCatalogs();
+
+    final results = await Future.wait<Object>([
+      _appointments.getByDate(date),
+      _loadServices(),
+      _loadManicurists(),
+      _loadClients(),
+      _clients.appointmentCountsByClient(),
+    ]);
+
     return DailySchedule(
       date: date,
-      appointments: appointments,
-      services: services,
-      manicurists: manicurists,
-      clients: clients,
-      appointmentCounts: counts,
+      appointments: results[0] as List<Appointment>,
+      services: results[1] as List<Service>,
+      manicurists: results[2] as List<Manicurist>,
+      clients: results[3] as List<Client>,
+      appointmentCounts: results[4] as Map<int, int>,
     );
+  }
+
+  void invalidateCatalogs() {
+    _servicesCache = null;
+    _manicuristsCache = null;
+    _clientsCache = null;
+  }
+
+  Future<List<Service>> _loadServices() async {
+    final cached = _servicesCache;
+    if (cached != null) return cached;
+    return _servicesCache = await _services.getAll();
+  }
+
+  Future<List<Manicurist>> _loadManicurists() async {
+    final cached = _manicuristsCache;
+    if (cached != null) return cached;
+    return _manicuristsCache = await _manicurists.getAll();
+  }
+
+  Future<List<Client>> _loadClients() async {
+    final cached = _clientsCache;
+    if (cached != null) return cached;
+    return _clientsCache = await _clients.getAll();
   }
 
   /// Inserts a new appointment or updates an existing one and returns the

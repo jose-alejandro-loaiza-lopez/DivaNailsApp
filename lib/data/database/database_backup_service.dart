@@ -42,14 +42,64 @@ class DatabaseBackupService {
         final stat = await backupFile.stat();
         final difference = today.difference(stat.modified);
         if (difference.inHours < 24) return;
+        await backupFile.delete();
       }
 
       final dbFile = File(dbPath);
-      if (await dbFile.exists()) {
-        await dbFile.copy(backupPath);
+      if (!await dbFile.exists()) return;
+
+      try {
+        await database.createConsistentCopy(backupPath);
+        await database.verifyIntegrity(backupPath);
+      } catch (_) {
+        if (await backupFile.exists()) {
+          await backupFile.delete();
+        }
+        rethrow;
       }
     } catch (error) {
       debugPrint('Error en backupIfNewDay: $error');
+    }
+  }
+
+  /// Restores a database file selected by the user.
+  ///
+  /// The current database is closed, a safety copy is kept next to it, the
+  /// selected file is verified and the connection is reopened. If anything
+  /// fails, the safety copy is restored automatically.
+  Future<void> restoreFromFile(String sourcePath) async {
+    final targetPath = database.currentPath;
+    final source = File(sourcePath);
+    if (!await source.exists()) {
+      throw StateError('La copia seleccionada no existe');
+    }
+    if (p.equals(source.path, targetPath)) {
+      throw StateError(
+        'Selecciona una copia distinta a la base de datos actual',
+      );
+    }
+
+    final safety = File('$targetPath.before_restore.db');
+    await database.close();
+    try {
+      final target = File(targetPath);
+      if (await target.exists()) {
+        await target.copy(safety.path);
+      }
+      await source.copy(targetPath);
+      await database.verifyIntegrity(targetPath);
+      await database.initialize();
+    } catch (error) {
+      try {
+        await database.close();
+        if (await safety.exists()) {
+          await safety.copy(targetPath);
+          await database.initialize();
+        }
+      } catch (_) {
+        // Keep the original error; the safety file remains on disk.
+      }
+      rethrow;
     }
   }
 }

@@ -45,6 +45,22 @@ void main() {
     expect(schedule.appointmentCounts[1], 3);
   });
 
+  test('caches catalogs until they are invalidated', () async {
+    await service.loadDay(DateTime(2024, 6, 1));
+    await service.loadDay(DateTime(2024, 6, 2));
+
+    expect(services.getAllCalls, 1);
+    expect(manicurists.getAllCalls, 1);
+    expect(clients.getAllCalls, 1);
+
+    service.invalidateCatalogs();
+    await service.loadDay(DateTime(2024, 6, 2));
+
+    expect(services.getAllCalls, 2);
+    expect(manicurists.getAllCalls, 2);
+    expect(clients.getAllCalls, 2);
+  });
+
   test('inserts new appointments and returns the generated id', () async {
     final saved = await service.save(appointment(date: DateTime(2024, 6, 2)));
 

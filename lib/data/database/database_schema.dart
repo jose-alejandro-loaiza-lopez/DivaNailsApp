@@ -1,13 +1,15 @@
+import 'dart:convert';
+
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 /// Current schema version. It must stay in sync with released databases.
-const int kDatabaseVersion = 2;
+const int kDatabaseVersion = 3;
 
 /// SQL schema and migrations.
 ///
-/// The table/column layout is intentionally identical to the previous
-/// `DatabaseHelper`. Existing databases can be opened in place without any
-/// manual export/import.
+/// The base tables keep the exact layout used by previous releases. Version 3
+/// adds normalized child tables for appointment services and payments while
+/// preserving the legacy JSON columns.
 class DatabaseSchema {
   const DatabaseSchema._();
 
@@ -55,6 +57,7 @@ class DatabaseSchema {
       )
     ''');
     await _createIndexes(db);
+    await _createNormalizedTables(db);
   }
 
   static Future<void> upgrade(
@@ -65,17 +68,23 @@ class DatabaseSchema {
     if (oldVersion < 2) {
       await _createIndexes(db);
     }
+    if (oldVersion < 3) {
+      await _createNormalizedTables(db);
+      await _backfillNormalizedAppointments(db);
+    }
   }
 
   static Future<void> onOpen(Database db) async {
     // Foreign keys remain OFF because the application enforces referential
     // integrity in code (a legacy decision kept for database compatibility).
     await db.execute('PRAGMA foreign_keys = OFF');
-    await repairClientsTable(db);
-    await migrateClientsSchema(db);
+    await db.transaction((txn) async {
+      await repairClientsTable(txn);
+      await migrateClientsSchema(txn);
+    });
   }
 
-  static Future<void> _createIndexes(Database db) async {
+  static Future<void> _createIndexes(DatabaseExecutor db) async {
     await db.execute(
       'CREATE INDEX IF NOT EXISTS idx_appointments_date ON appointments(date)',
     );
@@ -87,12 +96,88 @@ class DatabaseSchema {
     );
   }
 
+  static Future<void> _createNormalizedTables(DatabaseExecutor db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS appointment_services (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        appointment_id INTEGER NOT NULL,
+        service_id INTEGER,
+        name TEXT DEFAULT '',
+        price REAL NOT NULL DEFAULT 0
+      )
+    ''');
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS appointment_payments (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        appointment_id INTEGER NOT NULL,
+        method TEXT DEFAULT '',
+        amount REAL NOT NULL DEFAULT 0
+      )
+    ''');
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_appointment_services_appointment '
+      'ON appointment_services(appointment_id)',
+    );
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_appointment_payments_appointment '
+      'ON appointment_payments(appointment_id)',
+    );
+  }
+
+  /// Copies the legacy JSON columns into the normalized child tables.
+  ///
+  /// Malformed JSON is ignored; the legacy columns remain as the source of
+  /// truth fallback for older or partially written rows.
+  static Future<void> _backfillNormalizedAppointments(
+    DatabaseExecutor db,
+  ) async {
+    final serviceCountRow = await db.rawQuery(
+      'SELECT COUNT(*) AS cnt FROM appointment_services',
+    );
+    final paymentCountRow = await db.rawQuery(
+      'SELECT COUNT(*) AS cnt FROM appointment_payments',
+    );
+    final backfillServices = (serviceCountRow.first['cnt'] as int) == 0;
+    final backfillPayments = (paymentCountRow.first['cnt'] as int) == 0;
+    if (!backfillServices && !backfillPayments) return;
+
+    final rows = await db.query(
+      'appointments',
+      columns: ['id', 'service_ids', 'payment_data'],
+    );
+    for (final row in rows) {
+      final appointmentId = _asInt(row['id']);
+      if (appointmentId == 0) continue;
+
+      if (backfillServices) {
+        for (final entry in _decodeLegacyList(row['service_ids'])) {
+          await db.insert('appointment_services', {
+            'appointment_id': appointmentId,
+            'service_id': _asInt(entry['service_id']),
+            'name': _asText(entry['name']),
+            'price': _asDouble(entry['price']),
+          });
+        }
+      }
+
+      if (backfillPayments) {
+        for (final entry in _decodeLegacyList(row['payment_data'])) {
+          await db.insert('appointment_payments', {
+            'appointment_id': appointmentId,
+            'method': _asText(entry['method']),
+            'amount': _asDouble(entry['amount']),
+          });
+        }
+      }
+    }
+  }
+
   /// Recreates a missing `clients` table in old/corrupt installations.
   ///
   /// If a previous migration copied the data into `clients_new` but crashed
   /// before renaming it, the copied table is recovered instead of creating an
   /// empty table. This prevents losing the client catalog.
-  static Future<void> repairClientsTable(Database db) async {
+  static Future<void> repairClientsTable(DatabaseExecutor db) async {
     await db.execute('DROP TABLE IF EXISTS clients_old');
     try {
       await db.query('clients', limit: 1);
@@ -120,7 +205,7 @@ class DatabaseSchema {
   /// Some historical builds created `phone` as NOT NULL or did not have the
   /// `last_name` column. The copy uses explicit columns so both layouts are
   /// accepted and no data is lost.
-  static Future<void> migrateClientsSchema(Database db) async {
+  static Future<void> migrateClientsSchema(DatabaseExecutor db) async {
     List<Map<String, dynamic>> info;
     try {
       info = await db.rawQuery('PRAGMA table_info(clients)');
@@ -208,4 +293,46 @@ class DatabaseSchema {
       location TEXT DEFAULT ''
     )
   ''';
+
+  static List<Map<String, dynamic>> _decodeLegacyList(dynamic raw) {
+    if (raw is List) {
+      return raw.whereType<Map>().map((entry) {
+        return Map<String, dynamic>.from(entry);
+      }).toList();
+    }
+    if (raw is String && raw.trim().isNotEmpty) {
+      try {
+        final decoded = jsonDecode(raw);
+        if (decoded is List) {
+          return decoded.whereType<Map>().map((entry) {
+            return Map<String, dynamic>.from(entry);
+          }).toList();
+        }
+      } catch (_) {
+        // Ignore malformed legacy JSON; keep the row usable.
+      }
+    }
+    return const [];
+  }
+
+  static int _asInt(dynamic value) {
+    if (value is int) return value;
+    if (value is num) return value.toInt();
+    if (value is String) return int.tryParse(value) ?? 0;
+    return 0;
+  }
+
+  static double _asDouble(dynamic value) {
+    if (value is num) return value.toDouble();
+    if (value is String) {
+      return double.tryParse(value.replaceAll(',', '.')) ?? 0;
+    }
+    return 0;
+  }
+
+  static String _asText(dynamic value) {
+    if (value == null) return '';
+    if (value is String) return value;
+    return value.toString();
+  }
 }

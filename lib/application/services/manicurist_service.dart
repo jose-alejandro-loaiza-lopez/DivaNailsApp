@@ -23,9 +23,12 @@ class ManicuristService {
         Manicurist(name: normalizedName, profitPercentage: profit),
       );
     } else {
-      await _repository.update(
-        current.copyWith(name: normalizedName, profitPercentage: profit),
+      final updated = current.copyWith(
+        name: normalizedName,
+        profitPercentage: profit,
       );
+      if (updated == current) return;
+      await _repository.update(updated);
     }
   }
 

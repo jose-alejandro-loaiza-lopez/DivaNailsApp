@@ -10,5 +10,12 @@ void main() {
     expect(es.navAppointments, 'Registro');
     expect(en.navAppointments, 'Schedule');
     expect(en.commonRetry, 'Retry');
+    expect(en.headerDate, 'Date');
+    expect(en.exportedTo('C:/tmp/report.csv'), 'Exported to C:/tmp/report.csv');
+    expect(en.clientBirthdayShort('03/05'), 'Birthday: 03/05');
+    expect(en.appointmentCount(1), '1 appointment');
+    expect(en.appointmentCount(3), '3 appointments');
+    expect(es.viewAppointments(1), 'Ver 1 cita');
+    expect(es.viewAppointments(2), 'Ver 2 citas');
   });
 }

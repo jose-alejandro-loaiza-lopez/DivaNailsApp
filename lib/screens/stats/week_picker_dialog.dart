@@ -148,7 +148,7 @@ class _WeekPickerDialogState extends State<_WeekPickerDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Cancelar'),
+          child: Text(l10n.commonCancel),
         ),
       ],
     );

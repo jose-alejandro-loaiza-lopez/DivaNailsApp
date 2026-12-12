@@ -61,12 +61,12 @@ class _ClientsScreenState extends State<ClientsScreen> {
 
   List<Client> get _filteredClients => filterClients(_clients, _search);
 
-  void _recalcWidths() {
+  void _recalcWidths(AppLocalizations l10n) {
     const pad = 28.0;
     const headerStyle = TextStyle(fontWeight: FontWeight.bold, fontSize: 14);
     const dataStyle = TextStyle(fontSize: 14);
 
-    _phoneW = _tw('Teléfono', headerStyle) + pad;
+    _phoneW = _tw(l10n.headerPhone, headerStyle) + pad;
     for (final controller in [_newCtrl, ..._rowControllers]) {
       final text = controller.phone.text.isEmpty
           ? '300 000 0000'
@@ -74,7 +74,7 @@ class _ClientsScreenState extends State<ClientsScreen> {
       _phoneW = max(_phoneW, _tw(text, dataStyle) + pad);
     }
 
-    _birthW = _tw('Cumpleaños', headerStyle) + pad;
+    _birthW = _tw(l10n.headerBirthday, headerStyle) + pad;
     for (final controller in [_newCtrl, ..._rowControllers]) {
       final text = birthdayLabel(controller.birthDay, controller.birthMonth);
       _birthW = max(
@@ -83,10 +83,10 @@ class _ClientsScreenState extends State<ClientsScreen> {
       );
     }
 
-    _locW = (_tw('Ubicación', headerStyle) + pad) * 2;
+    _locW = (_tw(l10n.headerLocation, headerStyle) + pad) * 2;
     for (final controller in [_newCtrl, ..._rowControllers]) {
       final text = controller.location.text.isEmpty
-          ? 'Dirección'
+          ? l10n.headerLocation
           : controller.location.text;
       _locW = max(_locW, (_tw(text, dataStyle) + pad) * 2);
     }
@@ -106,6 +106,7 @@ class _ClientsScreenState extends State<ClientsScreen> {
 
   Future<void> _load() async {
     final request = ++_loadRequest;
+    final l10n = AppLocalizations.of(context);
     _loadError = null;
     try {
       final clients = await _clientsService.loadSorted();
@@ -116,7 +117,7 @@ class _ClientsScreenState extends State<ClientsScreen> {
         _appointmentCounts = counts;
         _loading = false;
         _syncControllers();
-        _recalcWidths();
+        _recalcWidths(l10n);
       });
     } catch (error) {
       if (!mounted || request != _loadRequest) return;
@@ -198,6 +199,7 @@ class _ClientsScreenState extends State<ClientsScreen> {
   }
 
   Future<void> _saveNew() async {
+    final l10n = AppLocalizations.of(context);
     try {
       await _clientsService.create(
         phone: _newCtrl.phone.text,
@@ -215,7 +217,7 @@ class _ClientsScreenState extends State<ClientsScreen> {
       _newCtrl.location.clear();
       _appData.notifyChanged([DataDomain.clients, DataDomain.appointments]);
       await _load();
-      ErrorHandler.showMessage('Cliente guardado');
+      ErrorHandler.showMessage(l10n.savedClient);
     } on ValidationException catch (error) {
       ErrorHandler.showMessage(error.message, isError: true);
     } catch (error) {
@@ -326,7 +328,7 @@ class _ClientsScreenState extends State<ClientsScreen> {
           centerTitle: true,
         ),
         body: ErrorRetryView(
-          message: 'No se pudieron cargar los clientes',
+          message: AppLocalizations.of(context).errorLoadClients,
           onRetry: _load,
         ),
       );
@@ -407,7 +409,7 @@ class _ClientsScreenState extends State<ClientsScreen> {
                     width: clientDeleteWidth + 8,
                     child: Center(
                       child: IconButton(
-                        tooltip: 'Guardar cliente',
+                        tooltip: l10n.tooltipSaveClient,
                         icon: const Icon(
                           Icons.check_circle,
                           color: Colors.green,

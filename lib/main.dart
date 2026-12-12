@@ -226,21 +226,20 @@ class _MainScreenState extends State<MainScreen> {
   }
 
   Future<bool?> _confirmDiscardChanges() {
+    final l10n = AppLocalizations.of(context);
     return showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Cambios sin guardar'),
-        content: const Text(
-          'Hay ediciones sin guardar. ¿Deseas descartarlas y continuar?',
-        ),
+        title: Text(l10n.unsavedChangesTitle),
+        content: Text(l10n.unsavedChangesContent),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancelar'),
+            child: Text(l10n.commonCancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Descartar'),
+            child: Text(l10n.commonDiscard),
           ),
         ],
       ),

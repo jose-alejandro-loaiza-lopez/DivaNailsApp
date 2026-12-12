@@ -61,8 +61,8 @@ class _StatsScreenState extends State<StatsScreen> {
       initialDate: _controller.from,
       firstDate: DateTime(2020),
       lastDate: DateTime(2040),
-      locale: const Locale('es'),
-      confirmText: 'Aceptar',
+      locale: Localizations.localeOf(context),
+      confirmText: AppLocalizations.of(context).commonAccept,
     );
     if (picked != null) _controller.setFrom(picked);
   }
@@ -73,8 +73,8 @@ class _StatsScreenState extends State<StatsScreen> {
       initialDate: _controller.to,
       firstDate: DateTime(2020),
       lastDate: DateTime(2040),
-      locale: const Locale('es'),
-      confirmText: 'Aceptar',
+      locale: Localizations.localeOf(context),
+      confirmText: AppLocalizations.of(context).commonAccept,
     );
     if (picked != null) _controller.setTo(picked);
   }
@@ -93,6 +93,19 @@ class _StatsScreenState extends State<StatsScreen> {
   Future<void> _export() async {
     final snapshot = _controller.snapshot;
     if (snapshot == null || snapshot.appointments.isEmpty) return;
+    final l10n = AppLocalizations.of(context);
+    final header = [
+      l10n.headerDate,
+      l10n.headerTime,
+      l10n.headerClient,
+      l10n.headerPhone,
+      l10n.headerServices,
+      l10n.headerManicurist,
+      l10n.headerDescription,
+      l10n.headerAdditional,
+      l10n.headerPayment,
+      l10n.headerTotal,
+    ].join(';');
     try {
       final file = await _container.reports.exportCsv(
         directory: ExportSettingsService.instance.effectiveExportPath,
@@ -102,8 +115,9 @@ class _StatsScreenState extends State<StatsScreen> {
         services: snapshot.services,
         manicurists: snapshot.manicurists,
         clients: snapshot.clients,
+        header: header,
       );
-      ErrorHandler.showMessage('Exportado a ${file.path}');
+      ErrorHandler.showMessage(l10n.exportedTo(file.path));
     } catch (error) {
       ErrorHandler.show(error);
     }

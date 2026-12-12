@@ -127,6 +127,7 @@ class _ManicuristsScreenState extends State<ManicuristsScreen> {
 
   Future<void> _saveRow(int index) async {
     if (index >= _controllers.length) return;
+    final l10n = AppLocalizations.of(context);
     final controller = _controllers[index];
     final isNew = index >= _manicurists.length;
     try {
@@ -137,7 +138,7 @@ class _ManicuristsScreenState extends State<ManicuristsScreen> {
       );
       _appData.notifyChanged([DataDomain.manicurists, DataDomain.appointments]);
       await _load();
-      if (isNew) ErrorHandler.showMessage('Manicurista guardada');
+      if (isNew) ErrorHandler.showMessage(l10n.savedManicurist);
     } on ValidationException catch (error) {
       ErrorHandler.showMessage(error.message, isError: true);
     } catch (error) {
@@ -188,7 +189,7 @@ class _ManicuristsScreenState extends State<ManicuristsScreen> {
           centerTitle: true,
         ),
         body: ErrorRetryView(
-          message: 'No se pudieron cargar las manicuristas',
+          message: AppLocalizations.of(context).errorLoadManicurists,
           onRetry: _load,
         ),
       );

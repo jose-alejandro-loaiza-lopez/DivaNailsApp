@@ -23,7 +23,7 @@ Se implementó el backlog de alta prioridad y la mayor parte del resto:
 - Backups consistentes con `VACUUM INTO`, verificación y restauración.
 - Migración de `clients` transaccional con recuperación de interrupciones.
 - CI de Windows, pruebas de integración y pruebas de widgets.
-- Suite ampliada a **117 pruebas** + **2 benchmarks**.
+- Suite ampliada a **121 pruebas** + **2 benchmarks**.
 - Validaciones de negocio:
   - adicional negativo rechazado;
   - pagos negativos rechazados y sobrepago permitido con aviso;
@@ -50,7 +50,7 @@ Se implementó el backlog de alta prioridad y la mayor parte del resto:
 - Eliminación de los shims de `lib/models/`.
 - Política de privacidad (`PRIVACY.md`), validación de rutas y errores técnicos
   secundarios.
-- Cobertura de 75% con umbral de 70% en CI.
+- Cobertura de 73% con umbral de 70% en CI.
 - Pruebas de widget, concurrencia, golden y triggers.
 - Instalador Inno Setup, ZIP portable, workflow de tags, firma opcional y
   publicación automática de releases.
@@ -73,7 +73,7 @@ Pendiente o recomendado para siguientes iteraciones:
 ## 1. Resumen ejecutivo
 
 La aplicación está en buen estado: es funcional, offline, con arquitectura por
-capas, repositorios, servicios de aplicación y **117 pruebas automatizadas** más
+capas, repositorios, servicios de aplicación y **121 pruebas automatizadas** más
 **2 benchmarks**. La base de datos conserva compatibilidad y existe cobertura
 para migraciones.
 

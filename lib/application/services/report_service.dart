@@ -20,11 +20,13 @@ class AppointmentsCsvBuilder {
     required Iterable<Service> services,
     required Iterable<Manicurist> manicurists,
     required Iterable<Client> clients,
+    String? header,
   }) {
     final buffer = StringBuffer('\uFEFF');
     buffer.writeln(
-      'Fecha;Hora;Cliente;Teléfono;Servicios;Manicurista;Descripción;'
-      'Adicional;Pago;Total',
+      header ??
+          'Fecha;Hora;Cliente;Teléfono;Servicios;Manicurista;Descripción;'
+              'Adicional;Pago;Total',
     );
 
     final sorted = List<Appointment>.from(appointments)
@@ -138,6 +140,7 @@ class ReportService {
     required Iterable<Service> services,
     required Iterable<Manicurist> manicurists,
     required Iterable<Client> clients,
+    String? header,
   }) async {
     final dir = Directory(directory);
     if (!await dir.exists()) {
@@ -149,6 +152,7 @@ class ReportService {
       services: services,
       manicurists: manicurists,
       clients: clients,
+      header: header,
     );
 
     final now = _clock();

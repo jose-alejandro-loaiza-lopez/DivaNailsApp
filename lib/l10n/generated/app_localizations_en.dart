@@ -126,6 +126,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsBuiltWith => 'Built with';
 
   @override
+  String get headerDate => 'Date';
+
+  @override
   String get headerTime => 'Time';
 
   @override
@@ -427,6 +430,99 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noPhone => 'No phone';
 
   @override
+  String clientBirthdayShort(Object date) {
+    return 'Birthday: $date';
+  }
+
+  @override
+  String appointmentCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count appointments',
+      one: '1 appointment',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get privacyPolicyText =>
       'Diva Nails works completely offline and does not send data to external servers.\n\nThe database, backups and CSV files are stored locally in the configured paths. The database is not encrypted; protect the computer and limit access to those folders.\n\nTechnical failure logs are stored in the logs subfolder next to the database.\n\nSee PRIVACY.md for the full policy.';
+
+  @override
+  String get commonLoading => 'Loading...';
+
+  @override
+  String get commonBrowse => 'Browse';
+
+  @override
+  String get commonApply => 'Apply';
+
+  @override
+  String get commonDiscard => 'Discard';
+
+  @override
+  String get devModeOn => 'Developer mode enabled';
+
+  @override
+  String get devModeOff => 'Developer mode disabled';
+
+  @override
+  String get integrityHealthy => 'No integrity errors found.';
+
+  @override
+  String get integrityProblems => 'Problems were found.';
+
+  @override
+  String get diagnosticsErrors => 'Errors';
+
+  @override
+  String get diagnosticsWarnings => 'Warnings';
+
+  @override
+  String get savedClient => 'Client saved';
+
+  @override
+  String get savedService => 'Service saved';
+
+  @override
+  String get savedManicurist => 'Manicurist saved';
+
+  @override
+  String get errorLoadClients => 'Could not load clients';
+
+  @override
+  String get errorLoadServices => 'Could not load services';
+
+  @override
+  String get errorLoadManicurists => 'Could not load manicurists';
+
+  @override
+  String get tooltipSaveClient => 'Save client';
+
+  @override
+  String get tooltipSaveService => 'Save service';
+
+  @override
+  String get unsavedChangesTitle => 'Unsaved changes';
+
+  @override
+  String get unsavedChangesContent =>
+      'You have unsaved edits. Do you want to discard them and continue?';
+
+  @override
+  String viewAppointments(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'View $count appointments',
+      one: 'View 1 appointment',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String exportedTo(Object path) {
+    return 'Exported to $path';
+  }
 }

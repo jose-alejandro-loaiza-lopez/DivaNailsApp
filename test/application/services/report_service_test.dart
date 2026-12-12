@@ -126,6 +126,26 @@ void main() {
     expect(csv, contains('"\'+57;300"'));
   });
 
+  test('uses a localized header when provided', () {
+    final csv = const AppointmentsCsvBuilder().build(
+      appointments: [
+        appointment(
+          date: DateTime(2024, 6, 1),
+          time: '08:00',
+          services: const [],
+        ),
+      ],
+      services: const [],
+      manicurists: const [],
+      clients: const [],
+      header:
+          'Date;Time;Client;Phone;Services;Manicurist;Description;'
+          'Additional;Payment;Total',
+    );
+
+    expect(csv, startsWith('\uFEFFDate;Time;Client'));
+  });
+
   test('writes the file using the configured clock and range', () async {
     final directory = await Directory.systemTemp.createTemp('diva_report_');
     addTearDown(() async {

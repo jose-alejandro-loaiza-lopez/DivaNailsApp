@@ -15,6 +15,7 @@ import '../services/export_settings_service.dart';
 import '../services/locale_service.dart';
 import '../services/path_validator.dart';
 import '../services/theme_service.dart';
+import '../services/translation_service.dart';
 import '../services/app_data.dart';
 import 'appointments/appointment_column_widths.dart';
 import '../utils/error_handler.dart';
@@ -120,10 +121,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   void _toggleDevMode() {
     _appData.toggleDevMode();
+    final l10n = AppLocalizations.of(context);
     if (_appData.devMode) {
-      ErrorHandler.showMessage('Modo desarrollador activado');
+      ErrorHandler.showMessage(l10n.devModeOn);
     } else {
-      ErrorHandler.showMessage('Modo desarrollador desactivado', isError: true);
+      ErrorHandler.showMessage(l10n.devModeOff, isError: true);
     }
   }
 
@@ -273,27 +275,34 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 children: [
                   Text(
                     report.isHealthy
-                        ? 'Sin errores de integridad.'
-                        : 'Se encontraron problemas.',
+                        ? l10n.integrityHealthy
+                        : l10n.integrityProblems,
                     style: const TextStyle(fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 8),
-                  Text('integrity_check: ${report.integrityStatus}'),
+                  Text(
+                    'integrity_check: '
+                    '${TranslationService.instance.translate(report.integrityStatus)}',
+                  ),
                   if (report.errors.isNotEmpty) ...[
                     const SizedBox(height: 12),
-                    const Text(
-                      'Errores',
-                      style: TextStyle(fontWeight: FontWeight.w600),
+                    Text(
+                      l10n.diagnosticsErrors,
+                      style: const TextStyle(fontWeight: FontWeight.w600),
                     ),
-                    for (final error in report.errors) Text('• $error'),
+                    for (final error in report.errors)
+                      Text('• ${TranslationService.instance.translate(error)}'),
                   ],
                   if (report.warnings.isNotEmpty) ...[
                     const SizedBox(height: 12),
-                    const Text(
-                      'Advertencias',
-                      style: TextStyle(fontWeight: FontWeight.w600),
+                    Text(
+                      l10n.diagnosticsWarnings,
+                      style: const TextStyle(fontWeight: FontWeight.w600),
                     ),
-                    for (final warning in report.warnings) Text('• $warning'),
+                    for (final warning in report.warnings)
+                      Text(
+                        '• ${TranslationService.instance.translate(warning)}',
+                      ),
                   ],
                 ],
               ),
@@ -334,7 +343,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cerrar'),
+            child: Text(l10n.commonClose),
           ),
         ],
       ),
@@ -571,12 +580,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             const SizedBox(width: 4),
                             IconButton(
                               icon: const Icon(Icons.folder_open),
-                              tooltip: 'Examinar',
+                              tooltip: l10n.commonBrowse,
                               onPressed: _browseDbDir,
                             ),
                             IconButton(
                               icon: const Icon(Icons.check),
-                              tooltip: 'Aplicar',
+                              tooltip: l10n.commonApply,
                               onPressed: _applyDbDir,
                             ),
                           ],
@@ -654,7 +663,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               const SizedBox(width: 4),
                               IconButton(
                                 icon: const Icon(Icons.folder_open),
-                                tooltip: 'Examinar',
+                                tooltip: l10n.commonBrowse,
                                 onPressed: () async {
                                   final dir = await FilePicker.platform
                                       .getDirectoryPath();
@@ -877,7 +886,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           label: l10n.settingsVersion,
                           value: _appVersion.isNotEmpty
                               ? _appVersion
-                              : 'Cargando...',
+                              : l10n.commonLoading,
                         ),
                         _InfoRow(
                           label: l10n.settingsPurpose,

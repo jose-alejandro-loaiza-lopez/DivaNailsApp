@@ -255,8 +255,8 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
       initialDate: _selectedDate,
       firstDate: DateTime(2020),
       lastDate: DateTime(2040),
-      locale: const Locale('es'),
-      confirmText: 'Aceptar',
+      locale: Localizations.localeOf(context),
+      confirmText: AppLocalizations.of(context).commonAccept,
     );
     if (picked != null) _moveToDate(picked);
   }

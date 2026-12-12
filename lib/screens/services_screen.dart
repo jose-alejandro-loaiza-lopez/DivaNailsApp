@@ -131,6 +131,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
   }
 
   Future<void> _saveNew() async {
+    final l10n = AppLocalizations.of(context);
     try {
       await _catalog.create(
         name: _newCtrl.name.text,
@@ -140,7 +141,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
       _newCtrl.price.clear();
       _appData.notifyChanged([DataDomain.services, DataDomain.appointments]);
       await _loadServices();
-      ErrorHandler.showMessage('Servicio guardado');
+      ErrorHandler.showMessage(l10n.savedService);
     } on ValidationException catch (error) {
       ErrorHandler.showMessage(error.message, isError: true);
     } catch (error) {
@@ -209,7 +210,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
           centerTitle: true,
         ),
         body: ErrorRetryView(
-          message: 'No se pudieron cargar los servicios',
+          message: AppLocalizations.of(context).errorLoadServices,
           onRetry: _loadServices,
         ),
       );
@@ -298,7 +299,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
                     width: 44,
                     child: Center(
                       child: IconButton(
-                        tooltip: 'Guardar servicio',
+                        tooltip: l10n.tooltipSaveService,
                         icon: const Icon(
                           Icons.check_circle,
                           color: Colors.green,

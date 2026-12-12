@@ -165,7 +165,9 @@ class _ClientRowState extends State<ClientRow> {
   Widget _citasCell(ThemeData theme) {
     return Semantics(
       button: true,
-      label: 'Ver ${widget.appointmentCount} citas',
+      label: AppLocalizations.of(
+        context,
+      ).viewAppointments(widget.appointmentCount),
       child: GestureDetector(
         onTap: widget.onTapCitas,
         child: Container(

@@ -332,6 +332,12 @@ abstract class AppLocalizations {
   /// **'Desarrollado con'**
   String get settingsBuiltWith;
 
+  /// No description provided for @headerDate.
+  ///
+  /// In es, this message translates to:
+  /// **'Fecha'**
+  String get headerDate;
+
   /// No description provided for @headerTime.
   ///
   /// In es, this message translates to:
@@ -890,11 +896,155 @@ abstract class AppLocalizations {
   /// **'Sin teléfono'**
   String get noPhone;
 
+  /// No description provided for @clientBirthdayShort.
+  ///
+  /// In es, this message translates to:
+  /// **'Cumple: {date}'**
+  String clientBirthdayShort(Object date);
+
+  /// No description provided for @appointmentCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 cita} other{{count} citas}}'**
+  String appointmentCount(num count);
+
   /// No description provided for @privacyPolicyText.
   ///
   /// In es, this message translates to:
   /// **'Diva Nails funciona completamente offline y no envía datos a servidores externos.\n\nLa base de datos, los backups y los CSV se guardan localmente en las rutas configuradas. La base de datos no está cifrada; se recomienda proteger el equipo y limitar el acceso a esas carpetas.\n\nLos registros técnicos de fallos se guardan en la subcarpeta logs junto a la base de datos.\n\nConsulta PRIVACY.md para la política completa.'**
   String get privacyPolicyText;
+
+  /// No description provided for @commonLoading.
+  ///
+  /// In es, this message translates to:
+  /// **'Cargando...'**
+  String get commonLoading;
+
+  /// No description provided for @commonBrowse.
+  ///
+  /// In es, this message translates to:
+  /// **'Examinar'**
+  String get commonBrowse;
+
+  /// No description provided for @commonApply.
+  ///
+  /// In es, this message translates to:
+  /// **'Aplicar'**
+  String get commonApply;
+
+  /// No description provided for @commonDiscard.
+  ///
+  /// In es, this message translates to:
+  /// **'Descartar'**
+  String get commonDiscard;
+
+  /// No description provided for @devModeOn.
+  ///
+  /// In es, this message translates to:
+  /// **'Modo desarrollador activado'**
+  String get devModeOn;
+
+  /// No description provided for @devModeOff.
+  ///
+  /// In es, this message translates to:
+  /// **'Modo desarrollador desactivado'**
+  String get devModeOff;
+
+  /// No description provided for @integrityHealthy.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin errores de integridad.'**
+  String get integrityHealthy;
+
+  /// No description provided for @integrityProblems.
+  ///
+  /// In es, this message translates to:
+  /// **'Se encontraron problemas.'**
+  String get integrityProblems;
+
+  /// No description provided for @diagnosticsErrors.
+  ///
+  /// In es, this message translates to:
+  /// **'Errores'**
+  String get diagnosticsErrors;
+
+  /// No description provided for @diagnosticsWarnings.
+  ///
+  /// In es, this message translates to:
+  /// **'Advertencias'**
+  String get diagnosticsWarnings;
+
+  /// No description provided for @savedClient.
+  ///
+  /// In es, this message translates to:
+  /// **'Cliente guardado'**
+  String get savedClient;
+
+  /// No description provided for @savedService.
+  ///
+  /// In es, this message translates to:
+  /// **'Servicio guardado'**
+  String get savedService;
+
+  /// No description provided for @savedManicurist.
+  ///
+  /// In es, this message translates to:
+  /// **'Manicurista guardada'**
+  String get savedManicurist;
+
+  /// No description provided for @errorLoadClients.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudieron cargar los clientes'**
+  String get errorLoadClients;
+
+  /// No description provided for @errorLoadServices.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudieron cargar los servicios'**
+  String get errorLoadServices;
+
+  /// No description provided for @errorLoadManicurists.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudieron cargar las manicuristas'**
+  String get errorLoadManicurists;
+
+  /// No description provided for @tooltipSaveClient.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar cliente'**
+  String get tooltipSaveClient;
+
+  /// No description provided for @tooltipSaveService.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar servicio'**
+  String get tooltipSaveService;
+
+  /// No description provided for @unsavedChangesTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambios sin guardar'**
+  String get unsavedChangesTitle;
+
+  /// No description provided for @unsavedChangesContent.
+  ///
+  /// In es, this message translates to:
+  /// **'Hay ediciones sin guardar. ¿Deseas descartarlas y continuar?'**
+  String get unsavedChangesContent;
+
+  /// No description provided for @viewAppointments.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Ver 1 cita} other{Ver {count} citas}}'**
+  String viewAppointments(num count);
+
+  /// No description provided for @exportedTo.
+  ///
+  /// In es, this message translates to:
+  /// **'Exportado a {path}'**
+  String exportedTo(Object path);
 }
 
 class _AppLocalizationsDelegate

@@ -50,8 +50,37 @@ class TranslationService {
     'Error copiado al portapapeles': 'Error copied to clipboard',
   };
 
+  static final Map<RegExp, String Function(String)> _dynamicPatterns = {
+    RegExp(r'^(\d+) citas con client_id huérfano$'): (count) =>
+        '$count appointments with orphan client_id',
+    RegExp(r'^(\d+) citas con manicurista huérfana$'): (count) =>
+        '$count appointments with orphan manicurist',
+    RegExp(r'^(\d+) servicios normalizados huérfanos$'): (count) =>
+        '$count orphan normalized services',
+    RegExp(r'^(\d+) pagos normalizados huérfanos$'): (count) =>
+        '$count orphan normalized payments',
+    RegExp(
+      r'^(\d+) citas históricas tienen adicional negativo y deben corregirse '
+      r'antes de volver a guardarlas$',
+    ): (count) =>
+        '$count historical appointments have a negative additional charge '
+        'and must be fixed before saving again',
+    RegExp(
+      r'^(\d+) servicios duplicados detectados en citas históricas$',
+    ): (count) =>
+        '$count duplicate services detected in historical appointments',
+    RegExp(r'^sin resultado$'): (_) => 'no result',
+  };
+
   String translate(String message) {
     if (LocaleService.instance.locale.languageCode != 'en') return message;
-    return _english[message] ?? message;
+    final exact = _english[message];
+    if (exact != null) return exact;
+    for (final entry in _dynamicPatterns.entries) {
+      final match = entry.key.firstMatch(message);
+      if (match == null) continue;
+      return entry.value(match.groupCount >= 1 ? match.group(1) ?? '' : '');
+    }
+    return message;
   }
 }

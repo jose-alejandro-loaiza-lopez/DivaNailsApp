@@ -67,10 +67,12 @@ class _ClientSelectionDialogState extends State<ClientSelectionDialog> {
                   final count = widget.appointmentCounts[c.id] ?? 0;
                   final birth = c.birthDisplay;
                   final subtitle = <String>[
-                    c.phone.isEmpty ? 'Sin teléfono' : c.phone,
+                    c.phone.isEmpty ? l10n.noPhone : c.phone,
                   ];
-                  if (birth.isNotEmpty) subtitle.add('Cumple: $birth');
-                  subtitle.add('$count cita${count == 1 ? '' : 's'}');
+                  if (birth.isNotEmpty) {
+                    subtitle.add(l10n.clientBirthdayShort(birth));
+                  }
+                  subtitle.add(l10n.appointmentCount(count));
                   return ListTile(
                     dense: true,
                     title: Text(c.fullName),

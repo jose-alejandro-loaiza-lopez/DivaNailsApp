@@ -13,9 +13,13 @@ class ErrorHandler {
     if (messenger == null) return;
     messenger.hideCurrentSnackBar();
     messenger.showSnackBar(
-      const SnackBar(
-        content: Text('Error copiado al portapapeles'),
-        duration: Duration(seconds: 2),
+      SnackBar(
+        content: Text(
+          TranslationService.instance.translate(
+            'Error copiado al portapapeles',
+          ),
+        ),
+        duration: const Duration(seconds: 2),
       ),
     );
   }
@@ -27,8 +31,10 @@ class ErrorHandler {
       SnackBar(
         content: GestureDetector(
           onTap: () => _copyAndNotify(msg),
-          child: const Text(
-            'Ocurrió un error inesperado. Toca para copiar el detalle.',
+          child: Text(
+            TranslationService.instance.translate(
+              'Ocurrió un error inesperado. Toca para copiar el detalle.',
+            ),
             maxLines: 3,
             overflow: TextOverflow.ellipsis,
           ),

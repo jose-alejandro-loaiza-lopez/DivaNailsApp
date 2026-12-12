@@ -4,7 +4,7 @@
 
 Aplicación de escritorio para la gestión de un spa de uñas. Permite registrar citas, clientes, servicios, manicuristas y generar reportes de caja.
 
-Versión actual: **1.3.1+7**.
+Versión actual: **1.3.1+8**.
 
 ## Tecnologías
 

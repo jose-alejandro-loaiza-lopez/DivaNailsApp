@@ -2,6 +2,14 @@ import 'package:diva_nails/screens/appointments/appointment_column_widths.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('default payment and total widths move two pixels', () {
+    final widths = AppointmentColumnWidths();
+    addTearDown(widths.dispose);
+
+    expect(widths.pago.value, 295);
+    expect(widths.total.value, 79);
+  });
+
   test('manicurist/description divider follows the mouse direction', () {
     final widths = AppointmentColumnWidths();
     addTearDown(widths.dispose);

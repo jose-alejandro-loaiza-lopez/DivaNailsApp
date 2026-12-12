@@ -79,7 +79,7 @@ con una versión mucho más antigua de la app no está garantizado (downgrade).
 
 ## Estado actual
 
-- Versión de aplicación: `1.3.1+7`.
+- Versión de aplicación: `1.3.1+8`.
 - Versión de esquema SQLite: `3`.
 - Suite automatizada: **103 pruebas** + **2 benchmarks** de rendimiento.
 - Integración continua: workflow de Windows en `.github/workflows/windows.yml`.

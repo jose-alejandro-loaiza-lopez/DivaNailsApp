@@ -17,8 +17,8 @@ class AppointmentColumnWidths {
   final ValueNotifier<double> manicurista = ValueNotifier(107);
   final ValueNotifier<double> descripcion = ValueNotifier(197);
   final ValueNotifier<double> adicional = ValueNotifier(90);
-  final ValueNotifier<double> pago = ValueNotifier(297);
-  final ValueNotifier<double> total = ValueNotifier(77);
+  final ValueNotifier<double> pago = ValueNotifier(295);
+  final ValueNotifier<double> total = ValueNotifier(79);
 
   static const List<double> columnMins = [
     87.0,

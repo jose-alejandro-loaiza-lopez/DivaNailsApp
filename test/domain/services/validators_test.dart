@@ -69,20 +69,12 @@ void main() {
   });
 
   group('appointment validation', () {
-    test('additional may be blank or zero but not negative', () {
+    test('additional may be blank, zero or negative', () {
       expect(InputValidators.parseAdditional(''), 0);
       expect(InputValidators.parseAdditional('0'), 0);
       expect(InputValidators.parseAdditional('12,5'), 12.5);
-      expect(
-        () => InputValidators.parseAdditional('-1'),
-        throwsA(
-          isA<ValidationException>().having(
-            (error) => error.message,
-            'message',
-            'El adicional no puede ser negativo',
-          ),
-        ),
-      );
+      expect(InputValidators.parseAdditional('-1'), -1);
+      expect(InputValidators.parseAdditional('-12,5'), -12.5);
       expect(
         () => InputValidators.parseAdditional('abc'),
         throwsA(isA<ValidationException>()),

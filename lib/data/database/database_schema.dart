@@ -5,8 +5,9 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 /// Current schema version.
 ///
 /// Version 5 removes the legacy JSON columns and is reached through a full
-/// rebuild from v2/v3/v4 databases.
-const int kDatabaseVersion = 5;
+/// rebuild from v2/v3/v4 databases. Version 6 allows negative additional
+/// charges (discounts) by removing the old non-negative triggers.
+const int kDatabaseVersion = 6;
 
 class DatabaseSchema {
   const DatabaseSchema._();
@@ -29,6 +30,19 @@ class DatabaseSchema {
     if (oldVersion < 5) {
       await _migrateToV5(db);
     }
+    if (oldVersion < 6) {
+      await _migrateToV6(db);
+    }
+  }
+
+  /// Removes the old triggers that rejected negative additional charges.
+  static Future<void> _migrateToV6(DatabaseExecutor db) async {
+    await db.execute(
+      'DROP TRIGGER IF EXISTS trg_appointments_insert_non_negative_adicional',
+    );
+    await db.execute(
+      'DROP TRIGGER IF EXISTS trg_appointments_update_non_negative_adicional',
+    );
   }
 
   static Future<void> onOpen(Database db) async {
@@ -229,22 +243,6 @@ class DatabaseSchema {
       WHEN NEW.amount < 0
       BEGIN
         SELECT RAISE(ABORT, 'appointment_payments.amount must be >= 0');
-      END
-    ''');
-    await db.execute('''
-      CREATE TRIGGER IF NOT EXISTS trg_appointments_insert_non_negative_adicional
-      BEFORE INSERT ON appointments
-      WHEN NEW.adicional < 0
-      BEGIN
-        SELECT RAISE(ABORT, 'appointments.adicional must be >= 0');
-      END
-    ''');
-    await db.execute('''
-      CREATE TRIGGER IF NOT EXISTS trg_appointments_update_non_negative_adicional
-      BEFORE UPDATE ON appointments
-      WHEN NEW.adicional < 0
-      BEGIN
-        SELECT RAISE(ABORT, 'appointments.adicional must be >= 0');
       END
     ''');
   }

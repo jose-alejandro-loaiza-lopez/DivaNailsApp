@@ -343,7 +343,7 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
         controller.selectedManicuristId != null ||
         payments.isNotEmpty ||
         controller.descripcion.isNotEmpty ||
-        controller.adicional > 0;
+        controller.adicional != 0;
     if (!hasContent && index >= _appointments.length) return;
 
     final wasNew = index >= _appointments.length;

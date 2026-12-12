@@ -14,8 +14,6 @@ class TranslationService {
         'Price must be a valid number greater than 0',
     'El adicional debe ser un número válido':
         'Additional charge must be a valid number',
-    'El adicional no puede ser negativo':
-        'Additional charge cannot be negative',
     'El pago debe ser un número válido': 'Payment must be a valid number',
     'Los pagos no pueden ser negativos': 'Payments cannot be negative',
     'La ganancia debe ser un número válido':
@@ -59,12 +57,6 @@ class TranslationService {
         '$count orphan normalized services',
     RegExp(r'^(\d+) pagos normalizados huérfanos$'): (count) =>
         '$count orphan normalized payments',
-    RegExp(
-      r'^(\d+) citas históricas tienen adicional negativo y deben corregirse '
-      r'antes de volver a guardarlas$',
-    ): (count) =>
-        '$count historical appointments have a negative additional charge '
-        'and must be fixed before saving again',
     RegExp(
       r'^(\d+) servicios duplicados detectados en citas históricas$',
     ): (count) =>

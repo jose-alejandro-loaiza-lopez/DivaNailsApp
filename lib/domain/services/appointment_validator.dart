@@ -7,10 +7,6 @@ import 'validators.dart';
 /// Blank optional values remain valid; only inconsistent or dangerous values
 /// are rejected.
 void validateAppointmentForSave(Appointment appointment) {
-  if (appointment.adicional < 0) {
-    throw const ValidationException('El adicional no puede ser negativo');
-  }
-
   for (final payment in appointment.payments) {
     if (payment.amount < 0) {
       throw const ValidationException('Los pagos no pueden ser negativos');

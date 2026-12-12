@@ -58,33 +58,44 @@ void main() {
     expect(report.warnings, contains(contains('servicios duplicados')));
   });
 
-  test('database triggers block negative amounts', () async {
+  test(
+    'database triggers block negative service prices and payments',
+    () async {
+      final db = await database.database;
+
+      await expectLater(
+        db.insert('appointment_services', {
+          'appointment_id': 1,
+          'service_id': 1,
+          'name': 'Negativo',
+          'price': -1,
+        }),
+        throwsA(isA<DatabaseException>()),
+      );
+      await expectLater(
+        db.insert('appointment_payments', {
+          'appointment_id': 1,
+          'method': 'efectivo',
+          'amount': -1,
+        }),
+        throwsA(isA<DatabaseException>()),
+      );
+    },
+  );
+
+  test('allows negative additional values and does not report them', () async {
     final db = await database.database;
 
-    await expectLater(
-      db.insert('appointment_services', {
-        'appointment_id': 1,
-        'service_id': 1,
-        'name': 'Negativo',
-        'price': -1,
-      }),
-      throwsA(isA<DatabaseException>()),
-    );
-    await expectLater(
-      db.insert('appointment_payments', {
-        'appointment_id': 1,
-        'method': 'efectivo',
-        'amount': -1,
-      }),
-      throwsA(isA<DatabaseException>()),
-    );
-    await expectLater(
-      db.insert('appointments', {
-        'date': '2024-06-01',
-        'total_price': 0,
-        'adicional': -1,
-      }),
-      throwsA(isA<DatabaseException>()),
-    );
+    await db.insert('appointments', {
+      'date': '2024-06-01',
+      'total_price': 100,
+      'adicional': -15,
+    });
+
+    final report = await service.check();
+
+    expect(report.integrityStatus, 'ok');
+    expect(report.isHealthy, isTrue);
+    expect(report.warnings, isEmpty);
   });
 }

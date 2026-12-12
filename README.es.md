@@ -4,7 +4,7 @@
 
 Aplicación de escritorio para la gestión de un spa de uñas. Permite registrar citas, clientes, servicios, manicuristas y generar reportes de caja.
 
-Versión actual: **1.5.4+14**.
+Versión actual: **1.5.5+15**.
 
 ## Tecnologías
 
@@ -22,7 +22,7 @@ Versión actual: **1.5.4+14**.
 - **Manicuristas**: CRUD con porcentaje de ganancia
 - **Caja**: Reportes semanales o por rango de fechas, exportación a Excel
 - **Ajustes**: Modo oscuro, idioma, color de tema, rutas de base de datos, copias de seguridad, restauración, diagnóstico y registro de fallos
-- **Validaciones**: Pagos negativos, adicionales negativos, cumpleaños reales, servicios duplicados y porcentajes 0–100
+- **Validaciones**: Pagos negativos, adicionales negativos como descuento, cumpleaños reales, servicios duplicados y porcentajes 0-100
 - **Protección**: Aviso de cambios sin guardar al cambiar de pestaña o cerrar la app
 - **Integridad**: Diagnóstico de huérfanos, trigger constraints y verificación completa
 
@@ -47,10 +47,10 @@ flutter analyze
 flutter build windows --release
 ```
 
-La suite automatizada contiene actualmente **121 pruebas** más **2 benchmarks**.
+La suite automatizada contiene actualmente **124 pruebas** más **2 benchmarks**.
 Las bases de datos de versiones anteriores se migran automáticamente. Una base
-v2 se reconstruye completamente al esquema normalizado v5 y se eliminan las
-columnas JSON antiguas; no hace falta exportar ni importar manualmente.
+v2 se reconstruye completamente al esquema normalizado actual (v6) y se eliminan
+las columnas JSON antiguas; no hace falta exportar ni importar manualmente.
 
 ```bash
 flutter test --exclude-tags benchmark
@@ -59,11 +59,11 @@ flutter test --tags benchmark
 
 ### Instalador
 
-Un tag como `v1.5.4` dispara el workflow de Windows para generar un ZIP portable
+Un tag como `v1.5.5` dispara el workflow de Windows para generar un ZIP portable
 y un instalador Inno Setup. La firma se ejecuta automáticamente si los secretos
 del certificado están configurados.
 
 ```powershell
 # Construcción local del instalador (requiere Inno Setup)
-iscc /DMyAppVersion=1.5.4 installer\diva_nails.iss
+iscc /DMyAppVersion=1.5.5 installer\diva_nails.iss
 ```

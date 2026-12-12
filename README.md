@@ -11,7 +11,7 @@
 
 Diva Nails is a Flutter desktop application for Windows that centralizes the daily operation of a nail spa. It manages appointments, clients, services, manicurists and cash reports, with local persistence and a configurable visual theme.
 
-Current version: **1.5.4+14**.
+Current version: **1.5.5+15**.
 
 ## Features
 
@@ -24,7 +24,7 @@ Current version: **1.5.4+14**.
 - Database integrity diagnostics and versioned validation triggers.
 - Unsaved-changes protection when switching tabs or closing the app.
 - Spanish/English localization for the main navigation shell.
-- Business validation for payments, additional charges, birthdays and profits.
+- Business validation for payments, birthdays, profit percentages and additional charges, including negative discounts.
 - Light and dark themes with a configurable accent color.
 - Local SQLite storage for offline operation.
 
@@ -71,10 +71,10 @@ flutter analyze
 flutter build windows --release
 ```
 
-The automated suite currently contains **121 tests** plus **2 benchmark tests**.
+The automated suite currently contains **124 tests** plus **2 benchmark tests**.
 Databases from previous versions are migrated automatically. A v2 database is
-fully rebuilt into the normalized v5 schema and the legacy JSON columns are
-removed; no manual export/import is required.
+fully rebuilt into the normalized current schema (v6) and the legacy JSON
+columns are removed; no manual export/import is required.
 
 ```bash
 flutter test --exclude-tags benchmark
@@ -83,13 +83,13 @@ flutter test --tags benchmark
 
 ### Installer
 
-A tag like `v1.5.4` triggers the Windows workflow to build a portable ZIP and an
+A tag like `v1.5.5` triggers the Windows workflow to build a portable ZIP and an
 Inno Setup installer. Signing runs automatically when the certificate secrets
 are configured.
 
 ```powershell
 # Local installer build (Inno Setup required)
-iscc /DMyAppVersion=1.5.4 installer\diva_nails.iss
+iscc /DMyAppVersion=1.5.5 installer\diva_nails.iss
 ```
 
 ## Author

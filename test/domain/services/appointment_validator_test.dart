@@ -26,16 +26,10 @@ void main() {
     expect(hasOverpayment(value), isTrue);
   });
 
-  test('rejects negative additional values', () {
+  test('allows negative additional values as discounts', () {
     expect(
       () => validateAppointmentForSave(appointment(additional: -1)),
-      throwsA(
-        isA<ValidationException>().having(
-          (error) => error.message,
-          'message',
-          'El adicional no puede ser negativo',
-        ),
-      ),
+      returnsNormally,
     );
   });
 

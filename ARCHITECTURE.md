@@ -53,15 +53,16 @@ screens ──▶ application ──▶ domain ◀── data
 La aplicación conserva el archivo `diva_nails.db` y las tablas históricas. El
 esquema se actualiza en sitio, sin exportar ni formatear la base:
 
-- La versión de esquema actual es `5`.
+- La versión de esquema actual es `6`.
 - Las tablas y columnas originales (`appointments`, `clients`, `services`,
   `manicurists`) se mantienen, pero `appointments` ya **no contiene**
   `service_ids` ni `payment_data`.
 - La migración v5 reconstruye `appointments`, `appointment_services` y
   `appointment_payments` en una transacción, copia los datos desde el JSON de
   v2 o desde las tablas normalizadas de v3/v4, y elimina el esquema anterior.
-- La versión 4 añadió triggers que bloquean importes negativos; v5 los recrea
-  después del rebuild.
+- La versión 6 elimina los triggers que rechazaban adicionales negativos: el
+  adicional negativo se permite como descuento. Los triggers que bloquean
+  precios de servicios y pagos negativos se conservan.
 - Se conservan `onCreate`, `onUpgrade`, la reparación de `clients` y los
   índices de `appointments`.
 - La migración de `clients` es más robusta: copia columnas explícitas, por lo
@@ -82,9 +83,9 @@ con una versión mucho más antigua de la app no está garantizado (downgrade).
 
 ## Estado actual
 
-- Versión de aplicación: `1.5.4+14`.
+- Versión de aplicación: `1.5.5+15`.
 - Versión de esquema SQLite: `5`.
-- Suite automatizada: **121 pruebas** + **2 benchmarks** de rendimiento.
+- Suite automatizada: **124 pruebas** + **2 benchmarks** de rendimiento.
 - Cobertura de líneas: ~73% (umbral de CI: 70%).
 - Integración continua: workflow de Windows en `.github/workflows/windows.yml`.
 - Registro de fallos operativos: `<carpeta de la BD>/logs/errors.log`.
@@ -95,7 +96,8 @@ con una versión mucho más antigua de la app no está garantizado (downgrade).
 Política implementada sin eliminar la libertad de dejar campos opcionales en
 blanco:
 
-- El adicional en blanco equivale a `0`; los adicionales negativos se rechazan.
+- El adicional en blanco equivale a `0`; los valores negativos se permiten como
+  descuento.
 - Los pagos pueden quedar en blanco o en `0`; los negativos se rechazan.
 - Los sobrepagos se permiten con una advertencia visible en el diálogo.
 - Si un rango de Caja queda invertido, `Desde` y `Hasta` se intercambian.

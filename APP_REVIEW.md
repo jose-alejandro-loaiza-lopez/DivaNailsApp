@@ -16,16 +16,16 @@ Se implementó el backlog de alta prioridad y la mayor parte del resto:
 - `copyWith` con limpieza explícita de `clientId`/`manicuristId`.
 - CSV con escaping completo y mitigación de fórmulas.
 - `Money` en centavos para cálculos financieros.
-- Esquema SQLite v5 con tablas normalizadas, migración completa desde v2 y eliminación del JSON legado.
+- Esquema SQLite v6 con tablas normalizadas, migración completa desde v2 y eliminación del JSON legado.
 - Escrituras omitidas cuando una fila no cambió.
 - Actualizaciones SQLite condicionales y menos recorridos de citas.
 - Eventos por dominio, caché de catálogos, lecturas en paralelo y request IDs.
 - Backups consistentes con `VACUUM INTO`, verificación y restauración.
 - Migración de `clients` transaccional con recuperación de interrupciones.
 - CI de Windows, pruebas de integración y pruebas de widgets.
-- Suite ampliada a **121 pruebas** + **2 benchmarks**.
+- Suite ampliada a **124 pruebas** + **2 benchmarks**.
 - Validaciones de negocio:
-  - adicional negativo rechazado;
+  - adicional negativo permitido como descuento;
   - pagos negativos rechazados y sobrepago permitido con aviso;
   - rango de Caja invertido se corrige automáticamente;
   - cumpleaños validado contra el calendario;
@@ -40,7 +40,8 @@ Se implementó el backlog de alta prioridad y la mayor parte del resto:
   benchmarks).
 - Verificación completa con `PRAGMA integrity_check`.
 - Diagnóstico de huérfanos, duplicados y valores históricos.
-- Triggers de base de datos para bloquear importes negativos (esquema v4).
+- Triggers de base de datos para bloquear precios de servicios y pagos
+  negativos; el adicional negativo se permite desde el esquema v6.
 - Inyección de `AppContainer`/`AppData` por constructor en las pantallas.
 - Aviso de cambios sin guardar al cambiar de pestaña o cerrar.
 - Fechas normalizadas como date-only.
@@ -64,7 +65,7 @@ Pendiente o recomendado para siguientes iteraciones:
 - Cifrado de BD/backups: descartado explícitamente por decisión de producto.
 - Retención/carpeta configurable de backups: descartado.
 - Benchmarks de UI completa a gran escala: descartado.
-- Migración completa v2 → v5 que elimina las columnas JSON antiguas.
+- Migración completa v2 → v6 que elimina las columnas JSON antiguas.
 
 
 
@@ -73,7 +74,7 @@ Pendiente o recomendado para siguientes iteraciones:
 ## 1. Resumen ejecutivo
 
 La aplicación está en buen estado: es funcional, offline, con arquitectura por
-capas, repositorios, servicios de aplicación y **121 pruebas automatizadas** más
+capas, repositorios, servicios de aplicación y **124 pruebas automatizadas** más
 **2 benchmarks**. La base de datos conserva compatibilidad y existe cobertura
 para migraciones.
 
@@ -190,7 +191,7 @@ sobrescribir datos más recientes.
 
 Conviene decidir y probar reglas para:
 
-- Adicional negativo.
+- Adicional negativo como descuento (permitido y probado).
 - Pagos negativos o superiores al total.
 - Rangos donde `Desde > Hasta`.
 - Fechas de cumpleaños inválidas.

@@ -39,11 +39,9 @@ void main() {
     );
     expect(
       TranslationService.instance.translate(
-        '4 citas históricas tienen adicional negativo y deben corregirse '
-        'antes de volver a guardarlas',
+        '3 servicios duplicados detectados en citas históricas',
       ),
-      '4 historical appointments have a negative additional charge and must '
-      'be fixed before saving again',
+      '3 duplicate services detected in historical appointments',
     );
     expect(TranslationService.instance.translate('sin resultado'), 'no result');
   });

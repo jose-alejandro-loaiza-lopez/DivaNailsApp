@@ -68,17 +68,6 @@ class DatabaseIntegrityService {
       ''', 'pagos normalizados huérfanos'),
     );
 
-    final negativeAdditional = await db.rawQuery(
-      'SELECT COUNT(*) AS cnt FROM appointments WHERE adicional < 0',
-    );
-    final negativeCount = negativeAdditional.first['cnt'] as int? ?? 0;
-    if (negativeCount > 0) {
-      warnings.add(
-        '$negativeCount citas históricas tienen adicional negativo y deben '
-        'corregirse antes de volver a guardarlas',
-      );
-    }
-
     final duplicateServices = await db.rawQuery('''
       SELECT COUNT(*) AS cnt FROM (
         SELECT appointment_id, service_id

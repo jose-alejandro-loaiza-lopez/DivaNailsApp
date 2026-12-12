@@ -43,16 +43,13 @@ class InputValidators {
     return price;
   }
 
-  /// Additional charges may be blank (interpreted as zero) but cannot be
-  /// negative.
+  /// Additional charges may be blank (interpreted as zero) or negative
+  /// (used as a discount).
   static double parseAdditional(String input) {
     if (input.trim().isEmpty) return 0;
     final value = parseDecimal(input);
     if (value == null) {
       throw const ValidationException('El adicional debe ser un número válido');
-    }
-    if (value < 0) {
-      throw const ValidationException('El adicional no puede ser negativo');
     }
     return value;
   }

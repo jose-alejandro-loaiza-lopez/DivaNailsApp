@@ -77,10 +77,21 @@ void main() {
     expect(appointments.appointments.single.totalPrice, 75);
   });
 
+  test('saves negative additional values as discounts', () async {
+    final saved = await service.save(
+      appointment(date: DateTime(2024, 6, 2)).copyWith(adicional: -5),
+    );
+
+    expect(saved.adicional, -5);
+    expect(appointments.insertCalls, 1);
+  });
+
   test('rejects invalid appointments before touching the repository', () async {
     await expectLater(
       service.save(
-        appointment(date: DateTime(2024, 6, 2)).copyWith(adicional: -5),
+        appointment(
+          date: DateTime(2024, 6, 2),
+        ).copyWith(payments: [PaymentEntry(method: 'efectivo', amount: -5)]),
       ),
       throwsA(isA<Exception>()),
     );

@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:diva_nails/data/database/app_database.dart';
 import 'package:diva_nails/data/database/database_path_resolver.dart';
+import 'package:diva_nails/data/database/database_schema.dart';
 import 'package:diva_nails/data/repositories/sqflite_client_repository.dart';
 import 'package:diva_nails/domain/entities/client.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -76,7 +77,7 @@ void main() {
       await db.rawQuery('PRAGMA user_version').then((rows) {
         return rows.first.values.first;
       }),
-      5,
+      6,
     );
 
     final normalizedServices = await db.query('appointment_services');
@@ -104,6 +105,57 @@ void main() {
       ]),
     );
   });
+
+  test(
+    'opening a v5 database removes the old negative-additional triggers',
+    () async {
+      final seed = await databaseFactoryFfi.openDatabase(
+        databasePath,
+        options: OpenDatabaseOptions(
+          version: 5,
+          onCreate: DatabaseSchema.create,
+        ),
+      );
+      await seed.execute('''
+      CREATE TRIGGER trg_appointments_insert_non_negative_adicional
+      BEFORE INSERT ON appointments
+      WHEN NEW.adicional < 0
+      BEGIN
+        SELECT RAISE(ABORT, 'appointments.adicional must be >= 0');
+      END
+    ''');
+      await seed.execute('''
+      CREATE TRIGGER trg_appointments_update_non_negative_adicional
+      BEFORE UPDATE ON appointments
+      WHEN NEW.adicional < 0
+      BEGIN
+        SELECT RAISE(ABORT, 'appointments.adicional must be >= 0');
+      END
+    ''');
+      await seed.close();
+
+      final database = AppDatabase(
+        factory: databaseFactoryFfi,
+        pathResolver: StaticDatabasePathResolver(databasePath),
+      );
+      addTearDown(database.close);
+      final db = await database.database;
+
+      await db.insert('appointments', {
+        'date': '2024-06-01',
+        'total_price': 100,
+        'adicional': -15,
+      });
+
+      final rows = await db.query('appointments');
+      expect(rows.single['adicional'], -15.0);
+      final triggers = await db.rawQuery(
+        "SELECT name FROM sqlite_master WHERE type = 'trigger' "
+        "AND name LIKE '%adicional%'",
+      );
+      expect(triggers, isEmpty);
+    },
+  );
 
   test('reopening a current database keeps its data', () async {
     final first = AppDatabase(

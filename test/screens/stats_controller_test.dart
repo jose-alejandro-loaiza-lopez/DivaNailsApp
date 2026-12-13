@@ -71,6 +71,20 @@ void main() {
     expect(controller.stats.gross, 10);
   });
 
+  test('goToToday returns to the current ISO week', () async {
+    await controller.initialize();
+    controller.nextWeek();
+    await pumpEventQueue();
+    expect(controller.weekNumber, 2);
+
+    controller.goToToday();
+    await pumpEventQueue();
+
+    expect(controller.weekNumber, 1);
+    expect(controller.from, DateTime(2024, 1, 1));
+    expect(controller.stats.gross, 10);
+  });
+
   test('jumps to a selected ISO week', () async {
     await controller.initialize();
 

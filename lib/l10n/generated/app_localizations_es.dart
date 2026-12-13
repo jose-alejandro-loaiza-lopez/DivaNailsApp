@@ -137,6 +137,16 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsVerify => 'Verificar';
 
   @override
+  String get settingsErrorLog => 'Registro de errores';
+
+  @override
+  String get settingsErrorLogDescription =>
+      'Historial de fallos guardado en el equipo';
+
+  @override
+  String get settingsOpenLogs => 'Abrir registro';
+
+  @override
   String get settingsGoFix => 'Ir a corregir';
 
   @override
@@ -282,6 +292,46 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get summaryExportExcel => 'Exportar a Excel';
+
+  @override
+  String get cashSummary => 'Resumen del período';
+
+  @override
+  String get cashDistribution => 'Cómo se reparte el ingreso';
+
+  @override
+  String get cashManicuristDetail => 'Detalle por manicurista';
+
+  @override
+  String get cashAverageTicket => 'Ticket promedio';
+
+  @override
+  String get cashCollection => 'Cobros del período';
+
+  @override
+  String get cashCollected => 'Cobrado';
+
+  @override
+  String get cashNet => 'Neto';
+
+  @override
+  String get cashPending => 'Pendiente';
+
+  @override
+  String get cashExportDescription =>
+      'Descarga el detalle de las citas del período en Excel.';
+
+  @override
+  String get cashNoManicurists => 'Sin manicuristas asignadas en el período';
+
+  @override
+  String get cashPreviousWeek => 'Semana anterior';
+
+  @override
+  String get cashNextWeek => 'Semana siguiente';
+
+  @override
+  String get cashCurrentPeriod => 'Ir al período actual';
 
   @override
   String get dateFrom => 'Desde';

@@ -135,6 +135,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsVerify => 'Verify';
 
   @override
+  String get settingsErrorLog => 'Error log';
+
+  @override
+  String get settingsErrorLogDescription =>
+      'Failure history saved on this computer';
+
+  @override
+  String get settingsOpenLogs => 'Open log';
+
+  @override
   String get settingsGoFix => 'Go fix it';
 
   @override
@@ -280,6 +290,46 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get summaryExportExcel => 'Export to Excel';
+
+  @override
+  String get cashSummary => 'Period summary';
+
+  @override
+  String get cashDistribution => 'How revenue is split';
+
+  @override
+  String get cashManicuristDetail => 'Breakdown by manicurist';
+
+  @override
+  String get cashAverageTicket => 'Average ticket';
+
+  @override
+  String get cashCollection => 'Period collections';
+
+  @override
+  String get cashCollected => 'Collected';
+
+  @override
+  String get cashNet => 'Net';
+
+  @override
+  String get cashPending => 'Pending';
+
+  @override
+  String get cashExportDescription =>
+      'Download the period appointments in Excel.';
+
+  @override
+  String get cashNoManicurists => 'No manicurists assigned in this period';
+
+  @override
+  String get cashPreviousWeek => 'Previous week';
+
+  @override
+  String get cashNextWeek => 'Next week';
+
+  @override
+  String get cashCurrentPeriod => 'Go to current period';
 
   @override
   String get dateFrom => 'From';

@@ -1,4 +1,4 @@
-import 'dart:ui' show AppExitResponse;
+import 'dart:ui' show AppExitResponse, PlatformDispatcher;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -23,10 +23,19 @@ import 'services/navigation_settings_service.dart';
 import 'services/theme_service.dart';
 import 'services/unsaved_changes_guard.dart';
 import 'services/window_title_bar_service.dart';
+import 'utils/app_logger.dart';
 import 'utils/error_handler.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  FlutterError.onError = (details) {
+    FlutterError.presentError(details);
+    AppLogger.instance.log('flutter', details.exception, details.stack);
+  };
+  PlatformDispatcher.instance.onError = (error, stack) {
+    AppLogger.instance.log('platform', error, stack);
+    return false;
+  };
   sqfliteFfiInit();
   databaseFactory = databaseFactoryFfi;
   Intl.defaultLocale = 'es';

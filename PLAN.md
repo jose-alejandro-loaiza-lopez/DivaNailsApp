@@ -864,3 +864,18 @@ Implementada sobre la base de la iteración 1.6.3:
   almacenamiento, Mantenimiento e Información.
 - Se agregan pruebas para la persistencia de la posición de navegación y las
   nuevas etiquetas en español e inglés.
+
+## 17. Iteración 1.7.2 — caja, registro y errores (rama develop)
+
+- Se corrige el registro de citas en días sin datos: el repositorio devuelve una
+  lista mutable y la pantalla copia la lista del día antes de agregar la primera
+  cita. Esto elimina la excepción `Unsupported operation` y el estado falso de
+  "cambios sin guardar" al seleccionar un cliente.
+- Se agrega `AppLogger` para persistir errores de UI, `FlutterError.onError` y
+  `PlatformDispatcher.onError` en `logs/errors.log`, con acceso desde
+  Ajustes > Mantenimiento.
+- La pantalla de Caja se renueva como dashboard responsive: KPI, reparto del
+  ingreso, avance de cobros, medios de pago, detalle por manicurista y
+  exportación. Incluye un botón para volver al período actual.
+- Se agregan pruebas de regresión para la primera cita del día, el logger, el
+  dashboard de Caja y sus controles en ancho angosto.

@@ -46,6 +46,8 @@ void main() {
     );
 
     expect(stats.gross, 200);
+    expect(stats.appointmentCount, 3);
+    expect(stats.averageTicket, closeTo(66.67, 0.01));
     expect(stats.byManicurist[1]!.name, 'Rosa');
     expect(stats.byManicurist[1]!.count, 2);
     expect(stats.byManicurist[1]!.gross, 170);
@@ -89,6 +91,8 @@ void main() {
     );
 
     expect(stats.gross, 0);
+    expect(stats.appointmentCount, 0);
+    expect(stats.averageTicket, 0);
     expect(stats.manicuristPay, 0);
     expect(stats.businessProfit, 0);
     expect(stats.totalPayments, 0);

@@ -35,6 +35,7 @@ class ManicuristStats {
 class PeriodStats {
   PeriodStats({
     required this.grossCents,
+    required this.appointmentCount,
     required this.byManicurist,
     required Map<String, int> paymentCents,
   }) : _paymentCents = paymentCents {
@@ -45,6 +46,7 @@ class PeriodStats {
   }
 
   final int grossCents;
+  final int appointmentCount;
   final Map<int, ManicuristStats> byManicurist;
   final Map<String, int> _paymentCents;
 
@@ -78,8 +80,11 @@ class PeriodStats {
 
   bool get hasOutstanding => outstandingMoney > const Money.fromCents(100);
 
-  int get appointmentCount =>
-      byManicurist.values.fold(0, (sum, stats) => sum + stats.count);
+  Money get averageTicketMoney => appointmentCount == 0
+      ? Money.zero
+      : Money.fromCents((grossCents / appointmentCount).round());
+
+  double get averageTicket => averageTicketMoney.amount;
 }
 
 /// Pure calculation of the cash report values.
@@ -98,12 +103,14 @@ PeriodStats calculatePeriodStats({
   }
 
   var grossCents = 0;
+  var appointmentCount = 0;
   final byManicurist = <int, ManicuristStats>{};
   final paymentCents = <String, int>{};
 
   for (final appointment in appointments) {
     final grandTotal = appointment.grandTotalMoney;
     grossCents += grandTotal.cents;
+    appointmentCount++;
 
     final manicuristId = appointment.manicuristId;
     if (manicuristId != null) {
@@ -129,6 +136,7 @@ PeriodStats calculatePeriodStats({
 
   return PeriodStats(
     grossCents: grossCents,
+    appointmentCount: appointmentCount,
     byManicurist: byManicurist,
     paymentCents: paymentCents,
   );

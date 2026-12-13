@@ -132,16 +132,24 @@ class _StatsScreenState extends State<StatsScreen> {
       listenable: _controller,
       builder: (context, _) {
         final theme = Theme.of(context);
+        final l10n = AppLocalizations.of(context);
+        final hasData = _controller.snapshot?.appointments.isNotEmpty ?? false;
         return Scaffold(
           appBar: AppBar(
-            title: Text(AppLocalizations.of(context).cashTitle),
+            title: Text(l10n.cashTitle),
             centerTitle: true,
+            actions: [
+              IconButton(
+                tooltip: l10n.summaryExportExcel,
+                icon: const Icon(Icons.file_download_outlined),
+                onPressed: hasData ? _export : null,
+              ),
+            ],
           ),
           body: Column(
             children: [
               _DateControls(
                 controller: _controller,
-                theme: theme,
                 onPickWeek: _pickWeek,
                 onPickFrom: _pickFrom,
                 onPickTo: _pickTo,
@@ -167,9 +175,20 @@ class _StatsScreenState extends State<StatsScreen> {
     final snapshot = _controller.snapshot;
     if (snapshot == null || snapshot.appointments.isEmpty) {
       return Center(
-        child: Text(
-          AppLocalizations.of(context).emptyCash,
-          style: TextStyle(color: theme.hintColor),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.inbox_outlined,
+              size: 48,
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+            const SizedBox(height: 10),
+            Text(
+              AppLocalizations.of(context).emptyCash,
+              style: TextStyle(color: theme.colorScheme.onSurfaceVariant),
+            ),
+          ],
         ),
       );
     }
@@ -180,14 +199,12 @@ class _StatsScreenState extends State<StatsScreen> {
 class _DateControls extends StatelessWidget {
   const _DateControls({
     required this.controller,
-    required this.theme,
     required this.onPickWeek,
     required this.onPickFrom,
     required this.onPickTo,
   });
 
   final StatsController controller;
-  final ThemeData theme;
   final VoidCallback onPickWeek;
   final VoidCallback onPickFrom;
   final VoidCallback onPickTo;
@@ -195,97 +212,156 @@ class _DateControls extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final segmented = SegmentedButton<StatsDateMode>(
+      showSelectedIcon: false,
+      segments: [
+        ButtonSegment(
+          value: StatsDateMode.week,
+          icon: const Icon(Icons.calendar_view_week_outlined, size: 18),
+          label: Text(l10n.summaryWeek),
+        ),
+        ButtonSegment(
+          value: StatsDateMode.range,
+          icon: const Icon(Icons.date_range_outlined, size: 18),
+          label: Text(l10n.summaryRange),
+        ),
+      ],
+      selected: {controller.mode},
+      onSelectionChanged: (selection) => controller.selectMode(selection.first),
+    );
+    final period = controller.mode == StatsDateMode.week
+        ? _weekNavigator(context)
+        : _rangePicker(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 1440),
+          child: Card(
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  if (constraints.maxWidth < 820) {
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: segmented,
+                        ),
+                        const SizedBox(height: 10),
+                        period,
+                      ],
+                    );
+                  }
+                  return Row(
+                    children: [
+                      segmented,
+                      const SizedBox(width: 12),
+                      Expanded(child: period),
+                    ],
+                  );
+                },
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _weekNavigator(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
     final locale = Localizations.localeOf(context).languageCode;
     return Container(
-      padding: const EdgeInsets.all(12),
-      color: theme.colorScheme.surfaceContainerHighest,
-      child: Column(
+      padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 2),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Row(
         children: [
-          SegmentedButton<StatsDateMode>(
-            segments: [
-              ButtonSegment(
-                value: StatsDateMode.week,
-                label: Text(l10n.summaryWeek),
-              ),
-              ButtonSegment(
-                value: StatsDateMode.range,
-                label: Text(l10n.summaryRange),
-              ),
-            ],
-            selected: {controller.mode},
-            onSelectionChanged: (selection) =>
-                controller.selectMode(selection.first),
+          IconButton(
+            tooltip: l10n.cashPreviousWeek,
+            icon: const Icon(Icons.chevron_left),
+            onPressed: controller.previousWeek,
           ),
-          const SizedBox(height: 12),
-          if (controller.mode == StatsDateMode.week)
-            Row(
-              children: [
-                IconButton(
-                  icon: const Icon(Icons.chevron_left),
-                  onPressed: controller.previousWeek,
-                ),
-                Expanded(
-                  child: GestureDetector(
-                    onTap: onPickWeek,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          '${l10n.summaryWeek} ${controller.weekNumber}',
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Flexible(
-                          child: Text(
-                            '${DateFormat('EEEE d/M/yyyy', locale).format(controller.from)} – '
-                            '${DateFormat('EEEE d/M/yyyy', locale).format(controller.to)}',
-                            style: TextStyle(
-                              fontSize: 13,
-                              color: theme.hintColor,
-                            ),
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      ],
+          Expanded(
+            child: InkWell(
+              onTap: onPickWeek,
+              borderRadius: BorderRadius.circular(8),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: Column(
+                  children: [
+                    Text(
+                      '${l10n.summaryWeek} ${controller.weekNumber}',
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
-                  ),
+                    const SizedBox(height: 1),
+                    Text(
+                      '${DateFormat('d/M', locale).format(controller.from)} – '
+                      '${DateFormat('d/M/yyyy', locale).format(controller.to)}',
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
                 ),
-                IconButton(
-                  icon: const Icon(Icons.chevron_right),
-                  onPressed: controller.nextWeek,
-                ),
-              ],
-            )
-          else
-            Row(
-              children: [
-                Expanded(
-                  child: _DateButton(
-                    label: l10n.dateFrom,
-                    date: controller.from,
-                    theme: theme,
-                    onTap: onPickFrom,
-                  ),
-                ),
-                const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 8),
-                  child: Icon(Icons.arrow_forward, size: 18),
-                ),
-                Expanded(
-                  child: _DateButton(
-                    label: l10n.dateTo,
-                    date: controller.to,
-                    theme: theme,
-                    onTap: onPickTo,
-                  ),
-                ),
-              ],
+              ),
             ),
+          ),
+          IconButton(
+            tooltip: l10n.cashNextWeek,
+            icon: const Icon(Icons.chevron_right),
+            onPressed: controller.nextWeek,
+          ),
+          IconButton(
+            tooltip: l10n.cashCurrentPeriod,
+            icon: const Icon(Icons.today_outlined),
+            onPressed: controller.goToToday,
+          ),
         ],
       ),
+    );
+  }
+
+  Widget _rangePicker(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Row(
+      children: [
+        Expanded(
+          child: _DateButton(
+            label: l10n.dateFrom,
+            date: controller.from,
+            onTap: onPickFrom,
+          ),
+        ),
+        const Padding(
+          padding: EdgeInsets.symmetric(horizontal: 8),
+          child: Icon(Icons.arrow_forward, size: 18),
+        ),
+        Expanded(
+          child: _DateButton(
+            label: l10n.dateTo,
+            date: controller.to,
+            onTap: onPickTo,
+          ),
+        ),
+        const SizedBox(width: 4),
+        IconButton(
+          tooltip: l10n.cashCurrentPeriod,
+          icon: const Icon(Icons.today_outlined),
+          onPressed: controller.goToToday,
+        ),
+      ],
     );
   }
 }
@@ -294,37 +370,57 @@ class _DateButton extends StatelessWidget {
   const _DateButton({
     required this.label,
     required this.date,
-    required this.theme,
     required this.onTap,
   });
 
   final String label;
   final DateTime date;
-  final ThemeData theme;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(10),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
-          border: Border.all(color: theme.colorScheme.outline),
-          borderRadius: BorderRadius.circular(8),
+          color: theme.colorScheme.surfaceContainerHighest,
+          borderRadius: BorderRadius.circular(10),
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        child: Row(
           children: [
-            Text(label, style: TextStyle(fontSize: 11, color: theme.hintColor)),
-            const SizedBox(height: 2),
-            Text(
-              DateFormat(
-                'd/M/yyyy',
-                Localizations.localeOf(context).languageCode,
-              ).format(date),
-              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+            Icon(
+              Icons.calendar_today_outlined,
+              size: 16,
+              color: theme.colorScheme.primary,
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    label,
+                    style: TextStyle(
+                      fontSize: 10,
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                  const SizedBox(height: 1),
+                  Text(
+                    DateFormat(
+                      'd/M/yyyy',
+                      Localizations.localeOf(context).languageCode,
+                    ).format(date),
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ],
         ),

@@ -47,5 +47,11 @@ void main() {
     expect(en.settingsNavSide, 'Side');
     expect(es.settingsAppearance, 'Apariencia');
     expect(en.settingsAppearance, 'Appearance');
+    expect(es.cashSummary, 'Resumen del período');
+    expect(en.cashSummary, 'Period summary');
+    expect(es.cashAverageTicket, 'Ticket promedio');
+    expect(en.cashNet, 'Net');
+    expect(es.settingsErrorLog, 'Registro de errores');
+    expect(en.settingsOpenLogs, 'Open log');
   });
 }

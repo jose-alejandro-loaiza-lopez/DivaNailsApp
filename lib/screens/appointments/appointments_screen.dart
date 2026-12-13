@@ -146,7 +146,9 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
       );
       if (!mounted || request != _loadRequest) return;
       setState(() {
-        _appointments = data.appointments;
+        // The screen appends the newly saved appointment to this list, so it
+        // must always be a growable copy, even for days with no records.
+        _appointments = List<Appointment>.of(data.appointments);
         _services = data.services;
         _manicurists = data.manicurists;
         _clients = data.clients;

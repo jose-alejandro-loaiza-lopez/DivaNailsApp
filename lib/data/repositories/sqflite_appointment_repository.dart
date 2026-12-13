@@ -128,7 +128,7 @@ class SqfliteAppointmentRepository implements AppointmentRepository {
     DatabaseExecutor db,
     List<Map<String, Object?>> maps,
   ) async {
-    if (maps.isEmpty) return const [];
+    if (maps.isEmpty) return <Appointment>[];
     final ids = maps.map((row) => row['id'] as int).toList();
     final services = await _loadServices(db, ids);
     final payments = await _loadPayments(db, ids);

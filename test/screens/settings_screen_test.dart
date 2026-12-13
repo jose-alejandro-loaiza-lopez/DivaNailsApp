@@ -86,6 +86,7 @@ void main() {
     expect(find.text('Posición de la navegación'), findsOneWidget);
     expect(find.text('Inferior'), findsOneWidget);
     expect(find.text('Lateral'), findsOneWidget);
+    expect(find.text('Registro de errores'), findsOneWidget);
 
     await tester.tap(find.text('Lateral'));
     await tester.pumpAndSettle();

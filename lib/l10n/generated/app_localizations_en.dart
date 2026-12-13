@@ -69,6 +69,45 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsEnableDarkMode => 'Enable dark mode';
 
   @override
+  String get settingsAppearance => 'Appearance';
+
+  @override
+  String get settingsAppearanceDescription =>
+      'Theme, language, color and navigation';
+
+  @override
+  String get settingsNavPosition => 'Navigation position';
+
+  @override
+  String get settingsNavBottom => 'Bottom';
+
+  @override
+  String get settingsNavSide => 'Side';
+
+  @override
+  String get settingsNavHelp => 'Always applies, regardless of window width.';
+
+  @override
+  String get settingsData => 'Data and storage';
+
+  @override
+  String get settingsDataDescription => 'Database and export folder';
+
+  @override
+  String get settingsMaintenance => 'Maintenance';
+
+  @override
+  String get settingsMaintenanceDescription =>
+      'Backups, diagnostics and columns';
+
+  @override
+  String get settingsInformation => 'Information';
+
+  @override
+  String get settingsInformationDescription =>
+      'Privacy and application details';
+
+  @override
   String get settingsLanguage => 'Language';
 
   @override

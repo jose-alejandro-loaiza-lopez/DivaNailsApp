@@ -218,6 +218,78 @@ abstract class AppLocalizations {
   /// **'Activar modo oscuro'**
   String get settingsEnableDarkMode;
 
+  /// No description provided for @settingsAppearance.
+  ///
+  /// In es, this message translates to:
+  /// **'Apariencia'**
+  String get settingsAppearance;
+
+  /// No description provided for @settingsAppearanceDescription.
+  ///
+  /// In es, this message translates to:
+  /// **'Tema, idioma, color y navegación'**
+  String get settingsAppearanceDescription;
+
+  /// No description provided for @settingsNavPosition.
+  ///
+  /// In es, this message translates to:
+  /// **'Posición de la navegación'**
+  String get settingsNavPosition;
+
+  /// No description provided for @settingsNavBottom.
+  ///
+  /// In es, this message translates to:
+  /// **'Inferior'**
+  String get settingsNavBottom;
+
+  /// No description provided for @settingsNavSide.
+  ///
+  /// In es, this message translates to:
+  /// **'Lateral'**
+  String get settingsNavSide;
+
+  /// No description provided for @settingsNavHelp.
+  ///
+  /// In es, this message translates to:
+  /// **'Se aplica siempre, sin importar el ancho de la ventana.'**
+  String get settingsNavHelp;
+
+  /// No description provided for @settingsData.
+  ///
+  /// In es, this message translates to:
+  /// **'Datos y almacenamiento'**
+  String get settingsData;
+
+  /// No description provided for @settingsDataDescription.
+  ///
+  /// In es, this message translates to:
+  /// **'Base de datos y carpeta de exportaciones'**
+  String get settingsDataDescription;
+
+  /// No description provided for @settingsMaintenance.
+  ///
+  /// In es, this message translates to:
+  /// **'Mantenimiento'**
+  String get settingsMaintenance;
+
+  /// No description provided for @settingsMaintenanceDescription.
+  ///
+  /// In es, this message translates to:
+  /// **'Copias de seguridad, diagnóstico y columnas'**
+  String get settingsMaintenanceDescription;
+
+  /// No description provided for @settingsInformation.
+  ///
+  /// In es, this message translates to:
+  /// **'Información'**
+  String get settingsInformation;
+
+  /// No description provided for @settingsInformationDescription.
+  ///
+  /// In es, this message translates to:
+  /// **'Privacidad y detalles de la aplicación'**
+  String get settingsInformationDescription;
+
   /// No description provided for @settingsLanguage.
   ///
   /// In es, this message translates to:

@@ -90,10 +90,10 @@ con una versión mucho más antigua de la app no está garantizado (downgrade).
 
 ## Estado actual
 
-- Versión de aplicación: `1.7.0+21`.
+- Versión de aplicación: `1.7.1+22`.
 - Versión de esquema SQLite: `7`.
-- Suite automatizada: **172 pruebas** + **2 benchmarks** de rendimiento.
-- Cobertura de líneas: ~72.2% (umbral de CI: 70%).
+- Suite automatizada: **176 pruebas** + **2 benchmarks** de rendimiento.
+- Cobertura de líneas: ~72.0% (umbral de CI: 70%).
 - Integración continua: workflow de Windows en `.github/workflows/windows.yml`.
 - Registro de fallos operativos: `<carpeta de la BD>/logs/errors.log`.
 - Revisión técnica y backlog priorizado: [APP_REVIEW.md](APP_REVIEW.md).
@@ -270,6 +270,19 @@ recibiendo `double` para no romper los widgets existentes.
 - Los botones de eliminar/guardar son `IconButton` con tooltip y foco.
 - La barra de fecha expone una acción semántica para seleccionar fecha.
 - Queda pendiente una auditoría completa de navegación por teclado en tablas.
+
+## Navegación y apariencia
+
+- `NavigationSettingsService` persiste `bottom` o `side` en
+  `SharedPreferences`. El valor por defecto es `bottom`.
+- `MainScreen` usa siempre la posición elegida, sin puntos de corte por ancho.
+- `WindowTitleBarService` pinta la barra de título nativa con el color de tema
+  seleccionado usando DWM. Windows 11 admite color de título, texto y borde;
+  Windows 10 solo admite el modo oscuro, que se aplica como respaldo. La
+  llamada se omite en pruebas y en plataformas que no son Windows.
+- Ajustes se organiza en cuatro secciones responsive: Apariencia, Datos y
+  almacenamiento, Mantenimiento e Información. En anchos amplios usa dos
+  columnas y un ancho máximo de 1240 px.
 
 ## Desplazamiento con rueda del ratón
 

@@ -41,5 +41,11 @@ void main() {
     );
     expect(en.dashboardCollection, 'Collection status');
     expect(es.dashboardIncomeTrend, 'Evolución de ingresos');
+    expect(es.settingsNavBottom, 'Inferior');
+    expect(en.settingsNavBottom, 'Bottom');
+    expect(es.settingsNavSide, 'Lateral');
+    expect(en.settingsNavSide, 'Side');
+    expect(es.settingsAppearance, 'Apariencia');
+    expect(en.settingsAppearance, 'Appearance');
   });
 }

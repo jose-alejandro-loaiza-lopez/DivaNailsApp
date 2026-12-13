@@ -851,3 +851,16 @@ Implementada sobre la base de la iteración 1.6.3:
   pantallas angostas. El contenido se limita a un ancho máximo para evitar
   líneas y tarjetas demasiado largas en monitores horizontales.
 - Se agregan etiquetas en español e inglés para todos los elementos nuevos.
+
+## 16. Iteración 1.7.1 — navegación, título y ajustes
+
+- Se agrega `NavigationSettingsService` para elegir la posición de la
+  navegación (inferior o lateral), persistida en `SharedPreferences`.
+- El valor por defecto es inferior. La posición elegida se usa siempre, sin
+  importar el ancho de la ventana.
+- La barra de título nativa de Windows adopta el color de tema seleccionado
+  mediante DWM; en Windows 10 se aplica el modo oscuro como respaldo.
+- Ajustes se reorganiza en cuatro secciones responsive: Apariencia, Datos y
+  almacenamiento, Mantenimiento e Información.
+- Se agregan pruebas para la persistencia de la posición de navegación y las
+  nuevas etiquetas en español e inglés.

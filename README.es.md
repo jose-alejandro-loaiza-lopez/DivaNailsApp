@@ -4,7 +4,7 @@
 
 Aplicación de escritorio para la gestión de un spa de uñas. Permite registrar citas, clientes, servicios, manicuristas, reportes de caja, gastos fijos y variables, e ingresos reales del negocio.
 
-Versión actual: **1.7.0+21**.
+Versión actual: **1.7.1+22**.
 
 ## Tecnologías
 
@@ -32,7 +32,10 @@ Versión actual: **1.7.0+21**.
 - **Protección**: Aviso de cambios sin guardar al cambiar de pestaña o cerrar la app
 - **Integridad**: Diagnóstico de huérfanos, trigger constraints y verificación completa
 - **Desplazamiento**: Movimiento suave y animado con la rueda del ratón en listas, tablas y diálogos
-- **Diseño responsive**: Barra lateral en pantallas anchas, navegación inferior en pantallas angostas y contenido adaptable
+- **Navegación configurable**: Posición inferior o lateral elegida en Ajustes, aplicada siempre sin importar el ancho de la ventana
+- **Título de ventana**: Barra de título nativa con el color del tema (Windows 11; modo oscuro como respaldo en Windows 10)
+- **Ajustes reorganizados**: Secciones de Apariencia, Datos y almacenamiento, Mantenimiento e Información
+- **Diseño responsive**: Contenido adaptable y navegación según la preferencia del usuario
 
 ## Arquitectura
 
@@ -53,7 +56,7 @@ flutter test --tags benchmark
 flutter analyze
 ```
 
-La suite automatizada contiene actualmente **172 pruebas** más **2 benchmarks**.
+La suite automatizada contiene actualmente **176 pruebas** más **2 benchmarks**.
 La cobertura se valida en CI con un mínimo de 70%.
 
 ## Compilación
@@ -65,11 +68,11 @@ flutter build windows --release
 
 ### Instalador
 
-Un tag como `v1.7.0` dispara el workflow de Windows para generar un ZIP portable
+Un tag como `v1.7.1` dispara el workflow de Windows para generar un ZIP portable
 y un instalador Inno Setup. La firma se ejecuta automáticamente si los secretos
 del certificado están configurados.
 
 ```powershell
 # Construcción local del instalador (requiere Inno Setup)
-iscc /DMyAppVersion=1.7.0 installer\diva_nails.iss
+iscc /DMyAppVersion=1.7.1 installer\diva_nails.iss
 ```

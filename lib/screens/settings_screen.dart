@@ -13,6 +13,7 @@ import '../data/database/database_location_service.dart';
 import '../l10n/generated/app_localizations.dart';
 import '../services/export_settings_service.dart';
 import '../services/locale_service.dart';
+import '../services/navigation_settings_service.dart';
 import '../services/path_validator.dart';
 import '../services/theme_service.dart';
 import '../services/translation_service.dart';
@@ -388,530 +389,628 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
     final svc = ThemeService.instance;
     return ListenableBuilder(
-      listenable: Listenable.merge([svc, LocaleService.instance]),
+      listenable: Listenable.merge([
+        svc,
+        LocaleService.instance,
+        NavigationSettingsService.instance,
+      ]),
       builder: (context, _) {
-        final currentColor = svc.seedColor;
         return Scaffold(
-          appBar: AppBar(
-            title: Text(AppLocalizations.of(context).settingsTitle),
-            centerTitle: true,
-          ),
+          appBar: AppBar(title: Text(l10n.settingsTitle), centerTitle: true),
           body: KeyboardListener(
             focusNode: _focusNode,
             autofocus: true,
             onKeyEvent: _handleKeyEvent,
-            child: ListView(
+            child: SingleChildScrollView(
               controller: _scrollCtrl,
               padding: const EdgeInsets.all(16),
-              children: [
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          l10n.settingsDarkMode,
-                          style: theme.textTheme.titleMedium,
-                        ),
-                        SwitchListTile(
-                          title: Text(l10n.settingsEnableDarkMode),
-                          value: svc.darkMode,
-                          onChanged: (_) => svc.toggleDarkMode(),
-                          contentPadding: EdgeInsets.zero,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          l10n.settingsLanguage,
-                          style: theme.textTheme.titleMedium,
-                        ),
-                        const SizedBox(height: 12),
-                        SegmentedButton<Locale>(
-                          segments: const [
-                            ButtonSegment(
-                              value: Locale('es'),
-                              label: Text('Español'),
-                            ),
-                            ButtonSegment(
-                              value: Locale('en'),
-                              label: Text('English'),
-                            ),
-                          ],
-                          selected: {LocaleService.instance.locale},
-                          onSelectionChanged: (selection) =>
-                              LocaleService.instance.setLocale(selection.first),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          l10n.settingsColor,
-                          style: theme.textTheme.titleMedium,
-                        ),
-                        const SizedBox(height: 12),
-                        Wrap(
-                          spacing: 12,
-                          runSpacing: 12,
-                          children: _colors.map((c) {
-                            final (label, color) = c;
-                            final selected =
-                                color.toARGB32() == currentColor.toARGB32();
-                            return GestureDetector(
-                              onTap: () => svc.setColor(color),
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Container(
-                                    width: 48,
-                                    height: 48,
-                                    decoration: BoxDecoration(
-                                      color: color,
-                                      shape: BoxShape.circle,
-                                      border: selected
-                                          ? Border.all(
-                                              color:
-                                                  theme.colorScheme.onSurface,
-                                              width: 3,
-                                            )
-                                          : null,
-                                    ),
-                                    child: selected
-                                        ? Icon(
-                                            Icons.check,
-                                            color:
-                                                color.computeLuminance() > 0.5
-                                                ? Colors.black
-                                                : Colors.white,
-                                          )
-                                        : null,
-                                  ),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    _colorLabel(context, label),
-                                    style: const TextStyle(fontSize: 12),
-                                  ),
-                                ],
-                              ),
-                            );
-                          }).toList(),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          l10n.settingsRoutes,
-                          style: theme.textTheme.titleMedium,
-                        ),
-                        const SizedBox(height: 12),
-                        Row(
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 1240),
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      final appearance = _appearanceSection(context, svc);
+                      final data = _dataSection(context);
+                      final maintenance = _maintenanceSection(context);
+                      final information = _informationSection(context);
+                      const gap = SizedBox(height: 14);
+                      if (constraints.maxWidth < 1000) {
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            Text(
-                              l10n.settingsDatabase,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w600,
-                                fontSize: 14,
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 6,
-                                vertical: 2,
-                              ),
-                              decoration: BoxDecoration(
-                                color: theme.colorScheme.primaryContainer,
-                                borderRadius: BorderRadius.circular(4),
-                              ),
-                              child: Text(
-                                'sqflite_common_ffi',
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  color: theme.colorScheme.onPrimaryContainer,
-                                ),
-                              ),
-                            ),
+                            appearance,
+                            gap,
+                            data,
+                            gap,
+                            maintenance,
+                            gap,
+                            information,
                           ],
-                        ),
-                        const SizedBox(height: 4),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: TextField(
-                                controller: _dbDirCtrl,
-                                decoration: InputDecoration(
-                                  isDense: true,
-                                  contentPadding: const EdgeInsets.symmetric(
-                                    horizontal: 8,
-                                    vertical: 8,
-                                  ),
-                                  border: const OutlineInputBorder(),
-                                  hintText: _defaultDbDir,
-                                  hintStyle: TextStyle(
-                                    fontSize: 13,
-                                    color: theme.hintColor,
-                                  ),
-                                ),
-                                style: const TextStyle(fontSize: 13),
-                              ),
-                            ),
-                            const SizedBox(width: 4),
-                            IconButton(
-                              icon: const Icon(Icons.folder_open),
-                              tooltip: l10n.commonBrowse,
-                              onPressed: _browseDbDir,
-                            ),
-                            IconButton(
-                              icon: const Icon(Icons.check),
-                              tooltip: l10n.commonApply,
-                              onPressed: _applyDbDir,
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 12),
-                        Row(
-                          children: [
-                            Text(
-                              l10n.settingsExportExcel,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w600,
-                                fontSize: 14,
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 6,
-                                vertical: 2,
-                              ),
-                              decoration: BoxDecoration(
-                                color: theme.colorScheme.primaryContainer,
-                                borderRadius: BorderRadius.circular(4),
-                              ),
-                              child: Text(
-                                'Desktop / Downloads',
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  color: theme.colorScheme.onPrimaryContainer,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.only(top: 4),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: TextField(
-                                  controller: _exportCtrl,
-                                  decoration: InputDecoration(
-                                    isDense: true,
-                                    contentPadding: const EdgeInsets.symmetric(
-                                      horizontal: 8,
-                                      vertical: 8,
-                                    ),
-                                    border: const OutlineInputBorder(),
-                                    hintText: ExportSettingsService
-                                        .instance
-                                        .effectiveExportPath,
-                                    hintStyle: TextStyle(
-                                      fontSize: 13,
-                                      color: theme.hintColor,
-                                    ),
-                                  ),
-                                  style: const TextStyle(fontSize: 13),
-                                  onChanged: (v) => ExportSettingsService
-                                      .instance
-                                      .setExportPath(v.trim()),
-                                  onSubmitted: (v) async {
-                                    final validation =
-                                        await PathValidator.validateWritableDirectory(
-                                          v,
-                                        );
-                                    if (validation != null) {
-                                      ErrorHandler.showMessage(
-                                        validation,
-                                        isError: true,
-                                      );
-                                    }
-                                  },
-                                ),
-                              ),
-                              const SizedBox(width: 4),
-                              IconButton(
-                                icon: const Icon(Icons.folder_open),
-                                tooltip: l10n.commonBrowse,
-                                onPressed: () async {
-                                  final dir = await FilePicker.platform
-                                      .getDirectoryPath();
-                                  if (dir != null) {
-                                    final validation =
-                                        await PathValidator.validateWritableDirectory(
-                                          dir,
-                                        );
-                                    if (validation != null) {
-                                      ErrorHandler.showMessage(
-                                        validation,
-                                        isError: true,
-                                      );
-                                      return;
-                                    }
-                                    _exportCtrl.text = dir;
-                                    ExportSettingsService.instance
-                                        .setExportPath(dir);
-                                  }
-                                },
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          l10n.settingsBackup,
-                          style: theme.textTheme.titleMedium,
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          l10n.backupDescription,
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: theme.hintColor,
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        if (_backup.lastFailureMessage != null) ...[
-                          Container(
-                            width: double.infinity,
-                            padding: const EdgeInsets.all(12),
-                            decoration: BoxDecoration(
-                              color: theme.colorScheme.errorContainer,
-                              borderRadius: BorderRadius.circular(8),
-                            ),
+                        );
+                      }
+                      return Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
                             child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  l10n.backupFailed,
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.w600,
-                                    color: theme.colorScheme.onErrorContainer,
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  _backup.lastFailureMessage!,
-                                  maxLines: 3,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    color: theme.colorScheme.onErrorContainer,
-                                  ),
-                                ),
-                                if (_backup.failureLogPath.isNotEmpty) ...[
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    _backup.failureLogPath,
-                                    style: TextStyle(
-                                      fontSize: 11,
-                                      color: theme.colorScheme.onErrorContainer,
-                                    ),
-                                  ),
-                                ],
-                                Align(
-                                  alignment: Alignment.centerRight,
-                                  child: TextButton.icon(
-                                    icon: const Icon(
-                                      Icons.description,
-                                      size: 18,
-                                    ),
-                                    label: Text(l10n.viewLog),
-                                    onPressed: _openBackupLog,
-                                  ),
-                                ),
-                              ],
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [appearance, gap, data],
                             ),
                           ),
-                          const SizedBox(height: 12),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [maintenance, gap, information],
+                            ),
+                          ),
+                        ],
+                      );
+                    },
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _appearanceSection(BuildContext context, ThemeService svc) {
+    final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
+    final nav = NavigationSettingsService.instance;
+    final currentColor = svc.seedColor;
+    return _SettingsSection(
+      icon: Icons.palette_outlined,
+      title: l10n.settingsAppearance,
+      description: l10n.settingsAppearanceDescription,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(l10n.settingsDarkMode),
+            value: svc.darkMode,
+            onChanged: (_) => svc.toggleDarkMode(),
+          ),
+          const Divider(height: 24),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final language = _SettingGroup(
+                label: l10n.settingsLanguage,
+                child: SegmentedButton<Locale>(
+                  segments: const [
+                    ButtonSegment(value: Locale('es'), label: Text('Español')),
+                    ButtonSegment(value: Locale('en'), label: Text('English')),
+                  ],
+                  selected: {LocaleService.instance.locale},
+                  onSelectionChanged: (selection) =>
+                      LocaleService.instance.setLocale(selection.first),
+                ),
+              );
+              final navigation = _SettingGroup(
+                label: l10n.settingsNavPosition,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SegmentedButton<NavigationPosition>(
+                      segments: [
+                        ButtonSegment(
+                          value: NavigationPosition.bottom,
+                          icon: const Icon(
+                            Icons.vertical_align_bottom,
+                            size: 18,
+                          ),
+                          label: Text(l10n.settingsNavBottom),
+                        ),
+                        ButtonSegment(
+                          value: NavigationPosition.side,
+                          icon: const Icon(
+                            Icons.view_sidebar_outlined,
+                            size: 18,
+                          ),
+                          label: Text(l10n.settingsNavSide),
+                        ),
+                      ],
+                      selected: {nav.position},
+                      onSelectionChanged: (selection) =>
+                          nav.setPosition(selection.first),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      l10n.settingsNavHelp,
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              );
+              if (constraints.maxWidth < 540) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [language, const SizedBox(height: 14), navigation],
+                );
+              }
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(child: language),
+                  const SizedBox(width: 16),
+                  Expanded(child: navigation),
+                ],
+              );
+            },
+          ),
+          const Divider(height: 24),
+          _SettingGroup(
+            label: l10n.settingsColor,
+            child: Wrap(
+              spacing: 12,
+              runSpacing: 12,
+              children: _colors.map((c) {
+                final (label, color) = c;
+                final selected = color.toARGB32() == currentColor.toARGB32();
+                return GestureDetector(
+                  onTap: () => svc.setColor(color),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        width: 42,
+                        height: 42,
+                        decoration: BoxDecoration(
+                          color: color,
+                          shape: BoxShape.circle,
+                          border: selected
+                              ? Border.all(
+                                  color: theme.colorScheme.onSurface,
+                                  width: 3,
+                                )
+                              : null,
+                        ),
+                        child: selected
+                            ? Icon(
+                                Icons.check,
+                                color: color.computeLuminance() > 0.5
+                                    ? Colors.black
+                                    : Colors.white,
+                              )
+                            : null,
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        _colorLabel(context, label),
+                        style: const TextStyle(fontSize: 11),
+                      ),
+                    ],
+                  ),
+                );
+              }).toList(),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _dataSection(BuildContext context) {
+    final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
+    return _SettingsSection(
+      icon: Icons.storage_outlined,
+      title: l10n.settingsData,
+      description: l10n.settingsDataDescription,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _SettingGroup(
+            label: l10n.settingsDatabase,
+            child: Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _dbDirCtrl,
+                    decoration: InputDecoration(
+                      isDense: true,
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 9,
+                      ),
+                      border: const OutlineInputBorder(),
+                      hintText: _defaultDbDir,
+                      hintStyle: TextStyle(
+                        fontSize: 12,
+                        color: theme.hintColor,
+                      ),
+                    ),
+                    style: const TextStyle(fontSize: 13),
+                  ),
+                ),
+                const SizedBox(width: 4),
+                IconButton(
+                  icon: const Icon(Icons.folder_open, size: 20),
+                  tooltip: l10n.commonBrowse,
+                  onPressed: _browseDbDir,
+                ),
+                IconButton(
+                  icon: const Icon(Icons.check, size: 20),
+                  tooltip: l10n.commonApply,
+                  onPressed: _applyDbDir,
+                ),
+              ],
+            ),
+          ),
+          const Divider(height: 24),
+          _SettingGroup(
+            label: l10n.settingsExportExcel,
+            child: Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _exportCtrl,
+                    decoration: InputDecoration(
+                      isDense: true,
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 9,
+                      ),
+                      border: const OutlineInputBorder(),
+                      hintText:
+                          ExportSettingsService.instance.effectiveExportPath,
+                      hintStyle: TextStyle(
+                        fontSize: 12,
+                        color: theme.hintColor,
+                      ),
+                    ),
+                    style: const TextStyle(fontSize: 13),
+                    onChanged: (value) => ExportSettingsService.instance
+                        .setExportPath(value.trim()),
+                    onSubmitted: (value) async {
+                      final validation =
+                          await PathValidator.validateWritableDirectory(value);
+                      if (validation != null) {
+                        ErrorHandler.showMessage(validation, isError: true);
+                      }
+                    },
+                  ),
+                ),
+                const SizedBox(width: 4),
+                IconButton(
+                  icon: const Icon(Icons.folder_open, size: 20),
+                  tooltip: l10n.commonBrowse,
+                  onPressed: () async {
+                    final dir = await FilePicker.platform.getDirectoryPath();
+                    if (dir != null) {
+                      final validation =
+                          await PathValidator.validateWritableDirectory(dir);
+                      if (validation != null) {
+                        ErrorHandler.showMessage(validation, isError: true);
+                        return;
+                      }
+                      _exportCtrl.text = dir;
+                      ExportSettingsService.instance.setExportPath(dir);
+                    }
+                  },
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _maintenanceSection(BuildContext context) {
+    final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
+    return _SettingsSection(
+      icon: Icons.build_outlined,
+      title: l10n.settingsMaintenance,
+      description: l10n.settingsMaintenanceDescription,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _SettingGroup(
+            label: l10n.settingsBackup,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.backupDescription,
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+                if (_backup.lastFailureMessage != null) ...[
+                  const SizedBox(height: 8),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: theme.colorScheme.errorContainer,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          l10n.backupFailed,
+                          style: TextStyle(
+                            fontWeight: FontWeight.w600,
+                            color: theme.colorScheme.onErrorContainer,
+                          ),
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          _backup.lastFailureMessage!,
+                          maxLines: 3,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: theme.colorScheme.onErrorContainer,
+                          ),
+                        ),
+                        if (_backup.failureLogPath.isNotEmpty) ...[
+                          const SizedBox(height: 3),
+                          Text(
+                            _backup.failureLogPath,
+                            style: TextStyle(
+                              fontSize: 10,
+                              color: theme.colorScheme.onErrorContainer,
+                            ),
+                          ),
                         ],
                         Align(
                           alignment: Alignment.centerRight,
-                          child: OutlinedButton.icon(
-                            icon: const Icon(Icons.restore),
-                            label: Text(l10n.settingsRestore),
-                            onPressed: _restoreBackup,
+                          child: TextButton.icon(
+                            icon: const Icon(Icons.description, size: 16),
+                            label: Text(l10n.viewLog),
+                            onPressed: _openBackupLog,
                           ),
                         ),
                       ],
                     ),
                   ),
-                ),
-                const SizedBox(height: 16),
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                l10n.settingsDiagnostics,
-                                style: theme.textTheme.titleMedium,
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                l10n.diagnosticsDescription,
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  color: theme.hintColor,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        OutlinedButton.icon(
-                          icon: const Icon(Icons.health_and_safety),
-                          label: Text(l10n.settingsVerify),
-                          onPressed: _runIntegrityCheck,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            l10n.settingsColumns,
-                            style: theme.textTheme.titleMedium,
-                          ),
-                        ),
-                        OutlinedButton.icon(
-                          icon: const Icon(Icons.restore),
-                          label: Text(l10n.settingsResetWidths),
-                          onPressed: _resetColumnWidths,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                l10n.settingsPrivacy,
-                                style: theme.textTheme.titleMedium,
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                l10n.privacyDescription,
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  color: theme.hintColor,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        OutlinedButton.icon(
-                          icon: const Icon(Icons.privacy_tip_outlined),
-                          label: Text(l10n.settingsPrivacyAction),
-                          onPressed: _showPrivacyPolicy,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          l10n.settingsAbout,
-                          style: theme.textTheme.titleMedium,
-                        ),
-                        const SizedBox(height: 12),
-                        _InfoRow(label: l10n.settingsName, value: 'Diva Nails'),
-                        _InfoRow(
-                          label: l10n.settingsVersion,
-                          value: _appVersion.isNotEmpty
-                              ? _appVersion
-                              : l10n.commonLoading,
-                        ),
-                        _InfoRow(
-                          label: l10n.settingsPurpose,
-                          value: l10n.purposeValue,
-                        ),
-                        _InfoRow(
-                          label: l10n.settingsBuiltWith,
-                          value: 'Flutter + SQLite',
-                        ),
-                      ],
-                    ),
+                ],
+                const SizedBox(height: 6),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: OutlinedButton.icon(
+                    icon: const Icon(Icons.restore, size: 18),
+                    label: Text(l10n.settingsRestore),
+                    onPressed: _restoreBackup,
                   ),
                 ),
               ],
             ),
           ),
-        );
-      },
+          const Divider(height: 24),
+          _ActionRow(
+            icon: Icons.health_and_safety_outlined,
+            title: l10n.settingsDiagnostics,
+            description: l10n.diagnosticsDescription,
+            action: OutlinedButton.icon(
+              icon: const Icon(Icons.play_arrow, size: 18),
+              label: Text(l10n.settingsVerify),
+              onPressed: _runIntegrityCheck,
+            ),
+          ),
+          const Divider(height: 24),
+          _ActionRow(
+            icon: Icons.view_column_outlined,
+            title: l10n.settingsColumns,
+            action: OutlinedButton.icon(
+              icon: const Icon(Icons.restore, size: 18),
+              label: Text(l10n.settingsResetWidths),
+              onPressed: _resetColumnWidths,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _informationSection(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return _SettingsSection(
+      icon: Icons.info_outline,
+      title: l10n.settingsInformation,
+      description: l10n.settingsInformationDescription,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _ActionRow(
+            icon: Icons.privacy_tip_outlined,
+            title: l10n.settingsPrivacy,
+            description: l10n.privacyDescription,
+            action: OutlinedButton.icon(
+              icon: const Icon(Icons.open_in_new, size: 18),
+              label: Text(l10n.settingsPrivacyAction),
+              onPressed: _showPrivacyPolicy,
+            ),
+          ),
+          const Divider(height: 24),
+          _SettingGroup(
+            label: l10n.settingsAbout,
+            child: Column(
+              children: [
+                _InfoRow(label: l10n.settingsName, value: 'Diva Nails'),
+                _InfoRow(
+                  label: l10n.settingsVersion,
+                  value: _appVersion.isNotEmpty
+                      ? _appVersion
+                      : l10n.commonLoading,
+                ),
+                _InfoRow(label: l10n.settingsPurpose, value: l10n.purposeValue),
+                _InfoRow(
+                  label: l10n.settingsBuiltWith,
+                  value: 'Flutter + SQLite',
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SettingsSection extends StatelessWidget {
+  const _SettingsSection({
+    required this.icon,
+    required this.title,
+    required this.child,
+    this.description,
+  });
+
+  final IconData icon;
+  final String title;
+  final String? description;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.primaryContainer,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Icon(
+                    icon,
+                    size: 18,
+                    color: theme.colorScheme.onPrimaryContainer,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      if (description != null) ...[
+                        const SizedBox(height: 2),
+                        Text(
+                          description!,
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            child,
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SettingGroup extends StatelessWidget {
+  const _SettingGroup({required this.label, required this.child});
+
+  final String label;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+        ),
+        const SizedBox(height: 6),
+        child,
+      ],
+    );
+  }
+}
+
+class _ActionRow extends StatelessWidget {
+  const _ActionRow({
+    required this.icon,
+    required this.title,
+    required this.action,
+    this.description,
+  });
+
+  final IconData icon;
+  final String title;
+  final String? description;
+  final Widget action;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final header = Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(icon, size: 20, color: theme.colorScheme.primary),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              if (description != null) ...[
+                const SizedBox(height: 2),
+                Text(
+                  description!,
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ],
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        header,
+        const SizedBox(height: 8),
+        Align(alignment: Alignment.centerRight, child: action),
+      ],
     );
   }
 }

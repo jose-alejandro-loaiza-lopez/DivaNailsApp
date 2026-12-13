@@ -19,8 +19,10 @@ import 'screens/settings_screen.dart';
 import 'services/app_data.dart';
 import 'services/export_settings_service.dart';
 import 'services/locale_service.dart';
+import 'services/navigation_settings_service.dart';
 import 'services/theme_service.dart';
 import 'services/unsaved_changes_guard.dart';
+import 'services/window_title_bar_service.dart';
 import 'utils/error_handler.dart';
 
 Future<void> main() async {
@@ -32,6 +34,7 @@ Future<void> main() async {
   await ThemeService.instance.load();
   await ExportSettingsService.instance.load();
   await LocaleService.instance.load();
+  await NavigationSettingsService.instance.load();
   runApp(const DivaNailsApp());
 }
 
@@ -61,6 +64,55 @@ class _DivaNailsAppState extends State<DivaNailsApp> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = ThemeData(
+      colorScheme: ColorScheme.fromSeed(
+        seedColor: ThemeService.instance.seedColor,
+        brightness: ThemeService.instance.brightness,
+      ),
+      useMaterial3: true,
+      appBarTheme: AppBarTheme(
+        toolbarHeight: 42,
+        centerTitle: true,
+        elevation: 0,
+        scrolledUnderElevation: 1,
+      ),
+      navigationBarTheme: NavigationBarThemeData(
+        height: 58,
+        indicatorColor: ThemeService.instance.seedColor.withValues(alpha: 0.15),
+        labelBehavior: NavigationDestinationLabelBehavior.alwaysHide,
+        elevation: 2,
+      ),
+      cardTheme: CardThemeData(
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+          side: BorderSide(
+            color: ThemeService.instance.brightness == Brightness.dark
+                ? Colors.white10
+                : Colors.black.withValues(alpha: 0.08),
+          ),
+        ),
+        margin: EdgeInsets.zero,
+      ),
+      dialogTheme: DialogThemeData(
+        elevation: 8,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        isDense: true,
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 12,
+          vertical: 10,
+        ),
+        border: const OutlineInputBorder(),
+        filled: false,
+      ),
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+      ),
+    );
+    WindowTitleBarService.instance.apply(ThemeService.instance.seedColor);
     return MaterialApp(
       title: 'Diva Nails',
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
@@ -74,58 +126,7 @@ class _DivaNailsAppState extends State<DivaNailsApp> {
         GlobalCupertinoLocalizations.delegate,
       ],
       scaffoldMessengerKey: ErrorHandler.scaffoldMessengerKey,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: ThemeService.instance.seedColor,
-          brightness: ThemeService.instance.brightness,
-        ),
-        useMaterial3: true,
-        appBarTheme: AppBarTheme(
-          toolbarHeight: 42,
-          centerTitle: true,
-          elevation: 0,
-          scrolledUnderElevation: 1,
-        ),
-        navigationBarTheme: NavigationBarThemeData(
-          height: 58,
-          indicatorColor: ThemeService.instance.seedColor.withValues(
-            alpha: 0.15,
-          ),
-          labelBehavior: NavigationDestinationLabelBehavior.alwaysHide,
-          elevation: 2,
-        ),
-        cardTheme: CardThemeData(
-          elevation: 0,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-            side: BorderSide(
-              color: ThemeService.instance.brightness == Brightness.dark
-                  ? Colors.white10
-                  : Colors.black.withValues(alpha: 0.08),
-            ),
-          ),
-          margin: EdgeInsets.zero,
-        ),
-        dialogTheme: DialogThemeData(
-          elevation: 8,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
-        ),
-        inputDecorationTheme: InputDecorationTheme(
-          isDense: true,
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: 12,
-            vertical: 10,
-          ),
-          border: const OutlineInputBorder(),
-          filled: false,
-        ),
-        snackBarTheme: SnackBarThemeData(
-          behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-        ),
-      ),
+      theme: theme,
       home: const _SplashScreen(),
     );
   }
@@ -193,6 +194,7 @@ class _MainScreenState extends State<MainScreen> {
   late final AppContainer _container;
   late final AppData _appData;
   late final AppLifecycleListener _lifecycle;
+  late final NavigationSettingsService _navSettings;
   final _guard = UnsavedChangesGuard.instance;
 
   @override
@@ -200,7 +202,9 @@ class _MainScreenState extends State<MainScreen> {
     super.initState();
     _container = widget.container ?? AppContainer.instance;
     _appData = widget.appData ?? AppData.instance;
+    _navSettings = NavigationSettingsService.instance;
     _appData.addListener(_onAppDataChanged);
+    _navSettings.addListener(_onNavigationSettingsChanged);
     _lifecycle = AppLifecycleListener(onExitRequested: _onExitRequested);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_container.backup.lastFailureMessage != null) {
@@ -216,7 +220,12 @@ class _MainScreenState extends State<MainScreen> {
   void dispose() {
     _lifecycle.dispose();
     _appData.removeListener(_onAppDataChanged);
+    _navSettings.removeListener(_onNavigationSettingsChanged);
     super.dispose();
+  }
+
+  void _onNavigationSettingsChanged() {
+    if (mounted) setState(() {});
   }
 
   Future<AppExitResponse> _onExitRequested() async {
@@ -335,61 +344,56 @@ class _MainScreenState extends State<MainScreen> {
         SettingsScreen(container: _container, appData: _appData),
       ],
     );
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final wide = constraints.maxWidth >= 960;
-        if (!wide) {
-          return Scaffold(
-            body: content,
-            bottomNavigationBar: NavigationBar(
+    if (!_navSettings.isSide) {
+      return Scaffold(
+        body: content,
+        bottomNavigationBar: NavigationBar(
+          selectedIndex: _currentIndex,
+          onDestinationSelected: _selectTab,
+          destinations: destinations,
+        ),
+      );
+    }
+    return Scaffold(
+      body: SafeArea(
+        child: Row(
+          children: [
+            NavigationRail(
               selectedIndex: _currentIndex,
               onDestinationSelected: _selectTab,
-              destinations: destinations,
-            ),
-          );
-        }
-        return Scaffold(
-          body: SafeArea(
-            child: Row(
-              children: [
-                NavigationRail(
-                  selectedIndex: _currentIndex,
-                  onDestinationSelected: _selectTab,
-                  labelType: NavigationRailLabelType.selected,
-                  minWidth: 76,
-                  elevation: 1,
-                  leading: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    child: Tooltip(
-                      message: l10n.appTitle,
-                      child: Icon(
-                        Icons.spa,
-                        color: Theme.of(context).colorScheme.primary,
-                      ),
-                    ),
+              labelType: NavigationRailLabelType.selected,
+              minWidth: 76,
+              elevation: 1,
+              leading: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                child: Tooltip(
+                  message: l10n.appTitle,
+                  child: Icon(
+                    Icons.spa,
+                    color: Theme.of(context).colorScheme.primary,
                   ),
-                  destinations: [
-                    for (final destination in destinations)
-                      NavigationRailDestination(
-                        icon: Tooltip(
-                          message: destination.label,
-                          child: destination.icon,
-                        ),
-                        selectedIcon: Tooltip(
-                          message: destination.label,
-                          child: destination.selectedIcon ?? destination.icon,
-                        ),
-                        label: Text(destination.label),
-                      ),
-                  ],
                 ),
-                const VerticalDivider(width: 1),
-                Expanded(child: content),
+              ),
+              destinations: [
+                for (final destination in destinations)
+                  NavigationRailDestination(
+                    icon: Tooltip(
+                      message: destination.label,
+                      child: destination.icon,
+                    ),
+                    selectedIcon: Tooltip(
+                      message: destination.label,
+                      child: destination.selectedIcon ?? destination.icon,
+                    ),
+                    label: Text(destination.label),
+                  ),
               ],
             ),
-          ),
-        );
-      },
+            const VerticalDivider(width: 1),
+            Expanded(child: content),
+          ],
+        ),
+      ),
     );
   }
 }

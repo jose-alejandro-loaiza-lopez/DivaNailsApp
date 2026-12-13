@@ -11,7 +11,7 @@
 
 Diva Nails is a Flutter desktop application for Windows that centralizes the daily operation of a nail spa. It manages appointments, clients, services, manicurists, cash reports, recurring and variable expenses, and formal business income statements, with local persistence and a configurable visual theme.
 
-Current version: **1.6.0+16**.
+Current version: **1.6.1+17**.
 
 ## Features
 
@@ -87,13 +87,13 @@ flutter test --tags benchmark
 
 ### Installer
 
-A tag like `v1.6.0` triggers the Windows workflow to build a portable ZIP and an
+A tag like `v1.6.1` triggers the Windows workflow to build a portable ZIP and an
 Inno Setup installer. Signing runs automatically when the certificate secrets
 are configured.
 
 ```powershell
 # Local installer build (Inno Setup required)
-iscc /DMyAppVersion=1.6.0 installer\diva_nails.iss
+iscc /DMyAppVersion=1.6.1 installer\diva_nails.iss
 ```
 
 ## Author

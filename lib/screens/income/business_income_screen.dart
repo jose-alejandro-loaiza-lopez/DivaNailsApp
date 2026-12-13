@@ -122,6 +122,7 @@ class _BusinessIncomeScreenState extends State<BusinessIncomeScreen> {
     if (report == null) return;
     final l10n = AppLocalizations.of(context);
     var profile = _profile ?? await _container.businessProfile.load();
+    if (!mounted) return;
     if (!profile.isReadyForPdf) {
       final saved = await showBusinessProfileDialog(
         context,

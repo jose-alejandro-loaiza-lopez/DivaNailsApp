@@ -90,7 +90,7 @@ con una versión mucho más antigua de la app no está garantizado (downgrade).
 
 ## Estado actual
 
-- Versión de aplicación: `1.6.0+16`.
+- Versión de aplicación: `1.6.1+17`.
 - Versión de esquema SQLite: `7`.
 - Suite automatizada: **155 pruebas** + **2 benchmarks** de rendimiento.
 - Cobertura de líneas: ~71% (umbral de CI: 70%).

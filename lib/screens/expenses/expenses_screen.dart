@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../../application/app_container.dart';
-import '../../application/services/expense_service.dart';
 import '../../domain/entities/expense_history_item.dart';
 import '../../domain/entities/fixed_expense.dart';
 import '../../l10n/generated/app_localizations.dart';

@@ -1,7 +1,7 @@
 # Plan de implementación: gastos e ingresos reales del negocio
 
 > Documento de trabajo para un agente de IA. **Implementado en la versión
-> `1.6.0`.** Este documento describe el diseño, los archivos, las reglas de
+> `1.6.1`.** Este documento describe el diseño, los archivos, las reglas de
 > negocio, las pruebas y los criterios de aceptación. La versión base de la
 > aplicación es `1.5.5+15` y el esquema actual de SQLite es `v6`.
 
@@ -800,7 +800,7 @@ cambiar citas o gastos.
 - Build de Windows release.
 - Actualizar `ARCHITECTURE.md`, `APP_REVIEW.md`, `README.md`, `README.es.md` y
   `PRIVACY.md`.
-- Incrementar versión a una nueva minor, previsiblemente `1.6.0`.
+- Incrementar versión a una nueva minor, previsiblemente `1.6.1`.
 - Commit, push, tag y release con instalador y portable ZIP.
 
 ## 13. Criterios finales de aceptación

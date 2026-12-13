@@ -4,3 +4,17 @@ DateTime dateOnly(DateTime value) =>
 
 bool isSameDate(DateTime a, DateTime b) =>
     a.year == b.year && a.month == b.month && a.day == b.day;
+
+/// Formats a calendar date as `yyyy-MM-dd`.
+String formatIsoDate(DateTime value) =>
+    '${value.year}-${value.month.toString().padLeft(2, '0')}-'
+    '${value.day.toString().padLeft(2, '0')}';
+
+/// Parses a stored calendar date defensively.
+DateTime parseIsoDate(dynamic value, {DateTime? fallback}) {
+  if (value is String) {
+    final parsed = DateTime.tryParse(value);
+    if (parsed != null) return dateOnly(parsed);
+  }
+  return fallback ?? DateTime(1970, 1, 1);
+}

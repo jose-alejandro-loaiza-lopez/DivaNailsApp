@@ -53,7 +53,7 @@ screens ──▶ application ──▶ domain ◀── data
 La aplicación conserva el archivo `diva_nails.db` y las tablas históricas. El
 esquema se actualiza en sitio, sin exportar ni formatear la base:
 
-- La versión de esquema actual es `6`.
+- La versión de esquema actual es `7`.
 - Las tablas y columnas originales (`appointments`, `clients`, `services`,
   `manicurists`) se mantienen, pero `appointments` ya **no contiene**
   `service_ids` ni `payment_data`.
@@ -63,6 +63,13 @@ esquema se actualiza en sitio, sin exportar ni formatear la base:
 - La versión 6 elimina los triggers que rechazaban adicionales negativos: el
   adicional negativo se permite como descuento. Los triggers que bloquean
   precios de servicios y pagos negativos se conservan.
+- La versión 7 agrega de forma aditiva:
+  - `fixed_expenses`: definición de gastos recurrentes y calendario;
+  - `fixed_expense_payments`: pagos reales por ocurrencia;
+  - `variable_expenses`: gastos puntuales como insumos;
+  - `business_profile`: datos legales usados en el PDF formal.
+- Las nuevas tablas no modifican las tablas existentes. Las migraciones v2/v5/v6
+  se encadenan hasta v7.
 - Se conservan `onCreate`, `onUpgrade`, la reparación de `clients` y los
   índices de `appointments`.
 - La migración de `clients` es más robusta: copia columnas explícitas, por lo
@@ -83,10 +90,10 @@ con una versión mucho más antigua de la app no está garantizado (downgrade).
 
 ## Estado actual
 
-- Versión de aplicación: `1.5.5+15`.
-- Versión de esquema SQLite: `5`.
-- Suite automatizada: **124 pruebas** + **2 benchmarks** de rendimiento.
-- Cobertura de líneas: ~73% (umbral de CI: 70%).
+- Versión de aplicación: `1.6.0+16`.
+- Versión de esquema SQLite: `7`.
+- Suite automatizada: **155 pruebas** + **2 benchmarks** de rendimiento.
+- Cobertura de líneas: ~71% (umbral de CI: 70%).
 - Integración continua: workflow de Windows en `.github/workflows/windows.yml`.
 - Registro de fallos operativos: `<carpeta de la BD>/logs/errors.log`.
 - Revisión técnica y backlog priorizado: [APP_REVIEW.md](APP_REVIEW.md).
@@ -104,6 +111,41 @@ blanco:
 - Los cumpleaños deben existir en el calendario (se acepta 29 de febrero).
 - No se puede repetir el mismo servicio dentro de una cita.
 - El porcentaje de ganancia debe estar entre `0` y `100`.
+- Los gastos fijos deben tener un calendario coherente: día semanal, dos días
+  quincenales distintos o un día mensual.
+- Los pagos de gastos fijos no pueden duplicar una misma ocurrencia.
+- Un gasto fijo con pagos registrados no se elimina; se desactiva para conservar
+  el historial.
+
+## Gastos e ingresos del negocio
+
+### Gastos
+
+`ExpensesScreen` es un dashboard, no una tabla editable. Muestra tarjetas de
+totales, próximos pagos, vencidos e historial reciente. Los formularios se
+abren en diálogos y las acciones se delegan a `ExpenseService`.
+
+- `RecurringExpenseSchedule` calcula ocurrencias semanales, quincenales
+  (dos pagos al mes) y mensuales, con ajuste al último día del mes.
+- `FixedExpense` guarda la definición y el valor estimado.
+- `FixedExpensePayment` guarda el pago real con su ocurrencia y fecha de pago.
+- `VariableExpense` guarda nombre, descripción, fecha y valor.
+- Las ocurrencias futuras no se almacenan; se calculan bajo demanda.
+
+### Ingresos
+
+`BusinessIncomeScreen` reutiliza `StatsService` para ingresos brutos y pago a
+manicuristas, consulta los gastos del período y delega el cálculo a
+`BusinessFinanceCalculator`.
+
+```text
+ingreso neto = ingreso bruto - pago manicuristas - gastos fijos pagados
+               - gastos variables
+```
+
+El PDF se genera con `BusinessIncomePdfService` en tamaño carta y con un perfil
+de negocio (`BusinessProfile`). El documento incluye metodología y nota de
+responsabilidad; no es una certificación contable.
 
 ## Errores y registros
 

@@ -1,7 +1,14 @@
 import 'package:flutter/foundation.dart';
 
 /// Data domains that can invalidate different parts of the UI.
-enum DataDomain { appointments, clients, services, manicurists }
+enum DataDomain {
+  appointments,
+  clients,
+  services,
+  manicurists,
+  expenses,
+  businessProfile,
+}
 
 class AppData extends ChangeNotifier {
   static final AppData instance = AppData._();

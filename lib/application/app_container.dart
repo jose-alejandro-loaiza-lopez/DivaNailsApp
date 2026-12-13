@@ -3,10 +3,18 @@ import '../data/database/database_backup_service.dart';
 import '../data/database/database_integrity_service.dart';
 import '../data/database/database_location_service.dart';
 import '../data/repositories/sqflite_appointment_repository.dart';
+import '../data/repositories/sqflite_business_profile_repository.dart';
 import '../data/repositories/sqflite_client_repository.dart';
+import '../data/repositories/sqflite_expense_repository.dart';
 import '../data/repositories/sqflite_manicurist_repository.dart';
 import '../data/repositories/sqflite_service_repository.dart';
+import '../domain/services/business_finance_calculator.dart';
+import '../domain/services/recurring_expense_schedule.dart';
+import 'services/business_finance_service.dart';
+import 'services/business_income_pdf_service.dart';
+import 'services/business_profile_service.dart';
 import 'services/client_service.dart';
+import 'services/expense_service.dart';
 import 'services/manicurist_service.dart';
 import 'services/report_service.dart';
 import 'services/schedule_service.dart';
@@ -22,6 +30,8 @@ class AppContainer {
     final clientRepository = SqfliteClientRepository(this.database);
     final manicuristRepository = SqfliteManicuristRepository(this.database);
     final appointmentRepository = SqfliteAppointmentRepository(this.database);
+    final expenseRepository = SqfliteExpenseRepository(this.database);
+    final profileRepository = SqfliteBusinessProfileRepository(this.database);
 
     catalog = ServiceCatalogService(serviceRepository);
     clients = ClientService(clientRepository, appointmentRepository);
@@ -39,6 +49,17 @@ class AppContainer {
       clientRepository,
     );
     reports = ReportService();
+    expenses = ExpenseService(
+      expenseRepository,
+      const RecurringExpenseSchedule(),
+    );
+    businessProfile = BusinessProfileService(profileRepository);
+    businessFinance = BusinessFinanceService(
+      stats,
+      expenseRepository,
+      const BusinessFinanceCalculator(),
+    );
+    incomePdf = BusinessIncomePdfService();
     backup = DatabaseBackupService(database: this.database);
     databaseLocation = DatabaseLocationService(database: this.database);
     integrity = DatabaseIntegrityService(this.database);
@@ -53,6 +74,10 @@ class AppContainer {
   late final ScheduleService schedule;
   late final StatsService stats;
   late final ReportService reports;
+  late final ExpenseService expenses;
+  late final BusinessProfileService businessProfile;
+  late final BusinessFinanceService businessFinance;
+  late final BusinessIncomePdfService incomePdf;
   late final DatabaseBackupService backup;
   late final DatabaseLocationService databaseLocation;
   late final DatabaseIntegrityService integrity;

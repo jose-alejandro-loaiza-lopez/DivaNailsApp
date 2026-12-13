@@ -525,4 +525,415 @@ class AppLocalizationsEs extends AppLocalizations {
   String exportedTo(Object path) {
     return 'Exportado a $path';
   }
+
+  @override
+  String get navExpenses => 'Gastos';
+
+  @override
+  String get navIncome => 'Ingresos';
+
+  @override
+  String get commonAdd => 'Agregar';
+
+  @override
+  String get commonEdit => 'Editar';
+
+  @override
+  String get commonSave => 'Guardar';
+
+  @override
+  String get commonAll => 'Todos';
+
+  @override
+  String get commonMonth => 'Mes';
+
+  @override
+  String get commonYear => 'Año';
+
+  @override
+  String get commonHistory => 'Historial';
+
+  @override
+  String get commonSearch => 'Buscar';
+
+  @override
+  String get expensesTitle => 'Gastos';
+
+  @override
+  String get expensesFixedPaid => 'Fijos pagados';
+
+  @override
+  String get expensesVariableTotal => 'Gastos variables';
+
+  @override
+  String get expensesTotal => 'Gasto total';
+
+  @override
+  String get expensesUpcoming => 'Próximos pagos';
+
+  @override
+  String get expensesOverdue => 'Vencidos';
+
+  @override
+  String get expensesAddFixed => 'Gasto fijo';
+
+  @override
+  String get expensesAddVariable => 'Gasto variable';
+
+  @override
+  String get expensesViewHistory => 'Ver historial';
+
+  @override
+  String get expensesRecentHistory => 'Movimientos recientes';
+
+  @override
+  String get expensesNoHistory => 'Sin gastos registrados en este período.';
+
+  @override
+  String get expensesNoUpcoming => 'No hay pagos programados próximos.';
+
+  @override
+  String get expensesMarkPaid => 'Marcar pagado';
+
+  @override
+  String get expensesEditFixed => 'Editar gasto fijo';
+
+  @override
+  String get expensesDeactivate => 'Desactivar';
+
+  @override
+  String get expensesActivate => 'Activar';
+
+  @override
+  String get expensesFixedExpense => 'Gasto fijo';
+
+  @override
+  String get expensesVariableExpense => 'Gasto variable';
+
+  @override
+  String get expensesName => 'Nombre';
+
+  @override
+  String get expensesDescription => 'Descripción';
+
+  @override
+  String get expensesAmount => 'Valor';
+
+  @override
+  String get expensesDate => 'Fecha';
+
+  @override
+  String get expensesFrequency => 'Frecuencia';
+
+  @override
+  String get expensesWeekly => 'Semanal';
+
+  @override
+  String get expensesBiweekly => 'Quincenal';
+
+  @override
+  String get expensesMonthly => 'Mensual';
+
+  @override
+  String get expensesWeeklyDay => 'Día de la semana';
+
+  @override
+  String get expensesFirstPayDay => 'Primer día de pago';
+
+  @override
+  String get expensesSecondPayDay => 'Segundo día de pago';
+
+  @override
+  String get expensesMonthlyDay => 'Día de pago';
+
+  @override
+  String get expensesStartDate => 'Fecha de inicio';
+
+  @override
+  String get expensesEndDate => 'Fecha final (opcional)';
+
+  @override
+  String get expensesActive => 'Activo';
+
+  @override
+  String get expensesPaymentTitle => 'Registrar pago';
+
+  @override
+  String get expensesPaymentDate => 'Fecha de pago';
+
+  @override
+  String get expensesDueDate => 'Vencimiento';
+
+  @override
+  String get expensesNotes => 'Notas';
+
+  @override
+  String get expensesHistoryTitle => 'Historial de gastos';
+
+  @override
+  String get expensesFilterAll => 'Todos';
+
+  @override
+  String get expensesFilterFixed => 'Fijos';
+
+  @override
+  String get expensesFilterVariable => 'Variables';
+
+  @override
+  String get expensesDeleteConfirmTitle => 'Eliminar gasto';
+
+  @override
+  String get expensesDeleteConfirmContent =>
+      '¿Eliminar este gasto? Esta acción no se puede deshacer.';
+
+  @override
+  String get expensesDeletePaymentConfirmTitle => 'Eliminar pago';
+
+  @override
+  String get expensesDeletePaymentConfirmContent =>
+      '¿Eliminar este pago del historial?';
+
+  @override
+  String get expensesNoResults => 'Sin resultados.';
+
+  @override
+  String get expensesFixedBadge => 'Fijo';
+
+  @override
+  String get expensesVariableBadge => 'Variable';
+
+  @override
+  String get expensesSearchHint => 'Buscar gasto...';
+
+  @override
+  String get expensesValidationName => 'Escribe el nombre del gasto.';
+
+  @override
+  String get expensesValidationAmount => 'Escribe un valor válido.';
+
+  @override
+  String get expensesValidationDays => 'Completa los días de pago.';
+
+  @override
+  String get expensesValidationDates => 'Revisa las fechas.';
+
+  @override
+  String get expensesWeeklyHint => 'Se pagará cada semana.';
+
+  @override
+  String get expensesBiweeklyHint => 'Se pagará dos veces al mes.';
+
+  @override
+  String get expensesMonthlyHint => 'Se pagará una vez al mes.';
+
+  @override
+  String get expensesDeleteFixedBlocked =>
+      'No se puede eliminar un gasto fijo con pagos registrados.';
+
+  @override
+  String get savedExpense => 'Gasto guardado';
+
+  @override
+  String get expensesPaymentSaved => 'Pago registrado';
+
+  @override
+  String get expensesFixedDeactivated => 'Gasto fijo desactivado';
+
+  @override
+  String get errorLoadExpenses => 'No se pudieron cargar los gastos';
+
+  @override
+  String get incomeTitle => 'Ingresos';
+
+  @override
+  String get incomeModeMonth => 'Mes';
+
+  @override
+  String get incomeModeRange => 'Rango';
+
+  @override
+  String get incomeMonth => 'Mes de ingresos';
+
+  @override
+  String get incomeSelectMonth => 'Seleccionar mes';
+
+  @override
+  String get incomeGross => 'Ingreso bruto';
+
+  @override
+  String get incomePaymentsReceived => 'Recaudado';
+
+  @override
+  String get incomeManicuristPay => 'Pago a manicuristas';
+
+  @override
+  String get incomeFixed => 'Gastos fijos';
+
+  @override
+  String get incomeVariable => 'Gastos variables';
+
+  @override
+  String get incomeTotalExpenses => 'Gastos totales';
+
+  @override
+  String get incomeNet => 'Ingreso neto';
+
+  @override
+  String get incomeMargin => 'Margen neto';
+
+  @override
+  String get incomeAppointments => 'Citas';
+
+  @override
+  String get incomeWithoutManicurist => 'Citas sin manicurista';
+
+  @override
+  String get incomeNoManicuristNote =>
+      'Hay citas sin manicurista asignada; el pago a manicuristas puede no incluir todo el trabajo realizado.';
+
+  @override
+  String get incomeManicuristBreakdown => 'Pago por manicurista';
+
+  @override
+  String get incomeExpenseBreakdown => 'Desglose de gastos';
+
+  @override
+  String get incomeFixedBreakdown => 'Gastos fijos pagados';
+
+  @override
+  String get incomeVariableBreakdown => 'Gastos variables';
+
+  @override
+  String get incomeBusinessData => 'Datos del negocio';
+
+  @override
+  String get incomeExportPdf => 'Exportar PDF';
+
+  @override
+  String get incomeProfileTitle => 'Datos del negocio';
+
+  @override
+  String get incomeProfileRequired =>
+      'Completa el nombre legal, la identificación y el representante para exportar el PDF.';
+
+  @override
+  String get incomeProfileSaved => 'Datos del negocio guardados';
+
+  @override
+  String get incomeEmptyPeriod =>
+      'No hay movimientos en el período seleccionado.';
+
+  @override
+  String incomePdfExported(Object path) {
+    return 'PDF exportado a $path';
+  }
+
+  @override
+  String get incomePdfTitle => 'Estado de ingresos del negocio';
+
+  @override
+  String get incomePdfPeriod => 'Período';
+
+  @override
+  String get incomePdfGenerated => 'Generado';
+
+  @override
+  String get incomePdfBusiness => 'Negocio';
+
+  @override
+  String get incomePdfConcept => 'Concepto';
+
+  @override
+  String get incomePdfAmount => 'Valor';
+
+  @override
+  String get incomePdfTaxId => 'NIT / Identificación';
+
+  @override
+  String get incomePdfRepresentative => 'Representante';
+
+  @override
+  String get incomePdfAddress => 'Dirección';
+
+  @override
+  String get incomePdfCity => 'Ciudad';
+
+  @override
+  String get incomePdfPhone => 'Teléfono';
+
+  @override
+  String get incomePdfEmail => 'Correo';
+
+  @override
+  String get incomePdfDueDate => 'Vencimiento';
+
+  @override
+  String get incomePdfPaidDate => 'Fecha de pago';
+
+  @override
+  String get incomePdfPercentage => 'Porcentaje';
+
+  @override
+  String get incomePdfDate => 'Fecha';
+
+  @override
+  String get incomePdfMethodology =>
+      'Documento generado a partir de los registros internos de citas y gastos de Diva Nails. No constituye una certificación contable ni un extracto bancario.';
+
+  @override
+  String get incomePdfSignatureRepresentative => 'Firma del representante';
+
+  @override
+  String get incomePdfSignatureAccountant => 'Firma del contador';
+
+  @override
+  String get incomePdfNoManicuristNote =>
+      'Nota: existen citas sin manicurista asignada en el período.';
+
+  @override
+  String incomePdfPage(int current, int total) {
+    return 'Página $current de $total';
+  }
+
+  @override
+  String get incomeLegalName => 'Nombre legal';
+
+  @override
+  String get incomeTaxId => 'NIT / Identificación';
+
+  @override
+  String get incomeRepresentativeName => 'Representante legal';
+
+  @override
+  String get incomeRepresentativeId => 'Documento del representante';
+
+  @override
+  String get incomeAddress => 'Dirección';
+
+  @override
+  String get incomeCity => 'Ciudad';
+
+  @override
+  String get incomePhone => 'Teléfono';
+
+  @override
+  String get incomeEmail => 'Correo';
+
+  @override
+  String get incomeCurrency => 'Moneda';
+
+  @override
+  String get incomeSaveBusiness => 'Guardar datos';
+
+  @override
+  String get incomeRequiredFields => 'Completa los campos obligatorios.';
+
+  @override
+  String get incomeNoData => 'Sin datos para el período.';
+
+  @override
+  String get incomeLoading => 'Calculando ingresos...';
+
+  @override
+  String get errorLoadIncome => 'No se pudieron calcular los ingresos';
 }

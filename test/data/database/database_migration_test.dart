@@ -77,7 +77,20 @@ void main() {
       await db.rawQuery('PRAGMA user_version').then((rows) {
         return rows.first.values.first;
       }),
-      6,
+      7,
+    );
+
+    final tables = await db.rawQuery(
+      "SELECT name FROM sqlite_master WHERE type = 'table'",
+    );
+    expect(
+      tables.map((row) => row['name']).toSet(),
+      containsAll([
+        'fixed_expenses',
+        'fixed_expense_payments',
+        'variable_expenses',
+        'business_profile',
+      ]),
     );
 
     final normalizedServices = await db.query('appointment_services');

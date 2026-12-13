@@ -46,6 +46,26 @@ class TranslationService {
     'Ocurrió un error inesperado. Toca para copiar el detalle.':
         'An unexpected error occurred. Tap to copy the details.',
     'Error copiado al portapapeles': 'Error copied to clipboard',
+    'El nombre del gasto es obligatorio': 'Expense name is required',
+    'El valor del gasto no puede ser negativo':
+        'Expense amount cannot be negative',
+    'La fecha final no puede ser anterior a la inicial':
+        'End date cannot be before start date',
+    'Selecciona el día de pago semanal': 'Select the weekly pay day',
+    'Configura dos días de pago quincenales diferentes':
+        'Configure two different biweekly pay days',
+    'Selecciona el día de pago mensual': 'Select the monthly pay day',
+    'Ya existe un pago para esta fecha':
+        'A payment already exists for this date',
+    'No se puede eliminar un gasto fijo con pagos registrados':
+        'A fixed expense with registered payments cannot be deleted',
+    'El gasto fijo aún no está guardado':
+        'The fixed expense has not been saved yet',
+    'El nombre legal es obligatorio': 'Legal name is required',
+    'El NIT o identificación es obligatorio': 'Tax ID is required',
+    'El nombre del representante es obligatorio':
+        'Representative name is required',
+    'El correo no es válido': 'The email is not valid',
   };
 
   static final Map<RegExp, String Function(String)> _dynamicPatterns = {
@@ -57,6 +77,12 @@ class TranslationService {
         '$count orphan normalized services',
     RegExp(r'^(\d+) pagos normalizados huérfanos$'): (count) =>
         '$count orphan normalized payments',
+    RegExp(r'^(\d+) pagos fijos huérfanos$'): (count) =>
+        '$count orphan fixed-expense payments',
+    RegExp(
+      r'^(\d+) gastos fijos tienen una programación incompleta$',
+    ): (count) =>
+        '$count fixed expenses have an incomplete schedule',
     RegExp(
       r'^(\d+) servicios duplicados detectados en citas históricas$',
     ): (count) =>

@@ -2,9 +2,9 @@
 
 [**English**](README.md) | [Español](README.es.md)
 
-Aplicación de escritorio para la gestión de un spa de uñas. Permite registrar citas, clientes, servicios, manicuristas y generar reportes de caja.
+Aplicación de escritorio para la gestión de un spa de uñas. Permite registrar citas, clientes, servicios, manicuristas, reportes de caja, gastos fijos y variables, e ingresos reales del negocio.
 
-Versión actual: **1.5.5+15**.
+Versión actual: **1.6.0+16**.
 
 ## Tecnologías
 
@@ -13,6 +13,7 @@ Versión actual: **1.5.5+15**.
 - SharedPreferences
 - FilePicker
 - Excel export (CSV)
+- PDF generation (`pdf`)
 
 ## Funcionalidades
 
@@ -21,6 +22,8 @@ Versión actual: **1.5.5+15**.
 - **Servicios**: CRUD de servicios con precios
 - **Manicuristas**: CRUD con porcentaje de ganancia
 - **Caja**: Reportes semanales o por rango de fechas, exportación a Excel
+- **Gastos**: Dashboard de gastos fijos y variables, próximos pagos e historial
+- **Ingresos**: Ingreso neto del negocio después de manicuristas y gastos, con PDF formal tamaño carta para bancos
 - **Ajustes**: Modo oscuro, idioma, color de tema, rutas de base de datos, copias de seguridad, restauración, diagnóstico y registro de fallos
 - **Validaciones**: Pagos negativos, adicionales negativos como descuento, cumpleaños reales, servicios duplicados y porcentajes 0-100
 - **Protección**: Aviso de cambios sin guardar al cambiar de pestaña o cerrar la app
@@ -47,7 +50,7 @@ flutter analyze
 flutter build windows --release
 ```
 
-La suite automatizada contiene actualmente **124 pruebas** más **2 benchmarks**.
+La suite automatizada contiene actualmente **155 pruebas** más **2 benchmarks**.
 Las bases de datos de versiones anteriores se migran automáticamente. Una base
 v2 se reconstruye completamente al esquema normalizado actual (v6) y se eliminan
 las columnas JSON antiguas; no hace falta exportar ni importar manualmente.
@@ -59,11 +62,11 @@ flutter test --tags benchmark
 
 ### Instalador
 
-Un tag como `v1.5.5` dispara el workflow de Windows para generar un ZIP portable
+Un tag como `v1.6.0` dispara el workflow de Windows para generar un ZIP portable
 y un instalador Inno Setup. La firma se ejecuta automáticamente si los secretos
 del certificado están configurados.
 
 ```powershell
 # Construcción local del instalador (requiere Inno Setup)
-iscc /DMyAppVersion=1.5.5 installer\diva_nails.iss
+iscc /DMyAppVersion=1.6.0 installer\diva_nails.iss
 ```

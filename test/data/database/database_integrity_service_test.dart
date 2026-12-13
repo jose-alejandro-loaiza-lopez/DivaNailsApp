@@ -98,4 +98,27 @@ void main() {
     expect(report.isHealthy, isTrue);
     expect(report.warnings, isEmpty);
   });
+
+  test('detects orphan fixed payments and incomplete schedules', () async {
+    final db = await database.database;
+    await db.insert('fixed_expenses', {
+      'name': 'Incompleto',
+      'amount_cents': 100,
+      'frequency': 'biweekly',
+      'first_pay_day': 15,
+      'start_date': '2024-01-01',
+      'active': 1,
+    });
+    await db.insert('fixed_expense_payments', {
+      'fixed_expense_id': 999,
+      'due_date': '2024-06-01',
+      'paid_on': '2024-06-01',
+      'amount_cents': 100,
+    });
+
+    final report = await service.check();
+
+    expect(report.errors, contains(contains('pagos fijos huérfanos')));
+    expect(report.warnings, contains(contains('programación incompleta')));
+  });
 }

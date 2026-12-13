@@ -1045,6 +1045,804 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Exportado a {path}'**
   String exportedTo(Object path);
+
+  /// No description provided for @navExpenses.
+  ///
+  /// In es, this message translates to:
+  /// **'Gastos'**
+  String get navExpenses;
+
+  /// No description provided for @navIncome.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresos'**
+  String get navIncome;
+
+  /// No description provided for @commonAdd.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar'**
+  String get commonAdd;
+
+  /// No description provided for @commonEdit.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar'**
+  String get commonEdit;
+
+  /// No description provided for @commonSave.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar'**
+  String get commonSave;
+
+  /// No description provided for @commonAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Todos'**
+  String get commonAll;
+
+  /// No description provided for @commonMonth.
+  ///
+  /// In es, this message translates to:
+  /// **'Mes'**
+  String get commonMonth;
+
+  /// No description provided for @commonYear.
+  ///
+  /// In es, this message translates to:
+  /// **'Año'**
+  String get commonYear;
+
+  /// No description provided for @commonHistory.
+  ///
+  /// In es, this message translates to:
+  /// **'Historial'**
+  String get commonHistory;
+
+  /// No description provided for @commonSearch.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar'**
+  String get commonSearch;
+
+  /// No description provided for @expensesTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Gastos'**
+  String get expensesTitle;
+
+  /// No description provided for @expensesFixedPaid.
+  ///
+  /// In es, this message translates to:
+  /// **'Fijos pagados'**
+  String get expensesFixedPaid;
+
+  /// No description provided for @expensesVariableTotal.
+  ///
+  /// In es, this message translates to:
+  /// **'Gastos variables'**
+  String get expensesVariableTotal;
+
+  /// No description provided for @expensesTotal.
+  ///
+  /// In es, this message translates to:
+  /// **'Gasto total'**
+  String get expensesTotal;
+
+  /// No description provided for @expensesUpcoming.
+  ///
+  /// In es, this message translates to:
+  /// **'Próximos pagos'**
+  String get expensesUpcoming;
+
+  /// No description provided for @expensesOverdue.
+  ///
+  /// In es, this message translates to:
+  /// **'Vencidos'**
+  String get expensesOverdue;
+
+  /// No description provided for @expensesAddFixed.
+  ///
+  /// In es, this message translates to:
+  /// **'Gasto fijo'**
+  String get expensesAddFixed;
+
+  /// No description provided for @expensesAddVariable.
+  ///
+  /// In es, this message translates to:
+  /// **'Gasto variable'**
+  String get expensesAddVariable;
+
+  /// No description provided for @expensesViewHistory.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver historial'**
+  String get expensesViewHistory;
+
+  /// No description provided for @expensesRecentHistory.
+  ///
+  /// In es, this message translates to:
+  /// **'Movimientos recientes'**
+  String get expensesRecentHistory;
+
+  /// No description provided for @expensesNoHistory.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin gastos registrados en este período.'**
+  String get expensesNoHistory;
+
+  /// No description provided for @expensesNoUpcoming.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay pagos programados próximos.'**
+  String get expensesNoUpcoming;
+
+  /// No description provided for @expensesMarkPaid.
+  ///
+  /// In es, this message translates to:
+  /// **'Marcar pagado'**
+  String get expensesMarkPaid;
+
+  /// No description provided for @expensesEditFixed.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar gasto fijo'**
+  String get expensesEditFixed;
+
+  /// No description provided for @expensesDeactivate.
+  ///
+  /// In es, this message translates to:
+  /// **'Desactivar'**
+  String get expensesDeactivate;
+
+  /// No description provided for @expensesActivate.
+  ///
+  /// In es, this message translates to:
+  /// **'Activar'**
+  String get expensesActivate;
+
+  /// No description provided for @expensesFixedExpense.
+  ///
+  /// In es, this message translates to:
+  /// **'Gasto fijo'**
+  String get expensesFixedExpense;
+
+  /// No description provided for @expensesVariableExpense.
+  ///
+  /// In es, this message translates to:
+  /// **'Gasto variable'**
+  String get expensesVariableExpense;
+
+  /// No description provided for @expensesName.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre'**
+  String get expensesName;
+
+  /// No description provided for @expensesDescription.
+  ///
+  /// In es, this message translates to:
+  /// **'Descripción'**
+  String get expensesDescription;
+
+  /// No description provided for @expensesAmount.
+  ///
+  /// In es, this message translates to:
+  /// **'Valor'**
+  String get expensesAmount;
+
+  /// No description provided for @expensesDate.
+  ///
+  /// In es, this message translates to:
+  /// **'Fecha'**
+  String get expensesDate;
+
+  /// No description provided for @expensesFrequency.
+  ///
+  /// In es, this message translates to:
+  /// **'Frecuencia'**
+  String get expensesFrequency;
+
+  /// No description provided for @expensesWeekly.
+  ///
+  /// In es, this message translates to:
+  /// **'Semanal'**
+  String get expensesWeekly;
+
+  /// No description provided for @expensesBiweekly.
+  ///
+  /// In es, this message translates to:
+  /// **'Quincenal'**
+  String get expensesBiweekly;
+
+  /// No description provided for @expensesMonthly.
+  ///
+  /// In es, this message translates to:
+  /// **'Mensual'**
+  String get expensesMonthly;
+
+  /// No description provided for @expensesWeeklyDay.
+  ///
+  /// In es, this message translates to:
+  /// **'Día de la semana'**
+  String get expensesWeeklyDay;
+
+  /// No description provided for @expensesFirstPayDay.
+  ///
+  /// In es, this message translates to:
+  /// **'Primer día de pago'**
+  String get expensesFirstPayDay;
+
+  /// No description provided for @expensesSecondPayDay.
+  ///
+  /// In es, this message translates to:
+  /// **'Segundo día de pago'**
+  String get expensesSecondPayDay;
+
+  /// No description provided for @expensesMonthlyDay.
+  ///
+  /// In es, this message translates to:
+  /// **'Día de pago'**
+  String get expensesMonthlyDay;
+
+  /// No description provided for @expensesStartDate.
+  ///
+  /// In es, this message translates to:
+  /// **'Fecha de inicio'**
+  String get expensesStartDate;
+
+  /// No description provided for @expensesEndDate.
+  ///
+  /// In es, this message translates to:
+  /// **'Fecha final (opcional)'**
+  String get expensesEndDate;
+
+  /// No description provided for @expensesActive.
+  ///
+  /// In es, this message translates to:
+  /// **'Activo'**
+  String get expensesActive;
+
+  /// No description provided for @expensesPaymentTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Registrar pago'**
+  String get expensesPaymentTitle;
+
+  /// No description provided for @expensesPaymentDate.
+  ///
+  /// In es, this message translates to:
+  /// **'Fecha de pago'**
+  String get expensesPaymentDate;
+
+  /// No description provided for @expensesDueDate.
+  ///
+  /// In es, this message translates to:
+  /// **'Vencimiento'**
+  String get expensesDueDate;
+
+  /// No description provided for @expensesNotes.
+  ///
+  /// In es, this message translates to:
+  /// **'Notas'**
+  String get expensesNotes;
+
+  /// No description provided for @expensesHistoryTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Historial de gastos'**
+  String get expensesHistoryTitle;
+
+  /// No description provided for @expensesFilterAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Todos'**
+  String get expensesFilterAll;
+
+  /// No description provided for @expensesFilterFixed.
+  ///
+  /// In es, this message translates to:
+  /// **'Fijos'**
+  String get expensesFilterFixed;
+
+  /// No description provided for @expensesFilterVariable.
+  ///
+  /// In es, this message translates to:
+  /// **'Variables'**
+  String get expensesFilterVariable;
+
+  /// No description provided for @expensesDeleteConfirmTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar gasto'**
+  String get expensesDeleteConfirmTitle;
+
+  /// No description provided for @expensesDeleteConfirmContent.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Eliminar este gasto? Esta acción no se puede deshacer.'**
+  String get expensesDeleteConfirmContent;
+
+  /// No description provided for @expensesDeletePaymentConfirmTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar pago'**
+  String get expensesDeletePaymentConfirmTitle;
+
+  /// No description provided for @expensesDeletePaymentConfirmContent.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Eliminar este pago del historial?'**
+  String get expensesDeletePaymentConfirmContent;
+
+  /// No description provided for @expensesNoResults.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin resultados.'**
+  String get expensesNoResults;
+
+  /// No description provided for @expensesFixedBadge.
+  ///
+  /// In es, this message translates to:
+  /// **'Fijo'**
+  String get expensesFixedBadge;
+
+  /// No description provided for @expensesVariableBadge.
+  ///
+  /// In es, this message translates to:
+  /// **'Variable'**
+  String get expensesVariableBadge;
+
+  /// No description provided for @expensesSearchHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar gasto...'**
+  String get expensesSearchHint;
+
+  /// No description provided for @expensesValidationName.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe el nombre del gasto.'**
+  String get expensesValidationName;
+
+  /// No description provided for @expensesValidationAmount.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe un valor válido.'**
+  String get expensesValidationAmount;
+
+  /// No description provided for @expensesValidationDays.
+  ///
+  /// In es, this message translates to:
+  /// **'Completa los días de pago.'**
+  String get expensesValidationDays;
+
+  /// No description provided for @expensesValidationDates.
+  ///
+  /// In es, this message translates to:
+  /// **'Revisa las fechas.'**
+  String get expensesValidationDates;
+
+  /// No description provided for @expensesWeeklyHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Se pagará cada semana.'**
+  String get expensesWeeklyHint;
+
+  /// No description provided for @expensesBiweeklyHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Se pagará dos veces al mes.'**
+  String get expensesBiweeklyHint;
+
+  /// No description provided for @expensesMonthlyHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Se pagará una vez al mes.'**
+  String get expensesMonthlyHint;
+
+  /// No description provided for @expensesDeleteFixedBlocked.
+  ///
+  /// In es, this message translates to:
+  /// **'No se puede eliminar un gasto fijo con pagos registrados.'**
+  String get expensesDeleteFixedBlocked;
+
+  /// No description provided for @savedExpense.
+  ///
+  /// In es, this message translates to:
+  /// **'Gasto guardado'**
+  String get savedExpense;
+
+  /// No description provided for @expensesPaymentSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'Pago registrado'**
+  String get expensesPaymentSaved;
+
+  /// No description provided for @expensesFixedDeactivated.
+  ///
+  /// In es, this message translates to:
+  /// **'Gasto fijo desactivado'**
+  String get expensesFixedDeactivated;
+
+  /// No description provided for @errorLoadExpenses.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudieron cargar los gastos'**
+  String get errorLoadExpenses;
+
+  /// No description provided for @incomeTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresos'**
+  String get incomeTitle;
+
+  /// No description provided for @incomeModeMonth.
+  ///
+  /// In es, this message translates to:
+  /// **'Mes'**
+  String get incomeModeMonth;
+
+  /// No description provided for @incomeModeRange.
+  ///
+  /// In es, this message translates to:
+  /// **'Rango'**
+  String get incomeModeRange;
+
+  /// No description provided for @incomeMonth.
+  ///
+  /// In es, this message translates to:
+  /// **'Mes de ingresos'**
+  String get incomeMonth;
+
+  /// No description provided for @incomeSelectMonth.
+  ///
+  /// In es, this message translates to:
+  /// **'Seleccionar mes'**
+  String get incomeSelectMonth;
+
+  /// No description provided for @incomeGross.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingreso bruto'**
+  String get incomeGross;
+
+  /// No description provided for @incomePaymentsReceived.
+  ///
+  /// In es, this message translates to:
+  /// **'Recaudado'**
+  String get incomePaymentsReceived;
+
+  /// No description provided for @incomeManicuristPay.
+  ///
+  /// In es, this message translates to:
+  /// **'Pago a manicuristas'**
+  String get incomeManicuristPay;
+
+  /// No description provided for @incomeFixed.
+  ///
+  /// In es, this message translates to:
+  /// **'Gastos fijos'**
+  String get incomeFixed;
+
+  /// No description provided for @incomeVariable.
+  ///
+  /// In es, this message translates to:
+  /// **'Gastos variables'**
+  String get incomeVariable;
+
+  /// No description provided for @incomeTotalExpenses.
+  ///
+  /// In es, this message translates to:
+  /// **'Gastos totales'**
+  String get incomeTotalExpenses;
+
+  /// No description provided for @incomeNet.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingreso neto'**
+  String get incomeNet;
+
+  /// No description provided for @incomeMargin.
+  ///
+  /// In es, this message translates to:
+  /// **'Margen neto'**
+  String get incomeMargin;
+
+  /// No description provided for @incomeAppointments.
+  ///
+  /// In es, this message translates to:
+  /// **'Citas'**
+  String get incomeAppointments;
+
+  /// No description provided for @incomeWithoutManicurist.
+  ///
+  /// In es, this message translates to:
+  /// **'Citas sin manicurista'**
+  String get incomeWithoutManicurist;
+
+  /// No description provided for @incomeNoManicuristNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Hay citas sin manicurista asignada; el pago a manicuristas puede no incluir todo el trabajo realizado.'**
+  String get incomeNoManicuristNote;
+
+  /// No description provided for @incomeManicuristBreakdown.
+  ///
+  /// In es, this message translates to:
+  /// **'Pago por manicurista'**
+  String get incomeManicuristBreakdown;
+
+  /// No description provided for @incomeExpenseBreakdown.
+  ///
+  /// In es, this message translates to:
+  /// **'Desglose de gastos'**
+  String get incomeExpenseBreakdown;
+
+  /// No description provided for @incomeFixedBreakdown.
+  ///
+  /// In es, this message translates to:
+  /// **'Gastos fijos pagados'**
+  String get incomeFixedBreakdown;
+
+  /// No description provided for @incomeVariableBreakdown.
+  ///
+  /// In es, this message translates to:
+  /// **'Gastos variables'**
+  String get incomeVariableBreakdown;
+
+  /// No description provided for @incomeBusinessData.
+  ///
+  /// In es, this message translates to:
+  /// **'Datos del negocio'**
+  String get incomeBusinessData;
+
+  /// No description provided for @incomeExportPdf.
+  ///
+  /// In es, this message translates to:
+  /// **'Exportar PDF'**
+  String get incomeExportPdf;
+
+  /// No description provided for @incomeProfileTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Datos del negocio'**
+  String get incomeProfileTitle;
+
+  /// No description provided for @incomeProfileRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Completa el nombre legal, la identificación y el representante para exportar el PDF.'**
+  String get incomeProfileRequired;
+
+  /// No description provided for @incomeProfileSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'Datos del negocio guardados'**
+  String get incomeProfileSaved;
+
+  /// No description provided for @incomeEmptyPeriod.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay movimientos en el período seleccionado.'**
+  String get incomeEmptyPeriod;
+
+  /// No description provided for @incomePdfExported.
+  ///
+  /// In es, this message translates to:
+  /// **'PDF exportado a {path}'**
+  String incomePdfExported(Object path);
+
+  /// No description provided for @incomePdfTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Estado de ingresos del negocio'**
+  String get incomePdfTitle;
+
+  /// No description provided for @incomePdfPeriod.
+  ///
+  /// In es, this message translates to:
+  /// **'Período'**
+  String get incomePdfPeriod;
+
+  /// No description provided for @incomePdfGenerated.
+  ///
+  /// In es, this message translates to:
+  /// **'Generado'**
+  String get incomePdfGenerated;
+
+  /// No description provided for @incomePdfBusiness.
+  ///
+  /// In es, this message translates to:
+  /// **'Negocio'**
+  String get incomePdfBusiness;
+
+  /// No description provided for @incomePdfConcept.
+  ///
+  /// In es, this message translates to:
+  /// **'Concepto'**
+  String get incomePdfConcept;
+
+  /// No description provided for @incomePdfAmount.
+  ///
+  /// In es, this message translates to:
+  /// **'Valor'**
+  String get incomePdfAmount;
+
+  /// No description provided for @incomePdfTaxId.
+  ///
+  /// In es, this message translates to:
+  /// **'NIT / Identificación'**
+  String get incomePdfTaxId;
+
+  /// No description provided for @incomePdfRepresentative.
+  ///
+  /// In es, this message translates to:
+  /// **'Representante'**
+  String get incomePdfRepresentative;
+
+  /// No description provided for @incomePdfAddress.
+  ///
+  /// In es, this message translates to:
+  /// **'Dirección'**
+  String get incomePdfAddress;
+
+  /// No description provided for @incomePdfCity.
+  ///
+  /// In es, this message translates to:
+  /// **'Ciudad'**
+  String get incomePdfCity;
+
+  /// No description provided for @incomePdfPhone.
+  ///
+  /// In es, this message translates to:
+  /// **'Teléfono'**
+  String get incomePdfPhone;
+
+  /// No description provided for @incomePdfEmail.
+  ///
+  /// In es, this message translates to:
+  /// **'Correo'**
+  String get incomePdfEmail;
+
+  /// No description provided for @incomePdfDueDate.
+  ///
+  /// In es, this message translates to:
+  /// **'Vencimiento'**
+  String get incomePdfDueDate;
+
+  /// No description provided for @incomePdfPaidDate.
+  ///
+  /// In es, this message translates to:
+  /// **'Fecha de pago'**
+  String get incomePdfPaidDate;
+
+  /// No description provided for @incomePdfPercentage.
+  ///
+  /// In es, this message translates to:
+  /// **'Porcentaje'**
+  String get incomePdfPercentage;
+
+  /// No description provided for @incomePdfDate.
+  ///
+  /// In es, this message translates to:
+  /// **'Fecha'**
+  String get incomePdfDate;
+
+  /// No description provided for @incomePdfMethodology.
+  ///
+  /// In es, this message translates to:
+  /// **'Documento generado a partir de los registros internos de citas y gastos de Diva Nails. No constituye una certificación contable ni un extracto bancario.'**
+  String get incomePdfMethodology;
+
+  /// No description provided for @incomePdfSignatureRepresentative.
+  ///
+  /// In es, this message translates to:
+  /// **'Firma del representante'**
+  String get incomePdfSignatureRepresentative;
+
+  /// No description provided for @incomePdfSignatureAccountant.
+  ///
+  /// In es, this message translates to:
+  /// **'Firma del contador'**
+  String get incomePdfSignatureAccountant;
+
+  /// No description provided for @incomePdfNoManicuristNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Nota: existen citas sin manicurista asignada en el período.'**
+  String get incomePdfNoManicuristNote;
+
+  /// No description provided for @incomePdfPage.
+  ///
+  /// In es, this message translates to:
+  /// **'Página {current} de {total}'**
+  String incomePdfPage(int current, int total);
+
+  /// No description provided for @incomeLegalName.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre legal'**
+  String get incomeLegalName;
+
+  /// No description provided for @incomeTaxId.
+  ///
+  /// In es, this message translates to:
+  /// **'NIT / Identificación'**
+  String get incomeTaxId;
+
+  /// No description provided for @incomeRepresentativeName.
+  ///
+  /// In es, this message translates to:
+  /// **'Representante legal'**
+  String get incomeRepresentativeName;
+
+  /// No description provided for @incomeRepresentativeId.
+  ///
+  /// In es, this message translates to:
+  /// **'Documento del representante'**
+  String get incomeRepresentativeId;
+
+  /// No description provided for @incomeAddress.
+  ///
+  /// In es, this message translates to:
+  /// **'Dirección'**
+  String get incomeAddress;
+
+  /// No description provided for @incomeCity.
+  ///
+  /// In es, this message translates to:
+  /// **'Ciudad'**
+  String get incomeCity;
+
+  /// No description provided for @incomePhone.
+  ///
+  /// In es, this message translates to:
+  /// **'Teléfono'**
+  String get incomePhone;
+
+  /// No description provided for @incomeEmail.
+  ///
+  /// In es, this message translates to:
+  /// **'Correo'**
+  String get incomeEmail;
+
+  /// No description provided for @incomeCurrency.
+  ///
+  /// In es, this message translates to:
+  /// **'Moneda'**
+  String get incomeCurrency;
+
+  /// No description provided for @incomeSaveBusiness.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar datos'**
+  String get incomeSaveBusiness;
+
+  /// No description provided for @incomeRequiredFields.
+  ///
+  /// In es, this message translates to:
+  /// **'Completa los campos obligatorios.'**
+  String get incomeRequiredFields;
+
+  /// No description provided for @incomeNoData.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin datos para el período.'**
+  String get incomeNoData;
+
+  /// No description provided for @incomeLoading.
+  ///
+  /// In es, this message translates to:
+  /// **'Calculando ingresos...'**
+  String get incomeLoading;
+
+  /// No description provided for @errorLoadIncome.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudieron calcular los ingresos'**
+  String get errorLoadIncome;
 }
 
 class _AppLocalizationsDelegate

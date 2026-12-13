@@ -1,9 +1,9 @@
 # Plan de implementación: gastos e ingresos reales del negocio
 
-> Documento de trabajo para un agente de IA. **No implementar todavía.**
-> Este plan describe el diseño, los archivos, las reglas de negocio, las pruebas
-> y los criterios de aceptación. La versión base de la aplicación es `1.5.5+15`
-> y el esquema actual de SQLite es `v6`.
+> Documento de trabajo para un agente de IA. **Implementado en la versión
+> `1.6.0`.** Este documento describe el diseño, los archivos, las reglas de
+> negocio, las pruebas y los criterios de aceptación. La versión base de la
+> aplicación es `1.5.5+15` y el esquema actual de SQLite es `v6`.
 
 ## 1. Objetivo
 

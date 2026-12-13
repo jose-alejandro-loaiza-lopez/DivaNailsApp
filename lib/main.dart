@@ -10,6 +10,8 @@ import 'application/app_container.dart';
 import 'l10n/generated/app_localizations.dart';
 import 'screens/services_screen.dart';
 import 'screens/appointments/appointments_screen.dart';
+import 'screens/expenses/expenses_screen.dart';
+import 'screens/income/business_income_screen.dart';
 import 'screens/manicurists_screen.dart';
 import 'screens/clients_screen.dart';
 import 'screens/stats_screen.dart';
@@ -259,7 +261,7 @@ class _MainScreenState extends State<MainScreen> {
     final requestedTab = _appData.consumeRequestedTab();
     final dateRequested = _appData.navigateToDate != null;
     if (requestedTab != null) {
-      setState(() => _currentIndex = requestedTab.clamp(0, 5));
+      setState(() => _currentIndex = requestedTab.clamp(0, 7));
     } else if (dateRequested) {
       setState(() => _currentIndex = 0);
     }
@@ -277,6 +279,8 @@ class _MainScreenState extends State<MainScreen> {
           ServicesScreen(container: _container, appData: _appData),
           ManicuristsScreen(container: _container, appData: _appData),
           StatsScreen(container: _container, appData: _appData),
+          ExpensesScreen(container: _container, appData: _appData),
+          BusinessIncomeScreen(container: _container, appData: _appData),
           SettingsScreen(container: _container, appData: _appData),
         ],
       ),
@@ -308,6 +312,16 @@ class _MainScreenState extends State<MainScreen> {
             icon: Icon(Icons.monetization_on_outlined),
             selectedIcon: Icon(Icons.monetization_on),
             label: l10n.navCash,
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.receipt_long_outlined),
+            selectedIcon: Icon(Icons.receipt_long),
+            label: l10n.navExpenses,
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.account_balance_outlined),
+            selectedIcon: Icon(Icons.account_balance),
+            label: l10n.navIncome,
           ),
           NavigationDestination(
             icon: Icon(Icons.settings_outlined),

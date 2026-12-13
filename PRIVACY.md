@@ -8,6 +8,8 @@ servidores externos ni requiere conexión a internet para funcionar.
 La aplicación guarda localmente:
 
 - Citas, clientes, servicios, manicuristas y pagos.
+- Gastos fijos, gastos variables y pagos registrados.
+- Datos del negocio usados en el PDF de ingresos.
 - Preferencias de tema, rutas y anchos de columnas.
 - Copias de seguridad de la base de datos.
 - Registros técnicos de fallos operativos.
@@ -18,12 +20,12 @@ La aplicación guarda localmente:
   configurada por el usuario.
 - Copias de seguridad: subcarpeta `Backups` junto a la base de datos.
 - Registros de fallos: subcarpeta `logs` junto a la base de datos.
-- Exportaciones CSV: carpeta configurada en Ajustes.
+- Exportaciones CSV y PDF: carpeta configurada en Ajustes.
 
 ## Finalidad
 
 Los datos se usan exclusivamente para la operación del spa: agenda, clientes,
-servicios, comisiones y reportes de caja.
+servicios, comisiones, gastos y reportes de caja e ingresos.
 
 ## Compartición
 

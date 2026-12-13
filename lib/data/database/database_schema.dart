@@ -6,8 +6,9 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 ///
 /// Version 5 removes the legacy JSON columns and is reached through a full
 /// rebuild from v2/v3/v4 databases. Version 6 allows negative additional
-/// charges (discounts) by removing the old non-negative triggers.
-const int kDatabaseVersion = 6;
+/// charges (discounts) by removing the old non-negative triggers. Version 7
+/// adds fixed expenses, variable expenses and the business profile.
+const int kDatabaseVersion = 7;
 
 class DatabaseSchema {
   const DatabaseSchema._();
@@ -20,6 +21,7 @@ class DatabaseSchema {
     await _createNormalizedTables(db);
     await _createIndexes(db);
     await _createIntegrityTriggers(db);
+    await _createExpenseTables(db);
   }
 
   static Future<void> upgrade(
@@ -32,6 +34,9 @@ class DatabaseSchema {
     }
     if (oldVersion < 6) {
       await _migrateToV6(db);
+    }
+    if (oldVersion < 7) {
+      await _createExpenseTables(db);
     }
   }
 
@@ -187,6 +192,78 @@ class DatabaseSchema {
     );
     await db.execute(
       'CREATE INDEX IF NOT EXISTS idx_appointments_manicurist ON appointments(manicurist_id)',
+    );
+  }
+
+  static Future<void> _createExpenseTables(DatabaseExecutor db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS fixed_expenses (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL,
+        description TEXT NOT NULL DEFAULT '',
+        amount_cents INTEGER NOT NULL DEFAULT 0 CHECK(amount_cents >= 0),
+        frequency TEXT NOT NULL
+          CHECK(frequency IN ('weekly', 'biweekly', 'monthly')),
+        weekly_day INTEGER CHECK(weekly_day BETWEEN 1 AND 7),
+        first_pay_day INTEGER CHECK(first_pay_day BETWEEN 1 AND 31),
+        second_pay_day INTEGER CHECK(second_pay_day BETWEEN 1 AND 31),
+        monthly_day INTEGER CHECK(monthly_day BETWEEN 1 AND 31),
+        start_date TEXT NOT NULL,
+        end_date TEXT,
+        active INTEGER NOT NULL DEFAULT 1 CHECK(active IN (0, 1)),
+        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+      )
+    ''');
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS fixed_expense_payments (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        fixed_expense_id INTEGER NOT NULL,
+        due_date TEXT NOT NULL,
+        paid_on TEXT NOT NULL,
+        amount_cents INTEGER NOT NULL DEFAULT 0 CHECK(amount_cents >= 0),
+        notes TEXT NOT NULL DEFAULT '',
+        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        UNIQUE(fixed_expense_id, due_date)
+      )
+    ''');
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS variable_expenses (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL,
+        description TEXT NOT NULL DEFAULT '',
+        amount_cents INTEGER NOT NULL DEFAULT 0 CHECK(amount_cents >= 0),
+        spent_on TEXT NOT NULL,
+        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+      )
+    ''');
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS business_profile (
+        id INTEGER PRIMARY KEY CHECK(id = 1),
+        legal_name TEXT NOT NULL DEFAULT '',
+        tax_id TEXT NOT NULL DEFAULT '',
+        representative_name TEXT NOT NULL DEFAULT '',
+        representative_id TEXT NOT NULL DEFAULT '',
+        address TEXT NOT NULL DEFAULT '',
+        city TEXT NOT NULL DEFAULT '',
+        phone TEXT NOT NULL DEFAULT '',
+        email TEXT NOT NULL DEFAULT '',
+        currency_code TEXT NOT NULL DEFAULT 'COP',
+        updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+      )
+    ''');
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_fixed_expenses_active '
+      'ON fixed_expenses(active)',
+    );
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_fixed_payments_paid_on '
+      'ON fixed_expense_payments(paid_on)',
+    );
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_variable_expenses_spent_on '
+      'ON variable_expenses(spent_on)',
     );
   }
 

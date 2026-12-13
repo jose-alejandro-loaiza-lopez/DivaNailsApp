@@ -106,12 +106,12 @@ class _ClientsScreenState extends State<ClientsScreen> {
 
   Future<void> _load() async {
     final request = ++_loadRequest;
-    final l10n = AppLocalizations.of(context);
     _loadError = null;
     try {
       final clients = await _clientsService.loadSorted();
       final counts = await _clientsService.appointmentCounts();
       if (!mounted || request != _loadRequest) return;
+      final l10n = AppLocalizations.of(context);
       setState(() {
         _clients = clients;
         _appointmentCounts = counts;

@@ -255,6 +255,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final text = report.errors.join(' ').toLowerCase();
     if (text.contains('client_id')) return 1;
     if (text.contains('manicurista')) return 3;
+    if (text.contains('gastos fijos') || text.contains('pagos fijos')) return 5;
     return 0;
   }
 

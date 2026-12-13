@@ -67,6 +67,29 @@ class DatabaseIntegrityService {
         )
       ''', 'pagos normalizados huérfanos'),
     );
+    errors.addAll(
+      await _orphanCounts(db, '''
+        SELECT COUNT(*) AS cnt FROM fixed_expense_payments p
+        WHERE NOT EXISTS (
+          SELECT 1 FROM fixed_expenses f WHERE f.id = p.fixed_expense_id
+        )
+      ''', 'pagos fijos huérfanos'),
+    );
+
+    final invalidFixed = await db.rawQuery('''
+      SELECT COUNT(*) AS cnt FROM fixed_expenses
+      WHERE (frequency = 'weekly' AND weekly_day IS NULL)
+         OR (frequency = 'biweekly' AND (
+              first_pay_day IS NULL OR second_pay_day IS NULL
+              OR first_pay_day = second_pay_day))
+         OR (frequency = 'monthly' AND monthly_day IS NULL)
+    ''');
+    final invalidFixedCount = invalidFixed.first['cnt'] as int? ?? 0;
+    if (invalidFixedCount > 0) {
+      warnings.add(
+        '$invalidFixedCount gastos fijos tienen una programación incompleta',
+      );
+    }
 
     final duplicateServices = await db.rawQuery('''
       SELECT COUNT(*) AS cnt FROM (

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../services/translation_service.dart';
+import 'app_logger.dart';
 
 class ErrorHandler {
   static final GlobalKey<ScaffoldMessengerState> scaffoldMessengerKey =
@@ -26,6 +27,7 @@ class ErrorHandler {
 
   static void show(dynamic error) {
     final msg = error.toString();
+    AppLogger.instance.log('ui', error, StackTrace.current);
     debugPrint('Error: $msg');
     _showSnackBar(
       SnackBar(

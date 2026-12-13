@@ -35,7 +35,18 @@ class _ManicuristsScreenState extends State<ManicuristsScreen> {
   String? _loadError;
   int _loadRequest = 0;
   final _controllers = <ManicuristRowControllers>[];
+  final _newCtrl = ManicuristRowControllers();
+  final _newProfitCtrl = TextEditingController(text: '40');
   final _scrollCtrl = SmoothScrollController();
+  String _search = '';
+
+  List<Manicurist> get _filteredManicurists {
+    if (_search.isEmpty) return _manicurists;
+    final query = _search.toLowerCase();
+    return _manicurists
+        .where((manicurist) => manicurist.name.toLowerCase().contains(query))
+        .toList();
+  }
 
   @override
   void initState() {
@@ -70,7 +81,7 @@ class _ManicuristsScreenState extends State<ManicuristsScreen> {
   }
 
   void _syncControllers() {
-    final needed = _manicurists.length + 1;
+    final needed = _manicurists.length;
     while (_controllers.length < needed) {
       _controllers.add(ManicuristRowControllers());
     }
@@ -85,15 +96,14 @@ class _ManicuristsScreenState extends State<ManicuristsScreen> {
       }
       controller.profitText = manicurist.profitPercentage.toStringAsFixed(0);
     }
-    final last = _controllers.last;
-    last.name.text = '';
-    last.profitText = '40';
   }
 
   @override
   void dispose() {
     _appData.removeListener(_onAppDataChanged);
     _guard.unregister(_dirtyOwner);
+    _newCtrl.dispose();
+    _newProfitCtrl.dispose();
     for (final controller in _controllers) {
       controller.dispose();
     }
@@ -109,15 +119,11 @@ class _ManicuristsScreenState extends State<ManicuristsScreen> {
   }
 
   bool _hasUnsavedChanges() {
-    for (var i = 0; i < _controllers.length; i++) {
+    if (_newCtrl.name.text.isNotEmpty || _newProfitCtrl.text.trim() != '40') {
+      return true;
+    }
+    for (var i = 0; i < _controllers.length && i < _manicurists.length; i++) {
       final controller = _controllers[i];
-      if (i >= _manicurists.length) {
-        if (controller.name.text.isNotEmpty ||
-            controller.profitText.trim() != '40') {
-          return true;
-        }
-        continue;
-      }
       final manicurist = _manicurists[i];
       if (controller.name.text != manicurist.name ||
           controller.profitText !=
@@ -128,20 +134,36 @@ class _ManicuristsScreenState extends State<ManicuristsScreen> {
     return false;
   }
 
-  Future<void> _saveRow(int index) async {
-    if (index >= _controllers.length) return;
+  Future<void> _saveNew() async {
     final l10n = AppLocalizations.of(context);
-    final controller = _controllers[index];
-    final isNew = index >= _manicurists.length;
     try {
       await _service.save(
-        current: isNew ? null : _manicurists[index],
+        name: _newCtrl.name.text,
+        profitInput: _newProfitCtrl.text,
+      );
+      _newCtrl.name.clear();
+      _newProfitCtrl.text = '40';
+      _appData.notifyChanged([DataDomain.manicurists, DataDomain.appointments]);
+      await _load();
+      ErrorHandler.showMessage(l10n.savedManicurist);
+    } on ValidationException catch (error) {
+      ErrorHandler.showMessage(error.message, isError: true);
+    } catch (error) {
+      ErrorHandler.show(error);
+    }
+  }
+
+  Future<void> _saveRow(int index) async {
+    if (index >= _controllers.length || index >= _manicurists.length) return;
+    final controller = _controllers[index];
+    try {
+      await _service.save(
+        current: _manicurists[index],
         name: controller.name.text,
         profitInput: controller.profitText,
       );
       _appData.notifyChanged([DataDomain.manicurists, DataDomain.appointments]);
       await _load();
-      if (isNew) ErrorHandler.showMessage(l10n.savedManicurist);
     } on ValidationException catch (error) {
       ErrorHandler.showMessage(error.message, isError: true);
     } catch (error) {
@@ -199,6 +221,7 @@ class _ManicuristsScreenState extends State<ManicuristsScreen> {
     }
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
+    final filtered = _filteredManicurists;
     return Scaffold(
       appBar: AppBar(
         title: Text(AppLocalizations.of(context).manicuristsTitle),
@@ -206,6 +229,108 @@ class _ManicuristsScreenState extends State<ManicuristsScreen> {
       ),
       body: Column(
         children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+            child: SizedBox(
+              height: 48,
+              child: TextField(
+                decoration: InputDecoration(
+                  hintText: l10n.hintSearchManicurists,
+                  isDense: true,
+                  prefixIcon: const Icon(Icons.search),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                ),
+                onChanged: (value) => setState(() => _search = value),
+              ),
+            ),
+          ),
+          if (_search.isEmpty)
+            Container(
+              height: 48,
+              margin: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+              decoration: BoxDecoration(
+                color: theme.colorScheme.primaryContainer.withValues(
+                  alpha: 0.3,
+                ),
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(
+                  color: theme.colorScheme.primary.withValues(alpha: 0.3),
+                ),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    flex: 4,
+                    child: TextField(
+                      controller: _newCtrl.name,
+                      focusNode: _newCtrl.nameFocus,
+                      decoration: InputDecoration(
+                        isDense: true,
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 12,
+                        ),
+                        border: InputBorder.none,
+                        hintText: l10n.headerName,
+                        hintStyle: TextStyle(
+                          color: theme.hintColor,
+                          fontSize: 14,
+                        ),
+                      ),
+                      style: const TextStyle(fontSize: 14),
+                      textCapitalization: TextCapitalization.words,
+                    ),
+                  ),
+                  Expanded(
+                    flex: 1,
+                    child: TextField(
+                      controller: _newProfitCtrl,
+                      decoration: InputDecoration(
+                        isDense: true,
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 12,
+                        ),
+                        border: InputBorder.none,
+                        hintText: l10n.headerProfitPercent,
+                        hintStyle: TextStyle(
+                          color: theme.hintColor,
+                          fontSize: 14,
+                        ),
+                        suffixText: '%',
+                        suffixStyle: TextStyle(
+                          fontSize: 12,
+                          color: theme.hintColor,
+                        ),
+                      ),
+                      style: const TextStyle(fontSize: 14),
+                      keyboardType: TextInputType.number,
+                    ),
+                  ),
+                  SizedBox(
+                    width: 44,
+                    child: Center(
+                      child: IconButton(
+                        tooltip: l10n.tooltipSaveManicurist,
+                        icon: const Icon(
+                          Icons.check_circle,
+                          color: Colors.green,
+                        ),
+                        onPressed: _saveNew,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          if (_search.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: Divider(height: 16, color: theme.dividerColor),
+            ),
+          if (_search.isNotEmpty) const SizedBox(height: 8),
           Container(
             decoration: BoxDecoration(
               color: theme.colorScheme.primaryContainer,
@@ -223,22 +348,34 @@ class _ManicuristsScreenState extends State<ManicuristsScreen> {
             ),
           ),
           Expanded(
-            child: ListView.builder(
-              controller: _scrollCtrl,
-              itemCount: _controllers.length,
-              itemExtent: 48,
-              itemBuilder: (context, index) {
-                final isNew = index == _manicurists.length;
-                return ManicuristRow(
-                  key: ValueKey('man_$index'),
-                  controllers: _controllers[index],
-                  isNewRow: isNew,
-                  even: index.isEven,
-                  onDelete: isNew ? null : () => _delete(index),
-                  onSave: () => _saveRow(index),
-                );
-              },
-            ),
+            child: filtered.isEmpty
+                ? Center(
+                    child: Text(
+                      _search.isEmpty
+                          ? l10n.emptyManicurists
+                          : l10n.emptySearch,
+                      style: TextStyle(color: theme.hintColor),
+                    ),
+                  )
+                : ListView.builder(
+                    controller: _scrollCtrl,
+                    itemCount: filtered.length,
+                    itemExtent: 48,
+                    itemBuilder: (context, index) {
+                      final manicuristIndex = _manicurists.indexOf(
+                        filtered[index],
+                      );
+                      final manicurist = _manicurists[manicuristIndex];
+                      return ManicuristRow(
+                        key: ValueKey('man_${manicurist.id}'),
+                        controllers: _controllers[manicuristIndex],
+                        isNewRow: false,
+                        even: manicuristIndex.isEven,
+                        onDelete: () => _delete(manicuristIndex),
+                        onSave: () => _saveRow(manicuristIndex),
+                      );
+                    },
+                  ),
           ),
         ],
       ),
@@ -249,7 +386,9 @@ class _ManicuristsScreenState extends State<ManicuristsScreen> {
     return Expanded(
       flex: flex,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+        height: 48,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        alignment: Alignment.centerLeft,
         child: Text(
           text,
           style: TextStyle(

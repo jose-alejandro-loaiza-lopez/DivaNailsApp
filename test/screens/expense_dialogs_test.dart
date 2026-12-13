@@ -178,4 +178,83 @@ void main() {
     await tester.tap(find.text('Cerrar'));
     await settle(tester);
   });
+
+  testWidgets('fixed expense dialog saves a new monthly expense', (
+    tester,
+  ) async {
+    final context = await host(tester);
+    bool? result;
+    unawaited(
+      showFixedExpenseDialog(
+        context,
+        service: expenses,
+      ).then((value) => result = value),
+    );
+    await tester.pumpAndSettle();
+
+    final fields = find.byType(TextFormField);
+    await tester.enterText(fields.at(0), 'Internet');
+    await tester.enterText(fields.at(1), 'Plan hogar');
+    await tester.enterText(fields.at(2), '120000');
+    await tester.tap(find.widgetWithText(FilledButton, 'Guardar'));
+    await settle(tester);
+
+    expect(result, isTrue);
+    final saved = await tester.runAsync(() => expenses.loadFixedExpenses());
+    expect(saved!.map((item) => item.name), contains('Internet'));
+  });
+
+  testWidgets('variable expense dialog saves a new expense', (tester) async {
+    final context = await host(tester);
+    bool? result;
+    unawaited(
+      showVariableExpenseDialog(
+        context,
+        service: expenses,
+      ).then((value) => result = value),
+    );
+    await tester.pumpAndSettle();
+
+    final fields = find.byType(TextFormField);
+    await tester.enterText(fields.at(0), 'Insumos nuevos');
+    await tester.enterText(fields.at(1), 'Esmaltes');
+    await tester.enterText(fields.at(2), '90000');
+    await tester.tap(find.widgetWithText(FilledButton, 'Guardar'));
+    await settle(tester);
+
+    expect(result, isTrue);
+    final today = DateTime.now();
+    final history = await tester.runAsync(
+      () => expenses.loadHistory(
+        from: DateTime(today.year, today.month, today.day),
+        to: DateTime(today.year, today.month, today.day),
+      ),
+    );
+    expect(history!.map((item) => item.name), contains('Insumos nuevos'));
+  });
+
+  testWidgets('fixed payment dialog records a payment', (tester) async {
+    final context = await host(tester);
+    final fixedList = await tester.runAsync(() => expenses.loadFixedExpenses());
+    final fixed = fixedList!.firstWhere((item) => item.name == 'Arriendo');
+    bool? result;
+    unawaited(
+      showFixedExpensePaymentDialog(
+        context,
+        service: expenses,
+        expense: fixed,
+        dueDate: DateTime(2024, 6, 1),
+      ).then((value) => result = value),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.widgetWithText(FilledButton, 'Guardar'));
+    await settle(tester);
+
+    expect(result, isTrue);
+    final payments = await tester.runAsync(
+      () => expenses.loadPaymentsForExpense(fixed.id!),
+    );
+    expect(payments, hasLength(1));
+  });
 }

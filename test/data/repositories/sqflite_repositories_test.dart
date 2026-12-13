@@ -82,6 +82,17 @@ void main() {
     expect(loaded.single.serviceEntries.single.price, 50);
   });
 
+  test('a day without records returns a growable list', () async {
+    final loaded = await appointments.getByDate(DateTime(2024, 6, 2));
+
+    expect(loaded, isEmpty);
+    expect(
+      () => loaded.add(appointment(date: DateTime(2024, 6, 2))),
+      returnsNormally,
+    );
+    expect(loaded, hasLength(1));
+  });
+
   test('client updates and deletes preserve appointment history', () async {
     final clientId = await clients.insert(
       Client(phone: '300', name: 'Ana', lastName: 'Perez'),

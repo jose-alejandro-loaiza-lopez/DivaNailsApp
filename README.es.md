@@ -22,12 +22,12 @@ Versión actual: **1.7.1+22**.
 - **Clientes**: CRUD con búsqueda, cumpleaños, ubicación
 - **Servicios**: CRUD de servicios con precios
 - **Manicuristas**: CRUD con porcentaje de ganancia
-- **Caja**: Reportes semanales o por rango de fechas, exportación a Excel
+- **Caja**: Dashboard semanal o por rango con tarjetas KPI, reparto del ingreso, avance de cobros, medios de pago y detalle por manicurista; exportación a Excel
 - **Gastos**: Dashboard de gastos fijos y variables con tarjetas KPI, gráficos, próximos pagos, vencidos e historial
 - **Ingresos**: Dashboard del ingreso neto del negocio con facturado, recaudado, por recaudar, remuneración del personal, gastos y margen; incluye gráficos de evolución y distribución
 - **Certificación PDF**: Documento formal tamaño carta para bancos en Colombia, con encabezado del negocio, NIT, destinatario, período, detalle de ingresos y egresos, valor en letras y firmas del representante legal y del contador público
 - **Exportación XLSX**: Libro con hojas de resumen, ingresos detallados, gastos detallados y personal, ordenado por fecha
-- **Ajustes**: Modo oscuro, idioma, color de tema, rutas de base de datos, copias de seguridad, restauración, diagnóstico y registro de fallos
+- **Ajustes**: Modo oscuro, idioma, color de tema, navegación, rutas de base de datos, copias de seguridad, restauración, diagnóstico y registro persistente de errores
 - **Validaciones**: Pagos negativos, adicionales negativos como descuento, cumpleaños reales, servicios duplicados y porcentajes 0-100
 - **Protección**: Aviso de cambios sin guardar al cambiar de pestaña o cerrar la app
 - **Integridad**: Diagnóstico de huérfanos, trigger constraints y verificación completa
@@ -56,7 +56,7 @@ flutter test --tags benchmark
 flutter analyze
 ```
 
-La suite automatizada contiene actualmente **176 pruebas** más **2 benchmarks**.
+La suite automatizada contiene actualmente **204 pruebas** más **2 benchmarks**.
 La cobertura se valida en CI con un mínimo de 70%.
 
 ## Compilación

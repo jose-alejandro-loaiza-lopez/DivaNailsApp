@@ -92,10 +92,12 @@ con una versión mucho más antigua de la app no está garantizado (downgrade).
 
 - Versión de aplicación: `1.7.1+22`.
 - Versión de esquema SQLite: `7`.
-- Suite automatizada: **176 pruebas** + **2 benchmarks** de rendimiento.
-- Cobertura de líneas: ~72.0% (umbral de CI: 70%).
+- Suite automatizada: **204 pruebas** + **2 benchmarks** de rendimiento.
+- Cobertura de líneas: ~82.5% (umbral de CI: 70%). El cálculo excluye los
+  getters generados de `lib/l10n/generated/`; el resto del código sí se mide.
 - Integración continua: workflow de Windows en `.github/workflows/windows.yml`.
-- Registro de fallos operativos: `<carpeta de la BD>/logs/errors.log`.
+- Registro de errores: `<carpeta de la BD>/logs/errors.log` (o el directorio de
+  soporte de la aplicación si la base está en otra ruta).
 - Revisión técnica y backlog priorizado: [APP_REVIEW.md](APP_REVIEW.md).
 
 ## Validaciones de negocio
@@ -283,6 +285,32 @@ recibiendo `double` para no romper los widgets existentes.
 - Ajustes se organiza en cuatro secciones responsive: Apariencia, Datos y
   almacenamiento, Mantenimiento e Información. En anchos amplios usa dos
   columnas y un ancho máximo de 1240 px.
+
+## Caja
+
+`StatsScreen` conserva la navegación semanal o por rango y delega el cálculo a
+`PeriodStats`. `StatsSummary` es solo presentación responsive:
+
+- tarjetas KPI: bruto, citas, ticket promedio, pagado, pendiente y ganancia;
+- reparto del ingreso en dona y avance de cobros del período;
+- medios de pago con barras proporcionales;
+- detalle por manicurista en tarjetas con bruto, porcentaje y neto;
+- exportación a Excel.
+
+En anchos angostos los bloques se apilan; en anchos amplios usan dos columnas.
+`PeriodStats.appointmentCount` cuenta todas las citas del período, tengan o no
+manicurista asignada, y `averageTicket` se calcula en centavos.
+
+## Registro de errores
+
+- `AppLogger` escribe `logs/errors.log` junto a la base de datos (o en el
+  directorio de soporte si no puede resolverla). Registra errores de UI,
+  `FlutterError.onError` y `PlatformDispatcher.onError`.
+- `ErrorHandler.show` conserva el mensaje amigable y la copia al portapapeles,
+  pero además persiste el error con su stack trace.
+- Ajustes > Mantenimiento permite abrir el archivo de log.
+- `DatabaseFailureLog` sigue registrando fallos de backup/restauración en el
+  mismo archivo cuando la base está en la ruta predeterminada.
 
 ## Desplazamiento con rueda del ratón
 

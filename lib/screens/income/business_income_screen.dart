@@ -301,17 +301,7 @@ class _BusinessIncomeScreenState extends State<BusinessIncomeScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.incomeTitle),
-        centerTitle: true,
-        actions: [
-          IconButton(
-            tooltip: l10n.incomeBusinessData,
-            icon: const Icon(Icons.business_outlined),
-            onPressed: _editProfile,
-          ),
-        ],
-      ),
+      appBar: AppBar(title: Text(l10n.incomeTitle), centerTitle: true),
       body: ListenableBuilder(
         listenable: _controller,
         builder: (context, _) {

@@ -111,6 +111,17 @@ class StatsController extends ChangeNotifier {
     refresh();
   }
 
+  void goToToday() {
+    if (_mode == StatsDateMode.week) {
+      _initWeek();
+    } else {
+      final today = _today();
+      _from = today;
+      _to = today;
+    }
+    refresh();
+  }
+
   void selectWeek(int week, int year) {
     _weekNumber = week;
     _weekYear = year;

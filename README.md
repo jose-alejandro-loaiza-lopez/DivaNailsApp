@@ -17,7 +17,7 @@ Current version: **1.7.1+22**.
 
 - Appointment schedule with time, client, services and payment status.
 - CRUD for clients, services and manicurists with search.
-- Weekly and date-range cash reports.
+- Cash dashboard with weekly or date-range periods, KPI cards, revenue split, collection progress, payment-method breakdown and manicurist detail.
 - Dashboard-style expense and income screens with KPI cards, charts and a responsive desktop layout.
 - Expense dashboard with recurring fixed expenses, variable expenses, upcoming payments and full history.
 - Business income dashboard with billed, collected, receivable, personnel compensation, expenses and net income.
@@ -25,7 +25,7 @@ Current version: **1.7.1+22**.
 - Detailed XLSX export with summary, income, expenses and personnel sheets.
 - Export reports to Excel and back up the local database.
 - Safe backup verification and guided restore from a `.db` file.
-- Failure log for backup/restore problems and retry views for load errors.
+- Persistent error log for UI, platform and backup/restore failures, accessible from Settings > Maintenance, plus retry views for load errors.
 - Database integrity diagnostics and versioned validation triggers.
 - Unsaved-changes protection when switching tabs or closing the app.
 - Spanish/English localization for the main navigation shell and the new dashboards.
@@ -66,7 +66,7 @@ flutter test --tags benchmark
 flutter analyze
 ```
 
-The automated suite currently contains **176 tests** plus **2 benchmark tests**.
+The automated suite currently contains **204 tests** plus **2 benchmark tests**.
 Coverage is checked in CI with a 70% minimum.
 
 ## Build

@@ -122,7 +122,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsDatabase => 'Base de datos';
 
   @override
-  String get settingsExportExcel => 'Exportar Excel';
+  String get settingsExportExcel => 'Ubicación para exportar';
 
   @override
   String get settingsBackup => 'Copias de seguridad';
@@ -135,6 +135,16 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingsVerify => 'Verificar';
+
+  @override
+  String get settingsErrorLog => 'Registro de errores';
+
+  @override
+  String get settingsErrorLogDescription =>
+      'Historial de fallos guardado en el equipo';
+
+  @override
+  String get settingsOpenLogs => 'Abrir registro';
 
   @override
   String get settingsGoFix => 'Ir a corregir';
@@ -236,10 +246,16 @@ class AppLocalizationsEs extends AppLocalizations {
   String get hintSearchServices => 'Buscar servicios...';
 
   @override
+  String get hintSearchManicurists => 'Buscar manicuristas...';
+
+  @override
   String get emptyClients => 'Sin clientes';
 
   @override
   String get emptyServices => 'Sin servicios';
+
+  @override
+  String get emptyManicurists => 'Sin manicuristas';
 
   @override
   String get emptyCash => 'Sin registros en el período';
@@ -282,6 +298,46 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get summaryExportExcel => 'Exportar a Excel';
+
+  @override
+  String get cashSummary => 'Resumen del período';
+
+  @override
+  String get cashDistribution => 'Cómo se reparte el ingreso';
+
+  @override
+  String get cashManicuristDetail => 'Detalle por manicurista';
+
+  @override
+  String get cashAverageTicket => 'Ticket promedio';
+
+  @override
+  String get cashCollection => 'Cobros del período';
+
+  @override
+  String get cashCollected => 'Cobrado';
+
+  @override
+  String get cashNet => 'Neto';
+
+  @override
+  String get cashPending => 'Pendiente';
+
+  @override
+  String get cashExportDescription =>
+      'Descarga el detalle de las citas del período en Excel.';
+
+  @override
+  String get cashNoManicurists => 'Sin manicuristas asignadas en el período';
+
+  @override
+  String get cashPreviousWeek => 'Semana anterior';
+
+  @override
+  String get cashNextWeek => 'Semana siguiente';
+
+  @override
+  String get cashCurrentPeriod => 'Ir al período actual';
 
   @override
   String get dateFrom => 'Desde';
@@ -543,6 +599,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get tooltipSaveService => 'Guardar servicio';
+
+  @override
+  String get tooltipSaveManicurist => 'Guardar manicurista';
 
   @override
   String get unsavedChangesTitle => 'Cambios sin guardar';

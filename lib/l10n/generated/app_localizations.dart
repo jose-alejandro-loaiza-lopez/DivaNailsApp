@@ -317,7 +317,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsExportExcel.
   ///
   /// In es, this message translates to:
-  /// **'Exportar Excel'**
+  /// **'Ubicación para exportar'**
   String get settingsExportExcel;
 
   /// No description provided for @settingsBackup.
@@ -343,6 +343,24 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Verificar'**
   String get settingsVerify;
+
+  /// No description provided for @settingsErrorLog.
+  ///
+  /// In es, this message translates to:
+  /// **'Registro de errores'**
+  String get settingsErrorLog;
+
+  /// No description provided for @settingsErrorLogDescription.
+  ///
+  /// In es, this message translates to:
+  /// **'Historial de fallos guardado en el equipo'**
+  String get settingsErrorLogDescription;
+
+  /// No description provided for @settingsOpenLogs.
+  ///
+  /// In es, this message translates to:
+  /// **'Abrir registro'**
+  String get settingsOpenLogs;
 
   /// No description provided for @settingsGoFix.
   ///
@@ -542,6 +560,12 @@ abstract class AppLocalizations {
   /// **'Buscar servicios...'**
   String get hintSearchServices;
 
+  /// No description provided for @hintSearchManicurists.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar manicuristas...'**
+  String get hintSearchManicurists;
+
   /// No description provided for @emptyClients.
   ///
   /// In es, this message translates to:
@@ -553,6 +577,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Sin servicios'**
   String get emptyServices;
+
+  /// No description provided for @emptyManicurists.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin manicuristas'**
+  String get emptyManicurists;
 
   /// No description provided for @emptyCash.
   ///
@@ -637,6 +667,84 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Exportar a Excel'**
   String get summaryExportExcel;
+
+  /// No description provided for @cashSummary.
+  ///
+  /// In es, this message translates to:
+  /// **'Resumen del período'**
+  String get cashSummary;
+
+  /// No description provided for @cashDistribution.
+  ///
+  /// In es, this message translates to:
+  /// **'Cómo se reparte el ingreso'**
+  String get cashDistribution;
+
+  /// No description provided for @cashManicuristDetail.
+  ///
+  /// In es, this message translates to:
+  /// **'Detalle por manicurista'**
+  String get cashManicuristDetail;
+
+  /// No description provided for @cashAverageTicket.
+  ///
+  /// In es, this message translates to:
+  /// **'Ticket promedio'**
+  String get cashAverageTicket;
+
+  /// No description provided for @cashCollection.
+  ///
+  /// In es, this message translates to:
+  /// **'Cobros del período'**
+  String get cashCollection;
+
+  /// No description provided for @cashCollected.
+  ///
+  /// In es, this message translates to:
+  /// **'Cobrado'**
+  String get cashCollected;
+
+  /// No description provided for @cashNet.
+  ///
+  /// In es, this message translates to:
+  /// **'Neto'**
+  String get cashNet;
+
+  /// No description provided for @cashPending.
+  ///
+  /// In es, this message translates to:
+  /// **'Pendiente'**
+  String get cashPending;
+
+  /// No description provided for @cashExportDescription.
+  ///
+  /// In es, this message translates to:
+  /// **'Descarga el detalle de las citas del período en Excel.'**
+  String get cashExportDescription;
+
+  /// No description provided for @cashNoManicurists.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin manicuristas asignadas en el período'**
+  String get cashNoManicurists;
+
+  /// No description provided for @cashPreviousWeek.
+  ///
+  /// In es, this message translates to:
+  /// **'Semana anterior'**
+  String get cashPreviousWeek;
+
+  /// No description provided for @cashNextWeek.
+  ///
+  /// In es, this message translates to:
+  /// **'Semana siguiente'**
+  String get cashNextWeek;
+
+  /// No description provided for @cashCurrentPeriod.
+  ///
+  /// In es, this message translates to:
+  /// **'Ir al período actual'**
+  String get cashCurrentPeriod;
 
   /// No description provided for @dateFrom.
   ///
@@ -1093,6 +1201,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Guardar servicio'**
   String get tooltipSaveService;
+
+  /// No description provided for @tooltipSaveManicurist.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar manicurista'**
+  String get tooltipSaveManicurist;
 
   /// No description provided for @unsavedChangesTitle.
   ///

@@ -864,3 +864,28 @@ Implementada sobre la base de la iteración 1.6.3:
   almacenamiento, Mantenimiento e Información.
 - Se agregan pruebas para la persistencia de la posición de navegación y las
   nuevas etiquetas en español e inglés.
+
+## 17. Iteración 1.7.2 — caja, registro y errores (rama develop)
+
+- Se corrige el registro de citas en días sin datos: el repositorio devuelve una
+  lista mutable y la pantalla copia la lista del día antes de agregar la primera
+  cita. Esto elimina la excepción `Unsupported operation` y el estado falso de
+  "cambios sin guardar" al seleccionar un cliente.
+- Se agrega `AppLogger` para persistir errores de UI, `FlutterError.onError` y
+  `PlatformDispatcher.onError` en `logs/errors.log`, con acceso desde
+  Ajustes > Mantenimiento.
+- La pantalla de Caja se renueva como dashboard responsive: KPI, reparto del
+  ingreso, avance de cobros, medios de pago, detalle por manicurista y
+  exportación. Incluye un botón para volver al período actual.
+- Se agregan pruebas de regresión para la primera cita del día, el logger, el
+  dashboard de Caja y sus controles en ancho angosto.
+- El selector de período de Caja ahora forma parte del scroll junto con el
+  dashboard, y se eliminan los botones del AppBar en Caja e Ingresos.
+- "Abrir registro" crea la carpeta y el archivo de log antes de abrir Explorer.
+- En Ajustes, la etiqueta "Exportar Excel" pasa a "Ubicación para exportar".
+- Manicuristas incorpora buscador y fila de alta rápida, con encabezados y
+  dimensiones alineadas con Clientes y Servicios.
+- Se amplía la suite con pruebas de selección de servicios/manicuristas, alta y
+  borrado en los catálogos, diálogos de gastos, diagnósticos de Ajustes,
+  navegación de Caja e historial de citas. La cobertura sube a ~82.5% y el
+  cálculo excluye los getters generados de localización.

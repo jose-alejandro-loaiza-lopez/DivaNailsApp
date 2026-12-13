@@ -19,6 +19,7 @@ import '../services/theme_service.dart';
 import '../services/translation_service.dart';
 import '../services/app_data.dart';
 import 'appointments/appointment_column_widths.dart';
+import '../utils/app_logger.dart';
 import '../utils/error_handler.dart';
 import '../widgets/smooth_scroll.dart';
 
@@ -254,6 +255,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ErrorHandler.show(error);
     }
   }
+
+  Future<void> _openErrorLog() => AppLogger.instance.openLog();
 
   int _correctionTab(IntegrityReport report) {
     final text = [...report.errors, ...report.warnings].join(' ').toLowerCase();
@@ -801,6 +804,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
               icon: const Icon(Icons.play_arrow, size: 18),
               label: Text(l10n.settingsVerify),
               onPressed: _runIntegrityCheck,
+            ),
+          ),
+          const Divider(height: 24),
+          _ActionRow(
+            icon: Icons.bug_report_outlined,
+            title: l10n.settingsErrorLog,
+            description: l10n.settingsErrorLogDescription,
+            action: OutlinedButton.icon(
+              icon: const Icon(Icons.description_outlined, size: 18),
+              label: Text(l10n.settingsOpenLogs),
+              onPressed: _openErrorLog,
             ),
           ),
           const Divider(height: 24),

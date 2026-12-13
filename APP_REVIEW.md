@@ -24,9 +24,11 @@ Se implementó el backlog de alta prioridad y la mayor parte del resto:
 - Backups consistentes con `VACUUM INTO`, verificación y restauración.
 - Migración de `clients` transaccional con recuperación de interrupciones.
 - CI de Windows, pruebas de integración y pruebas de widgets.
-- Suite ampliada a **176 pruebas** + **2 benchmarks**.
+- Suite ampliada a **204 pruebas** + **2 benchmarks**.
 - Desplazamiento suave y animado con la rueda del ratón en pantallas, tablas,
   listas y diálogos.
+- Dashboard de Caja renovado con KPI, reparto del ingreso, avance de cobros,
+  medios de pago, detalle por manicurista y exportación.
 - Dashboard de gastos fijos/variables con tarjetas KPI, gráficos de tendencia y
   composición, próximos pagos, vencidos e historial.
 - Dashboard de ingresos con facturado, recaudado, por recaudar, remuneración del
@@ -70,7 +72,12 @@ Se implementó el backlog de alta prioridad y la mayor parte del resto:
 - Eliminación de los shims de `lib/models/`.
 - Política de privacidad (`PRIVACY.md`), validación de rutas y errores técnicos
   secundarios.
-- Cobertura de 72.0% con umbral de 70% en CI.
+- Registro persistente de errores de UI y plataforma en `logs/errors.log`, con
+  acceso desde Ajustes > Mantenimiento.
+- Corrección del registro de citas en días sin datos: la lista del día siempre
+  es mutable para poder agregar la primera cita sin excepciones.
+- Cobertura de ~82.5% con umbral de 70% en CI (sin contar los getters generados
+  de localización).
 - Pruebas de widget, concurrencia, golden y triggers.
 - Instalador Inno Setup, ZIP portable, workflow de tags, firma opcional y
   publicación automática de releases.
@@ -92,7 +99,7 @@ Pendiente o recomendado para siguientes iteraciones:
 ## 1. Resumen ejecutivo
 
 La aplicación está en buen estado: es funcional, offline, con arquitectura por
-capas, repositorios, servicios de aplicación y **176 pruebas automatizadas** más
+capas, repositorios, servicios de aplicación y **204 pruebas automatizadas** más
 **2 benchmarks**. La base de datos conserva compatibilidad y existe cobertura
 para migraciones.
 

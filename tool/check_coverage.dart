@@ -11,7 +11,14 @@ void main(List<String> args) {
 
   var found = 0;
   var hit = 0;
+  var includeFile = true;
   for (final line in file.readAsLinesSync()) {
+    if (line.startsWith('SF:')) {
+      final path = line.substring(3).replaceAll('\\', '/');
+      // Generated localization getters are not hand-written logic.
+      includeFile = !path.contains('lib/l10n/generated/');
+    }
+    if (!includeFile) continue;
     if (line.startsWith('LF:')) found += int.tryParse(line.substring(3)) ?? 0;
     if (line.startsWith('LH:')) hit += int.tryParse(line.substring(3)) ?? 0;
   }

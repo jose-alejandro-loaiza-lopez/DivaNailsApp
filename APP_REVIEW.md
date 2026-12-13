@@ -24,7 +24,7 @@ Se implementó el backlog de alta prioridad y la mayor parte del resto:
 - Backups consistentes con `VACUUM INTO`, verificación y restauración.
 - Migración de `clients` transaccional con recuperación de interrupciones.
 - CI de Windows, pruebas de integración y pruebas de widgets.
-- Suite ampliada a **186 pruebas** + **2 benchmarks**.
+- Suite ampliada a **188 pruebas** + **2 benchmarks**.
 - Desplazamiento suave y animado con la rueda del ratón en pantallas, tablas,
   listas y diálogos.
 - Dashboard de Caja renovado con KPI, reparto del ingreso, avance de cobros,
@@ -76,7 +76,7 @@ Se implementó el backlog de alta prioridad y la mayor parte del resto:
   acceso desde Ajustes > Mantenimiento.
 - Corrección del registro de citas en días sin datos: la lista del día siempre
   es mutable para poder agregar la primera cita sin excepciones.
-- Cobertura de ~71.9% con umbral de 70% en CI.
+- Cobertura de ~71.5% con umbral de 70% en CI.
 - Pruebas de widget, concurrencia, golden y triggers.
 - Instalador Inno Setup, ZIP portable, workflow de tags, firma opcional y
   publicación automática de releases.
@@ -98,7 +98,7 @@ Pendiente o recomendado para siguientes iteraciones:
 ## 1. Resumen ejecutivo
 
 La aplicación está en buen estado: es funcional, offline, con arquitectura por
-capas, repositorios, servicios de aplicación y **186 pruebas automatizadas** más
+capas, repositorios, servicios de aplicación y **188 pruebas automatizadas** más
 **2 benchmarks**. La base de datos conserva compatibilidad y existe cobertura
 para migraciones.
 

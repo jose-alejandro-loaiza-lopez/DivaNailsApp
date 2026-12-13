@@ -42,10 +42,9 @@ class ServiceHeaderRow extends StatelessWidget {
             Expanded(
               flex: flexes[i],
               child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 12,
-                ),
+                height: 48,
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                alignment: Alignment.centerLeft,
                 child: Text(
                   columns[i],
                   style: TextStyle(

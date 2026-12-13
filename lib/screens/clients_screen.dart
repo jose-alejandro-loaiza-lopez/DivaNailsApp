@@ -348,20 +348,24 @@ class _ClientsScreenState extends State<ClientsScreen> {
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
-            child: TextField(
-              decoration: InputDecoration(
-                hintText: l10n.hintSearchClients,
-                isDense: true,
-                prefixIcon: const Icon(Icons.search),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(8),
+            child: SizedBox(
+              height: 48,
+              child: TextField(
+                decoration: InputDecoration(
+                  hintText: l10n.hintSearchClients,
+                  isDense: true,
+                  prefixIcon: const Icon(Icons.search),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
                 ),
+                onChanged: (value) => setState(() => _search = value),
               ),
-              onChanged: (value) => setState(() => _search = value),
             ),
           ),
           if (_search.isEmpty)
             Container(
+              height: 48,
               margin: const EdgeInsets.fromLTRB(12, 12, 12, 0),
               decoration: BoxDecoration(
                 color: theme.colorScheme.primaryContainer.withValues(
@@ -592,7 +596,9 @@ class _ClientsScreenState extends State<ClientsScreen> {
     return SizedBox(
       width: width,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+        height: 48,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        alignment: Alignment.centerLeft,
         child: Text(
           text,
           style: TextStyle(
@@ -608,7 +614,9 @@ class _ClientsScreenState extends State<ClientsScreen> {
     return Expanded(
       flex: flex,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+        height: 48,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        alignment: Alignment.centerLeft,
         child: Text(
           text,
           style: TextStyle(

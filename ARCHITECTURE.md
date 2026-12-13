@@ -92,8 +92,8 @@ con una versión mucho más antigua de la app no está garantizado (downgrade).
 
 - Versión de aplicación: `1.7.1+22`.
 - Versión de esquema SQLite: `7`.
-- Suite automatizada: **186 pruebas** + **2 benchmarks** de rendimiento.
-- Cobertura de líneas: ~71.9% (umbral de CI: 70%).
+- Suite automatizada: **188 pruebas** + **2 benchmarks** de rendimiento.
+- Cobertura de líneas: ~71.5% (umbral de CI: 70%).
 - Integración continua: workflow de Windows en `.github/workflows/windows.yml`.
 - Registro de errores: `<carpeta de la BD>/logs/errors.log` (o el directorio de
   soporte de la aplicación si la base está en otra ruta).

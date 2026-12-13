@@ -230,20 +230,24 @@ class _ServicesScreenState extends State<ServicesScreen> {
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
-            child: TextField(
-              decoration: InputDecoration(
-                hintText: l10n.hintSearchServices,
-                isDense: true,
-                prefixIcon: const Icon(Icons.search),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(8),
+            child: SizedBox(
+              height: 48,
+              child: TextField(
+                decoration: InputDecoration(
+                  hintText: l10n.hintSearchServices,
+                  isDense: true,
+                  prefixIcon: const Icon(Icons.search),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
                 ),
+                onChanged: (value) => setState(() => _search = value),
               ),
-              onChanged: (value) => setState(() => _search = value),
             ),
           ),
           if (_search.isEmpty)
             Container(
+              height: 48,
               margin: const EdgeInsets.fromLTRB(12, 12, 12, 0),
               decoration: BoxDecoration(
                 color: theme.colorScheme.primaryContainer.withValues(
@@ -258,44 +262,38 @@ class _ServicesScreenState extends State<ServicesScreen> {
                 children: [
                   Expanded(
                     flex: 4,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 12,
-                      ),
-                      child: TextField(
-                        controller: _newCtrl.name,
-                        focusNode: _newCtrl.nameFocus,
-                        decoration: InputDecoration(
-                          isDense: true,
-                          border: InputBorder.none,
-                          contentPadding: EdgeInsets.zero,
-                          hintText: l10n.headerServices,
+                    child: TextField(
+                      controller: _newCtrl.name,
+                      focusNode: _newCtrl.nameFocus,
+                      decoration: InputDecoration(
+                        isDense: true,
+                        border: InputBorder.none,
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 12,
                         ),
-                        style: const TextStyle(fontSize: 14),
+                        hintText: l10n.headerServices,
                       ),
+                      style: const TextStyle(fontSize: 14),
                     ),
                   ),
                   Expanded(
                     flex: 1,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 12,
-                      ),
-                      child: TextField(
-                        controller: _newCtrl.price,
-                        focusNode: _newCtrl.priceFocus,
-                        decoration: InputDecoration(
-                          isDense: true,
-                          border: InputBorder.none,
-                          contentPadding: EdgeInsets.zero,
-                          hintText: l10n.headerPrice,
-                          prefixText: '\$ ',
+                    child: TextField(
+                      controller: _newCtrl.price,
+                      focusNode: _newCtrl.priceFocus,
+                      decoration: InputDecoration(
+                        isDense: true,
+                        border: InputBorder.none,
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 12,
                         ),
-                        style: const TextStyle(fontSize: 14),
-                        keyboardType: TextInputType.number,
+                        hintText: l10n.headerPrice,
+                        prefixText: '\$ ',
                       ),
+                      style: const TextStyle(fontSize: 14),
+                      keyboardType: TextInputType.number,
                     ),
                   ),
                   SizedBox(

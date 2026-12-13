@@ -62,6 +62,7 @@ void main() {
     expect(find.text('Buscar manicuristas...'), findsOneWidget);
     expect(find.text('Rosa'), findsOneWidget);
     expect(find.text('Ana'), findsOneWidget);
+    expect(tester.getSize(find.byType(TextField).first).height, 48);
 
     await tester.enterText(find.byType(TextField).first, 'rosa');
     await tester.pumpAndSettle();

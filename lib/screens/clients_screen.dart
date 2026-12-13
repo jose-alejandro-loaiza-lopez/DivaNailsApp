@@ -433,9 +433,9 @@ class _ClientsScreenState extends State<ClientsScreen> {
           Container(
             decoration: BoxDecoration(
               color: theme.colorScheme.primaryContainer,
-              borderRadius: filteredClients.isNotEmpty
-                  ? const BorderRadius.vertical(top: Radius.circular(8))
-                  : BorderRadius.circular(8),
+              border: Border(
+                bottom: BorderSide(color: theme.colorScheme.outline, width: 1),
+              ),
             ),
             child: Row(
               children: [

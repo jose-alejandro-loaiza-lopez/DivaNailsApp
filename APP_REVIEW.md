@@ -24,7 +24,7 @@ Se implementó el backlog de alta prioridad y la mayor parte del resto:
 - Backups consistentes con `VACUUM INTO`, verificación y restauración.
 - Migración de `clients` transaccional con recuperación de interrupciones.
 - CI de Windows, pruebas de integración y pruebas de widgets.
-- Suite ampliada a **184 pruebas** + **2 benchmarks**.
+- Suite ampliada a **186 pruebas** + **2 benchmarks**.
 - Desplazamiento suave y animado con la rueda del ratón en pantallas, tablas,
   listas y diálogos.
 - Dashboard de Caja renovado con KPI, reparto del ingreso, avance de cobros,
@@ -98,7 +98,7 @@ Pendiente o recomendado para siguientes iteraciones:
 ## 1. Resumen ejecutivo
 
 La aplicación está en buen estado: es funcional, offline, con arquitectura por
-capas, repositorios, servicios de aplicación y **184 pruebas automatizadas** más
+capas, repositorios, servicios de aplicación y **186 pruebas automatizadas** más
 **2 benchmarks**. La base de datos conserva compatibilidad y existe cobertura
 para migraciones.
 

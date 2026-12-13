@@ -87,6 +87,7 @@ void main() {
     expect(find.text('Inferior'), findsOneWidget);
     expect(find.text('Lateral'), findsOneWidget);
     expect(find.text('Registro de errores'), findsOneWidget);
+    expect(find.text('Ubicación para exportar'), findsOneWidget);
 
     await tester.tap(find.text('Lateral'));
     await tester.pumpAndSettle();

@@ -317,7 +317,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsExportExcel.
   ///
   /// In es, this message translates to:
-  /// **'Exportar Excel'**
+  /// **'Ubicación para exportar'**
   String get settingsExportExcel;
 
   /// No description provided for @settingsBackup.
@@ -560,6 +560,12 @@ abstract class AppLocalizations {
   /// **'Buscar servicios...'**
   String get hintSearchServices;
 
+  /// No description provided for @hintSearchManicurists.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar manicuristas...'**
+  String get hintSearchManicurists;
+
   /// No description provided for @emptyClients.
   ///
   /// In es, this message translates to:
@@ -571,6 +577,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Sin servicios'**
   String get emptyServices;
+
+  /// No description provided for @emptyManicurists.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin manicuristas'**
+  String get emptyManicurists;
 
   /// No description provided for @emptyCash.
   ///
@@ -1189,6 +1201,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Guardar servicio'**
   String get tooltipSaveService;
+
+  /// No description provided for @tooltipSaveManicurist.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar manicurista'**
+  String get tooltipSaveManicurist;
 
   /// No description provided for @unsavedChangesTitle.
   ///

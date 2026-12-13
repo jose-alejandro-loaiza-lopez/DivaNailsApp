@@ -101,6 +101,7 @@ void main() {
     expect(find.text('Arriendo'), findsNothing);
     expect(find.byType(DashboardGroupedBarChart), findsOneWidget);
     expect(find.byType(DashboardDonutBlock), findsOneWidget);
+    expect(tester.widget<AppBar>(find.byType(AppBar)).actions, isNull);
 
     await tester.tap(find.text('Rango'));
     await settle(tester);

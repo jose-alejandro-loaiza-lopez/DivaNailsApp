@@ -122,7 +122,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsDatabase => 'Base de datos';
 
   @override
-  String get settingsExportExcel => 'Exportar Excel';
+  String get settingsExportExcel => 'Ubicación para exportar';
 
   @override
   String get settingsBackup => 'Copias de seguridad';
@@ -246,10 +246,16 @@ class AppLocalizationsEs extends AppLocalizations {
   String get hintSearchServices => 'Buscar servicios...';
 
   @override
+  String get hintSearchManicurists => 'Buscar manicuristas...';
+
+  @override
   String get emptyClients => 'Sin clientes';
 
   @override
   String get emptyServices => 'Sin servicios';
+
+  @override
+  String get emptyManicurists => 'Sin manicuristas';
 
   @override
   String get emptyCash => 'Sin registros en el período';
@@ -593,6 +599,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get tooltipSaveService => 'Guardar servicio';
+
+  @override
+  String get tooltipSaveManicurist => 'Guardar manicurista';
 
   @override
   String get unsavedChangesTitle => 'Cambios sin guardar';

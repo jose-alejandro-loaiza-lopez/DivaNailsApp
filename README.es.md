@@ -56,7 +56,7 @@ flutter test --tags benchmark
 flutter analyze
 ```
 
-La suite automatizada contiene actualmente **184 pruebas** más **2 benchmarks**.
+La suite automatizada contiene actualmente **186 pruebas** más **2 benchmarks**.
 La cobertura se valida en CI con un mínimo de 70%.
 
 ## Compilación

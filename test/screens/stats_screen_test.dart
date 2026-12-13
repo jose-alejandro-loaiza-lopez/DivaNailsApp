@@ -79,6 +79,15 @@ void main() {
     expect(find.text('Resumen del período'), findsOneWidget);
     expect(find.text('Detalle por manicurista'), findsOneWidget);
     expect(find.text('Rosa'), findsOneWidget);
+    final appBar = tester.widget<AppBar>(find.byType(AppBar));
+    expect(appBar.actions, isNull);
+    expect(
+      find.ancestor(
+        of: find.text('Semana').first,
+        matching: find.byType(SingleChildScrollView),
+      ),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
 
     await tester.tap(find.text('Rango'));

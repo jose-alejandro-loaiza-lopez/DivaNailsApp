@@ -83,16 +83,22 @@ class AppLogger {
     await _pending;
   }
 
-  /// Opens the log file in Explorer, falling back to its folder.
+  /// Creates the log folder and file when the application has not logged an
+  /// error yet, then returns the file ready to be opened.
+  Future<File> ensureLogFile() async {
+    final file = File(await logFilePath());
+    await file.parent.create(recursive: true);
+    if (!await file.exists()) {
+      await file.create(recursive: true);
+    }
+    return file;
+  }
+
+  /// Opens the log file in Explorer, creating it first when necessary.
   Future<void> openLog() async {
-    final path = await logFilePath();
-    final file = File(path);
     try {
-      if (await file.exists()) {
-        await Process.run('explorer.exe', ['/select,', file.path]);
-      } else {
-        await Process.run('explorer.exe', [file.parent.path]);
-      }
+      final file = await ensureLogFile();
+      await Process.run('explorer.exe', ['/select,', file.path]);
     } catch (_) {
       // Opening the log is a convenience; ignore platform failures.
     }

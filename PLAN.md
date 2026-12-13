@@ -879,3 +879,9 @@ Implementada sobre la base de la iteración 1.6.3:
   exportación. Incluye un botón para volver al período actual.
 - Se agregan pruebas de regresión para la primera cita del día, el logger, el
   dashboard de Caja y sus controles en ancho angosto.
+- El selector de período de Caja ahora forma parte del scroll junto con el
+  dashboard, y se eliminan los botones del AppBar en Caja e Ingresos.
+- "Abrir registro" crea la carpeta y el archivo de log antes de abrir Explorer.
+- En Ajustes, la etiqueta "Exportar Excel" pasa a "Ubicación para exportar".
+- Manicuristas incorpora buscador y fila de alta rápida, con encabezados y
+  dimensiones alineadas con Clientes y Servicios.

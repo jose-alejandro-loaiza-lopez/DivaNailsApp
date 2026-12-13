@@ -44,7 +44,10 @@ void main() {
       useMaterial3: true,
     ),
     home: Scaffold(
-      body: StatsSummary(stats: stats(), onExport: onExport),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(12),
+        child: StatsSummary(stats: stats(), onExport: onExport),
+      ),
     ),
   );
 
@@ -65,7 +68,9 @@ void main() {
     expect(find.text('Ticket promedio'), findsOneWidget);
     expect(tester.takeException(), isNull);
 
-    await tester.tap(find.widgetWithText(FilledButton, 'Exportar a Excel'));
+    final exportButton = find.widgetWithText(FilledButton, 'Exportar a Excel');
+    await tester.ensureVisible(exportButton);
+    await tester.tap(exportButton);
     expect(exported, isTrue);
   });
 

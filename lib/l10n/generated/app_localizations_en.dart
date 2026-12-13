@@ -120,7 +120,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsDatabase => 'Database';
 
   @override
-  String get settingsExportExcel => 'Excel export';
+  String get settingsExportExcel => 'Export location';
 
   @override
   String get settingsBackup => 'Backups';
@@ -244,10 +244,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hintSearchServices => 'Search services...';
 
   @override
+  String get hintSearchManicurists => 'Search manicurists...';
+
+  @override
   String get emptyClients => 'No clients';
 
   @override
   String get emptyServices => 'No services';
+
+  @override
+  String get emptyManicurists => 'No manicurists';
 
   @override
   String get emptyCash => 'No records in this period';
@@ -591,6 +597,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tooltipSaveService => 'Save service';
+
+  @override
+  String get tooltipSaveManicurist => 'Save manicurist';
 
   @override
   String get unsavedChangesTitle => 'Unsaved changes';

@@ -53,5 +53,8 @@ void main() {
     expect(en.cashNet, 'Net');
     expect(es.settingsErrorLog, 'Registro de errores');
     expect(en.settingsOpenLogs, 'Open log');
+    expect(es.settingsExportExcel, 'Ubicación para exportar');
+    expect(es.hintSearchManicurists, 'Buscar manicuristas...');
+    expect(en.emptyManicurists, 'No manicurists');
   });
 }

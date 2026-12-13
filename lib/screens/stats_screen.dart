@@ -7,6 +7,7 @@ import '../../services/app_data.dart';
 import '../../services/export_settings_service.dart';
 import '../../utils/error_handler.dart';
 import '../../widgets/error_retry_view.dart';
+import '../../widgets/smooth_scroll.dart';
 import 'stats/stats_controller.dart';
 import 'stats/stats_summary.dart';
 import 'stats/week_picker_dialog.dart';
@@ -26,6 +27,7 @@ class _StatsScreenState extends State<StatsScreen> {
   late final AppData _appData;
   late final StatsController _controller;
   late final DataChangeTracker _changes;
+  final _scrollCtrl = SmoothScrollController();
 
   @override
   void initState() {
@@ -55,6 +57,7 @@ class _StatsScreenState extends State<StatsScreen> {
   void dispose() {
     _appData.removeListener(_onAppDataChanged);
     _controller.dispose();
+    _scrollCtrl.dispose();
     super.dispose();
   }
 
@@ -133,29 +136,29 @@ class _StatsScreenState extends State<StatsScreen> {
       builder: (context, _) {
         final theme = Theme.of(context);
         final l10n = AppLocalizations.of(context);
-        final hasData = _controller.snapshot?.appointments.isNotEmpty ?? false;
         return Scaffold(
-          appBar: AppBar(
-            title: Text(l10n.cashTitle),
-            centerTitle: true,
-            actions: [
-              IconButton(
-                tooltip: l10n.summaryExportExcel,
-                icon: const Icon(Icons.file_download_outlined),
-                onPressed: hasData ? _export : null,
+          appBar: AppBar(title: Text(l10n.cashTitle), centerTitle: true),
+          body: SingleChildScrollView(
+            controller: _scrollCtrl,
+            padding: const EdgeInsets.all(12),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 1440),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _DateControls(
+                      controller: _controller,
+                      onPickWeek: _pickWeek,
+                      onPickFrom: _pickFrom,
+                      onPickTo: _pickTo,
+                    ),
+                    const SizedBox(height: 10),
+                    _buildContent(theme),
+                  ],
+                ),
               ),
-            ],
-          ),
-          body: Column(
-            children: [
-              _DateControls(
-                controller: _controller,
-                onPickWeek: _pickWeek,
-                onPickFrom: _pickFrom,
-                onPickTo: _pickTo,
-              ),
-              Expanded(child: _buildContent(theme)),
-            ],
+            ),
           ),
         );
       },
@@ -164,31 +167,40 @@ class _StatsScreenState extends State<StatsScreen> {
 
   Widget _buildContent(ThemeData theme) {
     if (_controller.loading) {
-      return const Center(child: CircularProgressIndicator());
+      return const SizedBox(
+        height: 420,
+        child: Center(child: CircularProgressIndicator()),
+      );
     }
     if (_controller.error != null) {
-      return ErrorRetryView(
-        message: AppLocalizations.of(context).errorLoadRecords,
-        onRetry: _controller.refresh,
+      return SizedBox(
+        height: 420,
+        child: ErrorRetryView(
+          message: AppLocalizations.of(context).errorLoadRecords,
+          onRetry: _controller.refresh,
+        ),
       );
     }
     final snapshot = _controller.snapshot;
     if (snapshot == null || snapshot.appointments.isEmpty) {
-      return Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              Icons.inbox_outlined,
-              size: 48,
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
-            const SizedBox(height: 10),
-            Text(
-              AppLocalizations.of(context).emptyCash,
-              style: TextStyle(color: theme.colorScheme.onSurfaceVariant),
-            ),
-          ],
+      return SizedBox(
+        height: 420,
+        child: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                Icons.inbox_outlined,
+                size: 48,
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+              const SizedBox(height: 10),
+              Text(
+                AppLocalizations.of(context).emptyCash,
+                style: TextStyle(color: theme.colorScheme.onSurfaceVariant),
+              ),
+            ],
+          ),
         ),
       );
     }
@@ -232,40 +244,29 @@ class _DateControls extends StatelessWidget {
     final period = controller.mode == StatsDateMode.week
         ? _weekNavigator(context)
         : _rangePicker(context);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 1440),
-          child: Card(
-            child: Padding(
-              padding: const EdgeInsets.all(12),
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  if (constraints.maxWidth < 820) {
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: segmented,
-                        ),
-                        const SizedBox(height: 10),
-                        period,
-                      ],
-                    );
-                  }
-                  return Row(
-                    children: [
-                      segmented,
-                      const SizedBox(width: 12),
-                      Expanded(child: period),
-                    ],
-                  );
-                },
-              ),
-            ),
-          ),
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            if (constraints.maxWidth < 820) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Align(alignment: Alignment.centerLeft, child: segmented),
+                  const SizedBox(height: 10),
+                  period,
+                ],
+              );
+            }
+            return Row(
+              children: [
+                segmented,
+                const SizedBox(width: 12),
+                Expanded(child: period),
+              ],
+            );
+          },
         ),
       ),
     );

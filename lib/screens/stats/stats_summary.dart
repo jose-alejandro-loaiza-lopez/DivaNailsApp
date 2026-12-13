@@ -5,32 +5,17 @@ import '../../domain/services/stats_calculator.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../utils/formatters.dart';
 import '../../widgets/dashboard/dashboard.dart';
-import '../../widgets/smooth_scroll.dart';
 
 /// Renders the cash report. All values come pre-calculated from
 /// [PeriodStats]; this widget has no business logic.
-class StatsSummary extends StatefulWidget {
+class StatsSummary extends StatelessWidget {
   const StatsSummary({super.key, required this.stats, required this.onExport});
 
   final PeriodStats stats;
   final VoidCallback onExport;
 
   @override
-  State<StatsSummary> createState() => _StatsSummaryState();
-}
-
-class _StatsSummaryState extends State<StatsSummary> {
-  final _scrollCtrl = SmoothScrollController();
-
-  @override
-  void dispose() {
-    _scrollCtrl.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final stats = widget.stats;
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).languageCode;
     final theme = Theme.of(context);
@@ -43,105 +28,96 @@ class _StatsSummaryState extends State<StatsSummary> {
         ? 0.0
         : (stats.totalPayments / stats.gross).clamp(0.0, 1.0);
 
-    return SingleChildScrollView(
-      controller: _scrollCtrl,
-      padding: const EdgeInsets.all(12),
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 1440),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              DashboardKpiGrid(
-                children: [
-                  DashboardKpiCard(
-                    icon: Icons.attach_money,
-                    label: l10n.summaryTotalGross,
-                    value: money(stats.gross),
-                    emphasized: true,
-                  ),
-                  DashboardKpiCard(
-                    icon: Icons.event_available_outlined,
-                    label: l10n.summaryAppointments,
-                    value: '${stats.appointmentCount}',
-                  ),
-                  DashboardKpiCard(
-                    icon: Icons.receipt_long_outlined,
-                    label: l10n.cashAverageTicket,
-                    value: money(stats.averageTicket),
-                  ),
-                  DashboardKpiCard(
-                    icon: Icons.check_circle_outline,
-                    label: l10n.summaryTotalPaid,
-                    value: money(stats.totalPayments),
-                    accent: success,
-                  ),
-                  DashboardKpiCard(
-                    icon: Icons.pending_actions_outlined,
-                    label: l10n.summaryUnpaid,
-                    value: money(stats.outstanding),
-                    accent: theme.colorScheme.error,
-                  ),
-                  DashboardKpiCard(
-                    icon: Icons.trending_up,
-                    label: l10n.summaryBusinessProfit,
-                    value: money(stats.businessProfit),
-                    accent: success,
-                  ),
-                ],
-              ),
-              const SizedBox(height: 10),
-              LayoutBuilder(
-                builder: (context, constraints) {
-                  final summary = _summaryCard(
-                    context,
-                    stats,
-                    l10n,
-                    money,
-                    palette,
-                    success,
-                    paidRatio,
-                  );
-                  final payments = _paymentsCard(
-                    context,
-                    stats,
-                    l10n,
-                    money,
-                    palette,
-                    theme,
-                  );
-                  if (constraints.maxWidth < 980) {
-                    return Column(
-                      children: [summary, const SizedBox(height: 10), payments],
-                    );
-                  }
-                  return Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(flex: 5, child: summary),
-                      const SizedBox(width: 10),
-                      Expanded(flex: 4, child: payments),
-                    ],
-                  );
-                },
-              ),
-              const SizedBox(height: 10),
-              _manicuristsCard(
-                context,
-                manicurists,
-                l10n,
-                money,
-                palette,
-                success,
-                theme,
-              ),
-              const SizedBox(height: 10),
-              _exportCard(context, l10n),
-              const SizedBox(height: 16),
-            ],
-          ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        DashboardKpiGrid(
+          children: [
+            DashboardKpiCard(
+              icon: Icons.attach_money,
+              label: l10n.summaryTotalGross,
+              value: money(stats.gross),
+              emphasized: true,
+            ),
+            DashboardKpiCard(
+              icon: Icons.event_available_outlined,
+              label: l10n.summaryAppointments,
+              value: '${stats.appointmentCount}',
+            ),
+            DashboardKpiCard(
+              icon: Icons.receipt_long_outlined,
+              label: l10n.cashAverageTicket,
+              value: money(stats.averageTicket),
+            ),
+            DashboardKpiCard(
+              icon: Icons.check_circle_outline,
+              label: l10n.summaryTotalPaid,
+              value: money(stats.totalPayments),
+              accent: success,
+            ),
+            DashboardKpiCard(
+              icon: Icons.pending_actions_outlined,
+              label: l10n.summaryUnpaid,
+              value: money(stats.outstanding),
+              accent: theme.colorScheme.error,
+            ),
+            DashboardKpiCard(
+              icon: Icons.trending_up,
+              label: l10n.summaryBusinessProfit,
+              value: money(stats.businessProfit),
+              accent: success,
+            ),
+          ],
         ),
-      ),
+        const SizedBox(height: 10),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final summary = _summaryCard(
+              context,
+              stats,
+              l10n,
+              money,
+              palette,
+              success,
+              paidRatio,
+            );
+            final payments = _paymentsCard(
+              context,
+              stats,
+              l10n,
+              money,
+              palette,
+              theme,
+            );
+            if (constraints.maxWidth < 980) {
+              return Column(
+                children: [summary, const SizedBox(height: 10), payments],
+              );
+            }
+            return Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(flex: 5, child: summary),
+                const SizedBox(width: 10),
+                Expanded(flex: 4, child: payments),
+              ],
+            );
+          },
+        ),
+        const SizedBox(height: 10),
+        _manicuristsCard(
+          context,
+          manicurists,
+          l10n,
+          money,
+          palette,
+          success,
+          theme,
+        ),
+        const SizedBox(height: 10),
+        _exportCard(context, l10n),
+        const SizedBox(height: 16),
+      ],
     );
   }
 
@@ -427,7 +403,7 @@ class _StatsSummaryState extends State<StatsSummary> {
             final button = FilledButton.icon(
               icon: const Icon(Icons.file_download_outlined, size: 18),
               label: Text(l10n.summaryExportExcel),
-              onPressed: widget.onExport,
+              onPressed: onExport,
             );
             if (constraints.maxWidth < 620) {
               return Column(

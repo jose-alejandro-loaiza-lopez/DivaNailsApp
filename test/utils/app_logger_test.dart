@@ -36,4 +36,15 @@ void main() {
       expect(await AppLogger.instance.logFilePath(), path);
     },
   );
+
+  test('creates the log folder and file before opening it', () async {
+    final path = p.join(temp.path, 'logs', 'errors.log');
+    AppLogger.instance.overridePath(path);
+    expect(await File(path).exists(), isFalse);
+
+    final file = await AppLogger.instance.ensureLogFile();
+
+    expect(file.path, path);
+    expect(await File(path).exists(), isTrue);
+  });
 }

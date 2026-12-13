@@ -7,6 +7,7 @@ import '../../domain/entities/appointment.dart';
 import '../../domain/entities/client.dart';
 import '../../services/app_data.dart';
 import '../../services/time_config.dart';
+import '../../widgets/smooth_scroll.dart';
 
 class ClientAppointmentsDialog extends StatefulWidget {
   final Client client;
@@ -26,13 +27,13 @@ class ClientAppointmentsDialog extends StatefulWidget {
 }
 
 class _ClientAppointmentsDialogState extends State<ClientAppointmentsDialog> {
-  late final ScrollController _scrollCtrl;
+  late final SmoothScrollController _scrollCtrl;
   late final List<Appointment> _ordered;
 
   @override
   void initState() {
     super.initState();
-    _scrollCtrl = ScrollController();
+    _scrollCtrl = SmoothScrollController();
     _ordered = widget.appointments.reversed.toList();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_scrollCtrl.hasClients) {

@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../../domain/services/iso_week.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../services/time_config.dart';
+import '../../widgets/smooth_scroll.dart';
 
 /// Shows a year/week grid and returns the selected ISO week.
 Future<IsoWeek?> showWeekPickerDialog({
@@ -39,11 +40,18 @@ class _WeekPickerDialog extends StatefulWidget {
 
 class _WeekPickerDialogState extends State<_WeekPickerDialog> {
   late int _year;
+  final _scrollCtrl = SmoothScrollController();
 
   @override
   void initState() {
     super.initState();
     _year = widget.initialYear;
+  }
+
+  @override
+  void dispose() {
+    _scrollCtrl.dispose();
+    super.dispose();
   }
 
   @override
@@ -88,6 +96,7 @@ class _WeekPickerDialogState extends State<_WeekPickerDialog> {
         width: 800,
         height: 480,
         child: GridView.builder(
+          controller: _scrollCtrl,
           gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: 7,
             mainAxisSpacing: 6,

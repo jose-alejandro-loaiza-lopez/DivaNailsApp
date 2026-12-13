@@ -11,6 +11,7 @@ import '../../services/export_settings_service.dart';
 import '../../utils/error_handler.dart';
 import '../../utils/formatters.dart';
 import '../../widgets/error_retry_view.dart';
+import '../../widgets/smooth_scroll.dart';
 import 'business_income_controller.dart';
 import 'business_profile_dialog.dart';
 
@@ -29,6 +30,7 @@ class _BusinessIncomeScreenState extends State<BusinessIncomeScreen> {
   late final AppData _appData;
   late final BusinessIncomeController _controller;
   late final DataChangeTracker _changes;
+  final _scrollCtrl = SmoothScrollController();
   BusinessProfile? _profile;
   bool _exporting = false;
 
@@ -74,6 +76,7 @@ class _BusinessIncomeScreenState extends State<BusinessIncomeScreen> {
   void dispose() {
     _appData.removeListener(_onAppDataChanged);
     _controller.dispose();
+    _scrollCtrl.dispose();
     super.dispose();
   }
 
@@ -228,6 +231,7 @@ class _BusinessIncomeScreenState extends State<BusinessIncomeScreen> {
           final report = _controller.report;
           if (report == null) return const SizedBox.shrink();
           return ListView(
+            controller: _scrollCtrl,
             padding: const EdgeInsets.all(12),
             children: [
               _periodSelector(context),

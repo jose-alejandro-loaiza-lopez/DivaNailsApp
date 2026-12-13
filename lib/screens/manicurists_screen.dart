@@ -9,6 +9,7 @@ import '../../services/app_data.dart';
 import '../../services/unsaved_changes_guard.dart';
 import '../../utils/error_handler.dart';
 import '../../widgets/error_retry_view.dart';
+import '../../widgets/smooth_scroll.dart';
 import 'manicurists/manicurist_row.dart';
 
 class ManicuristsScreen extends StatefulWidget {
@@ -34,6 +35,7 @@ class _ManicuristsScreenState extends State<ManicuristsScreen> {
   String? _loadError;
   int _loadRequest = 0;
   final _controllers = <ManicuristRowControllers>[];
+  final _scrollCtrl = SmoothScrollController();
 
   @override
   void initState() {
@@ -95,6 +97,7 @@ class _ManicuristsScreenState extends State<ManicuristsScreen> {
     for (final controller in _controllers) {
       controller.dispose();
     }
+    _scrollCtrl.dispose();
     super.dispose();
   }
 
@@ -221,6 +224,7 @@ class _ManicuristsScreenState extends State<ManicuristsScreen> {
           ),
           Expanded(
             child: ListView.builder(
+              controller: _scrollCtrl,
               itemCount: _controllers.length,
               itemExtent: 48,
               itemBuilder: (context, index) {

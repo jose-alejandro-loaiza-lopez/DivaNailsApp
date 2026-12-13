@@ -90,10 +90,10 @@ con una versión mucho más antigua de la app no está garantizado (downgrade).
 
 ## Estado actual
 
-- Versión de aplicación: `1.6.3+19`.
+- Versión de aplicación: `1.6.4+20`.
 - Versión de esquema SQLite: `7`.
-- Suite automatizada: **161 pruebas** + **2 benchmarks** de rendimiento.
-- Cobertura de líneas: ~70% (umbral de CI: 70%).
+- Suite automatizada: **167 pruebas** + **2 benchmarks** de rendimiento.
+- Cobertura de líneas: ~70.7% (umbral de CI: 70%).
 - Integración continua: workflow de Windows en `.github/workflows/windows.yml`.
 - Registro de fallos operativos: `<carpeta de la BD>/logs/errors.log`.
 - Revisión técnica y backlog priorizado: [APP_REVIEW.md](APP_REVIEW.md).
@@ -222,6 +222,19 @@ recibiendo `double` para no romper los widgets existentes.
 - Los botones de eliminar/guardar son `IconButton` con tooltip y foco.
 - La barra de fecha expone una acción semántica para seleccionar fecha.
 - Queda pendiente una auditoría completa de navegación por teclado en tablas.
+
+## Desplazamiento con rueda del ratón
+
+- `lib/widgets/smooth_scroll.dart` define `SmoothScrollController`, un
+  `ScrollController` cuya `ScrollPosition` intercepta `pointerScroll` y anima
+  hacia el destino con `animateTo` (160 ms, `easeOutCubic`).
+- Los deltas consecutivos se acumulan sobre el destino pendiente, de modo que
+  girar la rueda rápido no pierde desplazamiento.
+- `SmoothSingleChildScrollView` encapsula un `SingleChildScrollView` con su
+  propio controlador para diálogos y formularios.
+- Se aplica a las pantallas principales, tablas, listas de selección,
+  historiales y diálogos. El desplazamiento táctil, las barras y los atajos de
+  teclado conservan su comportamiento nativo.
 
 ## Seguridad y privacidad
 

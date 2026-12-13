@@ -4,6 +4,7 @@ import '../../domain/entities/appointment.dart';
 import '../../domain/services/validators.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../utils/formatters.dart';
+import '../../widgets/smooth_scroll.dart';
 
 class PaymentDialog extends StatefulWidget {
   final double total;
@@ -18,6 +19,7 @@ class _PaymentDialogState extends State<PaymentDialog> {
   late Map<String, TextEditingController> _controllers;
   late Map<String, String?> _errorMessages;
   final _methods = PaymentEntry.allMethods;
+  final _scrollCtrl = SmoothScrollController();
 
   @override
   void initState() {
@@ -41,6 +43,7 @@ class _PaymentDialogState extends State<PaymentDialog> {
     for (final c in _controllers.values) {
       c.dispose();
     }
+    _scrollCtrl.dispose();
     super.dispose();
   }
 
@@ -77,6 +80,7 @@ class _PaymentDialogState extends State<PaymentDialog> {
       content: SizedBox(
         width: 300,
         child: ListView(
+          controller: _scrollCtrl,
           shrinkWrap: true,
           children: [
             for (int i = 0; i < _methods.length; i++)

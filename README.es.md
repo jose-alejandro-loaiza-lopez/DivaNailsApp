@@ -4,7 +4,7 @@
 
 Aplicación de escritorio para la gestión de un spa de uñas. Permite registrar citas, clientes, servicios, manicuristas, reportes de caja, gastos fijos y variables, e ingresos reales del negocio.
 
-Versión actual: **1.6.3+19**.
+Versión actual: **1.6.4+20**.
 
 ## Tecnologías
 
@@ -25,6 +25,7 @@ Versión actual: **1.6.3+19**.
 - **Gastos**: Dashboard de gastos fijos y variables, próximos pagos e historial
 - **Ingresos**: Ingreso neto del negocio después de manicuristas y gastos, con PDF formal tamaño carta para bancos
 - **Ajustes**: Modo oscuro, idioma, color de tema, rutas de base de datos, copias de seguridad, restauración, diagnóstico y registro de fallos
+- **Desplazamiento**: Movimiento suave y animado con la rueda del ratón en listas, tablas y diálogos
 - **Validaciones**: Pagos negativos, adicionales negativos como descuento, cumpleaños reales, servicios duplicados y porcentajes 0-100
 - **Protección**: Aviso de cambios sin guardar al cambiar de pestaña o cerrar la app
 - **Integridad**: Diagnóstico de huérfanos, trigger constraints y verificación completa
@@ -50,7 +51,7 @@ flutter analyze
 flutter build windows --release
 ```
 
-La suite automatizada contiene actualmente **161 pruebas** más **2 benchmarks**.
+La suite automatizada contiene actualmente **167 pruebas** más **2 benchmarks**.
 Las bases de datos de versiones anteriores se migran automáticamente. Una base
 v2 se reconstruye completamente al esquema normalizado actual (v6) y se eliminan
 las columnas JSON antiguas; no hace falta exportar ni importar manualmente.
@@ -62,11 +63,11 @@ flutter test --tags benchmark
 
 ### Instalador
 
-Un tag como `v1.6.3` dispara el workflow de Windows para generar un ZIP portable
+Un tag como `v1.6.4` dispara el workflow de Windows para generar un ZIP portable
 y un instalador Inno Setup. La firma se ejecuta automáticamente si los secretos
 del certificado están configurados.
 
 ```powershell
 # Construcción local del instalador (requiere Inno Setup)
-iscc /DMyAppVersion=1.6.3 installer\diva_nails.iss
+iscc /DMyAppVersion=1.6.4 installer\diva_nails.iss
 ```

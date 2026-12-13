@@ -4,22 +4,39 @@ import '../../domain/entities/appointment.dart';
 import '../../domain/services/stats_calculator.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../utils/formatters.dart';
+import '../../widgets/smooth_scroll.dart';
 
 /// Renders the cash report numbers. All values come pre-calculated from
 /// [PeriodStats]; this widget has no business logic.
-class StatsSummary extends StatelessWidget {
+class StatsSummary extends StatefulWidget {
   const StatsSummary({super.key, required this.stats, required this.onExport});
 
   final PeriodStats stats;
   final VoidCallback onExport;
 
+  @override
+  State<StatsSummary> createState() => _StatsSummaryState();
+}
+
+class _StatsSummaryState extends State<StatsSummary> {
+  final _scrollCtrl = SmoothScrollController();
+
   String _money(double value) => formatPriceWithDots(value);
 
   @override
+  void dispose() {
+    _scrollCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final stats = widget.stats;
+    final onExport = widget.onExport;
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
     return ListView(
+      controller: _scrollCtrl,
       padding: const EdgeInsets.all(12),
       children: [
         Card(

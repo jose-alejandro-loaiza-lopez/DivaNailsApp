@@ -4,6 +4,7 @@ import '../../l10n/generated/app_localizations.dart';
 
 import '../../domain/entities/service.dart';
 import '../../utils/formatters.dart';
+import '../../widgets/smooth_scroll.dart';
 
 class ServicesSelectionDialog extends StatefulWidget {
   final List<Service> services;
@@ -23,12 +24,19 @@ class _ServicesSelectionDialogState extends State<ServicesSelectionDialog> {
   late List<int> _selected;
   String _search = '';
   late List<Service> _filtered;
+  final _scrollCtrl = SmoothScrollController();
 
   @override
   void initState() {
     super.initState();
     _selected = List.from(widget.selectedIds);
     _filtered = widget.services;
+  }
+
+  @override
+  void dispose() {
+    _scrollCtrl.dispose();
+    super.dispose();
   }
 
   void _onSearch(String v) {
@@ -62,6 +70,7 @@ class _ServicesSelectionDialogState extends State<ServicesSelectionDialog> {
             const SizedBox(height: 8),
             Flexible(
               child: ListView.builder(
+                controller: _scrollCtrl,
                 shrinkWrap: true,
                 itemCount: _filtered.length,
                 itemBuilder: (context, index) {

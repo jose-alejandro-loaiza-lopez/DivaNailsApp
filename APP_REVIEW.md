@@ -23,7 +23,9 @@ Se implementó el backlog de alta prioridad y la mayor parte del resto:
 - Backups consistentes con `VACUUM INTO`, verificación y restauración.
 - Migración de `clients` transaccional con recuperación de interrupciones.
 - CI de Windows, pruebas de integración y pruebas de widgets.
-- Suite ampliada a **161 pruebas** + **2 benchmarks**.
+- Suite ampliada a **167 pruebas** + **2 benchmarks**.
+- Desplazamiento suave y animado con la rueda del ratón en pantallas, tablas,
+  listas y diálogos.
 - Dashboard de gastos fijos/variables con próximos pagos e historial.
 - Gestión de gastos fijos activos e inactivos desde el dashboard.
 - Ingresos reales del negocio y PDF formal tamaño carta para bancos.
@@ -68,7 +70,6 @@ Pendiente o recomendado para siguientes iteraciones:
 - Cifrado de BD/backups: descartado explícitamente por decisión de producto.
 - Retención/carpeta configurable de backups: descartado.
 - Benchmarks de UI completa a gran escala: descartado.
-- Migración completa v2 → v7 que elimina las columnas JSON antiguas.
 
 
 
@@ -77,7 +78,7 @@ Pendiente o recomendado para siguientes iteraciones:
 ## 1. Resumen ejecutivo
 
 La aplicación está en buen estado: es funcional, offline, con arquitectura por
-capas, repositorios, servicios de aplicación y **161 pruebas automatizadas** más
+capas, repositorios, servicios de aplicación y **167 pruebas automatizadas** más
 **2 benchmarks**. La base de datos conserva compatibilidad y existe cobertura
 para migraciones.
 

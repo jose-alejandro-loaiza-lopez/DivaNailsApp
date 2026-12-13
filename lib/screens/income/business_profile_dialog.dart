@@ -5,6 +5,7 @@ import '../../../domain/entities/business_profile.dart';
 import '../../../domain/services/validators.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../utils/error_handler.dart';
+import '../../widgets/smooth_scroll.dart';
 
 Future<BusinessProfile?> showBusinessProfileDialog(
   BuildContext context, {
@@ -30,6 +31,7 @@ class _BusinessProfileDialog extends StatefulWidget {
 class _BusinessProfileDialogState extends State<_BusinessProfileDialog> {
   final _form = GlobalKey<FormState>();
   late final Map<String, TextEditingController> _controllers;
+  final _scrollCtrl = SmoothScrollController();
   bool _saving = false;
 
   @override
@@ -56,6 +58,7 @@ class _BusinessProfileDialogState extends State<_BusinessProfileDialog> {
     for (final controller in _controllers.values) {
       controller.dispose();
     }
+    _scrollCtrl.dispose();
     super.dispose();
   }
 
@@ -67,6 +70,7 @@ class _BusinessProfileDialogState extends State<_BusinessProfileDialog> {
       content: SizedBox(
         width: 560,
         child: SingleChildScrollView(
+          controller: _scrollCtrl,
           child: Form(
             key: _form,
             child: Column(

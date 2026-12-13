@@ -14,6 +14,7 @@ import '../../services/time_config.dart';
 import '../../services/unsaved_changes_guard.dart';
 import '../../utils/error_handler.dart';
 import '../../widgets/error_retry_view.dart';
+import '../../widgets/smooth_scroll.dart';
 import 'clients/birthday_dialog.dart';
 import 'clients/client_appointments_dialog.dart';
 import 'clients/client_display.dart';
@@ -54,6 +55,7 @@ class _ClientsScreenState extends State<ClientsScreen> {
   int _loadRequest = 0;
   final _rowControllers = <ClientRowControllers>[];
   final _newCtrl = ClientRowControllers();
+  final _scrollCtrl = SmoothScrollController();
   String _search = '';
   double _phoneW = 120;
   double _birthW = 100;
@@ -160,6 +162,7 @@ class _ClientsScreenState extends State<ClientsScreen> {
     _appData.removeListener(_onAppDataChanged);
     _guard.unregister(_dirtyOwner);
     _newCtrl.dispose();
+    _scrollCtrl.dispose();
     for (final controller in _rowControllers) {
       controller.dispose();
     }
@@ -456,6 +459,7 @@ class _ClientsScreenState extends State<ClientsScreen> {
                     ),
                   )
                 : ListView.builder(
+                    controller: _scrollCtrl,
                     itemCount: filteredClients.length,
                     itemExtent: 48,
                     itemBuilder: (context, index) {

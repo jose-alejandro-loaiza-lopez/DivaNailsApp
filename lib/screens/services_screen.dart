@@ -10,6 +10,7 @@ import '../../services/unsaved_changes_guard.dart';
 import '../../utils/error_handler.dart';
 import '../../utils/formatters.dart';
 import '../../widgets/error_retry_view.dart';
+import '../../widgets/smooth_scroll.dart';
 import 'services/service_row.dart';
 
 class ServicesScreen extends StatefulWidget {
@@ -36,6 +37,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
   int _loadRequest = 0;
   final List<ServiceRowControllers> _rowControllers = [];
   final _newCtrl = ServiceRowControllers();
+  final _scrollCtrl = SmoothScrollController();
   String _search = '';
 
   List<Service> get _filteredServices {
@@ -63,6 +65,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
     _appData.removeListener(_onAppDataChanged);
     _guard.unregister(_dirtyOwner);
     _newCtrl.dispose();
+    _scrollCtrl.dispose();
     for (final controller in _rowControllers) {
       controller.dispose();
     }
@@ -330,6 +333,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
                     ),
                   )
                 : ListView.builder(
+                    controller: _scrollCtrl,
                     itemCount: filteredServices.length,
                     itemExtent: 48,
                     itemBuilder: (context, index) {

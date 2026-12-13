@@ -19,6 +19,7 @@ import '../services/translation_service.dart';
 import '../services/app_data.dart';
 import 'appointments/appointment_column_widths.dart';
 import '../utils/error_handler.dart';
+import '../widgets/smooth_scroll.dart';
 
 class SettingsScreen extends StatefulWidget {
   final AppContainer? container;
@@ -41,6 +42,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   final _exportCtrl = TextEditingController();
   final _konamiBuffer = <LogicalKeyboardKey>[];
   final _focusNode = FocusNode();
+  final _scrollCtrl = SmoothScrollController();
 
   static const _konamiCode = [
     LogicalKeyboardKey.arrowUp,
@@ -78,6 +80,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     _dbDirCtrl.dispose();
     _exportCtrl.dispose();
     _focusNode.dispose();
+    _scrollCtrl.dispose();
     super.dispose();
   }
 
@@ -270,7 +273,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           title: Text(l10n.settingsDiagnostics),
           content: SizedBox(
             width: 480,
-            child: SingleChildScrollView(
+            child: SmoothSingleChildScrollView(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -339,7 +342,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
         title: Text(l10n.settingsPrivacy),
         content: SizedBox(
           width: 520,
-          child: SingleChildScrollView(child: Text(l10n.privacyPolicyText)),
+          child: SmoothSingleChildScrollView(
+            child: Text(l10n.privacyPolicyText),
+          ),
         ),
         actions: [
           TextButton(
@@ -400,6 +405,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             autofocus: true,
             onKeyEvent: _handleKeyEvent,
             child: ListView(
+              controller: _scrollCtrl,
               padding: const EdgeInsets.all(16),
               children: [
                 Card(

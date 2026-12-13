@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../l10n/generated/app_localizations.dart';
 
 import '../../domain/entities/manicurist.dart';
+import '../../widgets/smooth_scroll.dart';
 
 class ManicuristSelectionDialog extends StatefulWidget {
   final List<Manicurist> manicurists;
@@ -20,11 +21,18 @@ class ManicuristSelectionDialog extends StatefulWidget {
 
 class _ManicuristSelectionDialogState extends State<ManicuristSelectionDialog> {
   late int? _selected;
+  final _scrollCtrl = SmoothScrollController();
 
   @override
   void initState() {
     super.initState();
     _selected = widget.selectedId;
+  }
+
+  @override
+  void dispose() {
+    _scrollCtrl.dispose();
+    super.dispose();
   }
 
   @override
@@ -44,6 +52,7 @@ class _ManicuristSelectionDialogState extends State<ManicuristSelectionDialog> {
                   setState(() => _selected = val);
                 },
                 child: ListView.builder(
+                  controller: _scrollCtrl,
                   shrinkWrap: true,
                   itemCount: widget.manicurists.length,
                   itemBuilder: (context, index) {

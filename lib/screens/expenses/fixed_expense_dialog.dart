@@ -10,6 +10,7 @@ import '../../../domain/services/validators.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../utils/error_handler.dart';
 import '../../../utils/formatters.dart';
+import '../../widgets/smooth_scroll.dart';
 
 Future<bool?> showFixedExpenseDialog(
   BuildContext context, {
@@ -45,6 +46,7 @@ class _FixedExpenseDialogState extends State<_FixedExpenseDialog> {
   late DateTime _startDate;
   DateTime? _endDate;
   late bool _active;
+  final _scrollCtrl = SmoothScrollController();
   bool _saving = false;
   bool _hasPayments = false;
 
@@ -88,6 +90,7 @@ class _FixedExpenseDialogState extends State<_FixedExpenseDialog> {
     _firstDay.dispose();
     _secondDay.dispose();
     _monthlyDay.dispose();
+    _scrollCtrl.dispose();
     super.dispose();
   }
 
@@ -102,6 +105,7 @@ class _FixedExpenseDialogState extends State<_FixedExpenseDialog> {
       content: SizedBox(
         width: 520,
         child: SingleChildScrollView(
+          controller: _scrollCtrl,
           child: Form(
             key: _form,
             child: Column(

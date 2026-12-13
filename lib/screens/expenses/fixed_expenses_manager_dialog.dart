@@ -6,6 +6,7 @@ import '../../../domain/entities/fixed_expense.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../utils/error_handler.dart';
 import '../../../utils/formatters.dart';
+import '../../../widgets/smooth_scroll.dart';
 import 'fixed_expense_dialog.dart';
 import 'fixed_expense_payment_dialog.dart';
 
@@ -34,11 +35,18 @@ class _FixedExpensesManagerDialogState
   List<FixedExpense> _expenses = const [];
   bool _loading = true;
   bool _changed = false;
+  final _scrollCtrl = SmoothScrollController();
 
   @override
   void initState() {
     super.initState();
     _load();
+  }
+
+  @override
+  void dispose() {
+    _scrollCtrl.dispose();
+    super.dispose();
   }
 
   Future<void> _load() async {
@@ -78,6 +86,7 @@ class _FixedExpensesManagerDialogState
                   : _expenses.isEmpty
                   ? Center(child: Text(l10n.expensesNoFixed))
                   : ListView.separated(
+                      controller: _scrollCtrl,
                       itemCount: _expenses.length,
                       separatorBuilder: (_, _) => const Divider(height: 1),
                       itemBuilder: (context, index) {

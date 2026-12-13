@@ -16,6 +16,7 @@ import '../../utils/error_handler.dart';
 import '../../utils/formatters.dart';
 import '../../widgets/date_navigation_bar.dart';
 import '../../widgets/error_retry_view.dart';
+import '../../widgets/smooth_scroll.dart';
 import 'appointment_column_widths.dart';
 import 'appointment_controllers.dart';
 import 'appointment_header.dart';
@@ -54,10 +55,10 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
   Map<int, int> _appointmentCounts = {};
 
   final _rowControllers = <AptRowControllers>[];
-  final _hScrollCtrl = ScrollController();
+  final _hScrollCtrl = SmoothScrollController();
   final _hScrollBarCtrl = ScrollController();
   final _headerHCtrl = ScrollController();
-  final _vScrollCtrl = ScrollController();
+  final _vScrollCtrl = SmoothScrollController();
   bool _isSyncingH = false;
   bool _loading = true;
   String? _loadError;

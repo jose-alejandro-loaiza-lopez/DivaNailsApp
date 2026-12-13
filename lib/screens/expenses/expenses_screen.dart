@@ -10,6 +10,7 @@ import '../../services/app_data.dart';
 import '../../utils/error_handler.dart';
 import '../../utils/formatters.dart';
 import '../../widgets/error_retry_view.dart';
+import '../../widgets/smooth_scroll.dart';
 import 'expense_history_dialog.dart';
 import 'expenses_controller.dart';
 import 'fixed_expense_dialog.dart';
@@ -32,6 +33,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
   late final AppData _appData;
   late final ExpensesController _controller;
   late final DataChangeTracker _changes;
+  final _scrollCtrl = SmoothScrollController();
 
   @override
   void initState() {
@@ -54,6 +56,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
   void dispose() {
     _appData.removeListener(_onAppDataChanged);
     _controller.dispose();
+    _scrollCtrl.dispose();
     super.dispose();
   }
 
@@ -137,6 +140,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
             return const Center(child: CircularProgressIndicator());
           }
           return ListView(
+            controller: _scrollCtrl,
             padding: const EdgeInsets.all(12),
             children: [
               _monthSelector(context),

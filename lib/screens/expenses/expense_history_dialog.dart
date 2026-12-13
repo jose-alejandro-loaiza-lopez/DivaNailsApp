@@ -7,6 +7,7 @@ import '../../../domain/entities/variable_expense.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../utils/error_handler.dart';
 import '../../../utils/formatters.dart';
+import '../../../widgets/smooth_scroll.dart';
 import 'variable_expense_dialog.dart';
 
 Future<bool?> showExpenseHistoryDialog(
@@ -38,6 +39,7 @@ class _ExpenseHistoryDialog extends StatefulWidget {
 
 class _ExpenseHistoryDialogState extends State<_ExpenseHistoryDialog> {
   final _search = TextEditingController();
+  final _scrollCtrl = SmoothScrollController();
   ExpenseKind? _kind;
   List<ExpenseHistoryItem> _items = const [];
   bool _loading = true;
@@ -53,6 +55,7 @@ class _ExpenseHistoryDialogState extends State<_ExpenseHistoryDialog> {
   @override
   void dispose() {
     _search.dispose();
+    _scrollCtrl.dispose();
     super.dispose();
   }
 
@@ -135,6 +138,7 @@ class _ExpenseHistoryDialogState extends State<_ExpenseHistoryDialog> {
                   : _items.isEmpty
                   ? Center(child: Text(l10n.expensesNoResults))
                   : ListView.separated(
+                      controller: _scrollCtrl,
                       itemCount: _items.length,
                       separatorBuilder: (_, _) => const Divider(height: 1),
                       itemBuilder: (context, index) {

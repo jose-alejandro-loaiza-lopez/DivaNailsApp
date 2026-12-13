@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../l10n/generated/app_localizations.dart';
 
 import '../../domain/entities/client.dart';
+import '../../widgets/smooth_scroll.dart';
 
 class ClientSelectionDialog extends StatefulWidget {
   final List<Client> clients;
@@ -20,11 +21,18 @@ class ClientSelectionDialog extends StatefulWidget {
 class _ClientSelectionDialogState extends State<ClientSelectionDialog> {
   String _search = '';
   late List<Client> _filtered;
+  final _scrollCtrl = SmoothScrollController();
 
   @override
   void initState() {
     super.initState();
     _filtered = widget.clients;
+  }
+
+  @override
+  void dispose() {
+    _scrollCtrl.dispose();
+    super.dispose();
   }
 
   void _onSearch(String v) {
@@ -60,6 +68,7 @@ class _ClientSelectionDialogState extends State<ClientSelectionDialog> {
             const SizedBox(height: 8),
             Flexible(
               child: ListView.builder(
+                controller: _scrollCtrl,
                 shrinkWrap: true,
                 itemCount: _filtered.length,
                 itemBuilder: (context, index) {

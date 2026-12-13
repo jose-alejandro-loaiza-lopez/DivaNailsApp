@@ -42,6 +42,7 @@ class _ExpenseHistoryDialogState extends State<_ExpenseHistoryDialog> {
   List<ExpenseHistoryItem> _items = const [];
   bool _loading = true;
   bool _changed = false;
+  int _requestId = 0;
 
   @override
   void initState() {
@@ -56,6 +57,7 @@ class _ExpenseHistoryDialogState extends State<_ExpenseHistoryDialog> {
   }
 
   Future<void> _load() async {
+    final requestId = ++_requestId;
     setState(() => _loading = true);
     try {
       final items = await widget.service.loadHistory(
@@ -64,11 +66,15 @@ class _ExpenseHistoryDialogState extends State<_ExpenseHistoryDialog> {
         kind: _kind,
         query: _search.text,
       );
-      if (mounted) setState(() => _items = items);
+      if (mounted && requestId == _requestId) {
+        setState(() => _items = items);
+      }
     } catch (error) {
-      ErrorHandler.show(error);
+      if (requestId == _requestId) ErrorHandler.show(error);
     } finally {
-      if (mounted) setState(() => _loading = false);
+      if (mounted && requestId == _requestId) {
+        setState(() => _loading = false);
+      }
     }
   }
 

@@ -1,3 +1,4 @@
+import '../services/date_only.dart';
 import '../services/money.dart';
 import 'fixed_expense.dart';
 
@@ -37,5 +38,5 @@ class PendingFixedExpense {
   final FixedExpense expense;
   final DateTime dueDate;
 
-  bool isOverdue(DateTime today) => dueDate.isBefore(today);
+  bool isOverdue(DateTime today) => dueDate.isBefore(dateOnly(today));
 }

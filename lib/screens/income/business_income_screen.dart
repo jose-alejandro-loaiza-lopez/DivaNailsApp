@@ -45,8 +45,12 @@ class _BusinessIncomeScreenState extends State<BusinessIncomeScreen> {
   }
 
   Future<void> _loadProfile() async {
-    final profile = await _container.businessProfile.load();
-    if (mounted) setState(() => _profile = profile);
+    try {
+      final profile = await _container.businessProfile.load();
+      if (mounted) setState(() => _profile = profile);
+    } catch (error) {
+      ErrorHandler.show(error);
+    }
   }
 
   void _onAppDataChanged() {
@@ -277,6 +281,7 @@ class _BusinessIncomeScreenState extends State<BusinessIncomeScreen> {
               Row(
                 children: [
                   IconButton(
+                    tooltip: l10n.previousMonth,
                     icon: const Icon(Icons.chevron_left),
                     onPressed: _controller.previousMonth,
                   ),
@@ -296,6 +301,7 @@ class _BusinessIncomeScreenState extends State<BusinessIncomeScreen> {
                     ),
                   ),
                   IconButton(
+                    tooltip: l10n.nextMonth,
                     icon: const Icon(Icons.chevron_right),
                     onPressed: _controller.nextMonth,
                   ),
@@ -355,6 +361,10 @@ class _BusinessIncomeScreenState extends State<BusinessIncomeScreen> {
           label: l10n.incomeVariable,
           value:
               '\$${formatPriceWithDots(report.variableExpensesMoney.amount)}',
+        ),
+        _IncomeMetric(
+          label: l10n.incomeTotalExpenses,
+          value: '\$${formatPriceWithDots(report.totalExpensesMoney.amount)}',
         ),
         _IncomeMetric(
           label: l10n.incomeNet,
@@ -461,20 +471,20 @@ class _BusinessIncomeScreenState extends State<BusinessIncomeScreen> {
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(14),
-        child: Row(
+        child: Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            Expanded(
-              child: Text(
-                l10n.incomeProfileTitle,
-                style: const TextStyle(fontWeight: FontWeight.w600),
-              ),
+            Text(
+              l10n.incomeProfileTitle,
+              style: const TextStyle(fontWeight: FontWeight.w600),
             ),
             OutlinedButton.icon(
               icon: const Icon(Icons.business_outlined),
               label: Text(l10n.incomeBusinessData),
               onPressed: _editProfile,
             ),
-            const SizedBox(width: 8),
             FilledButton.icon(
               icon: _exporting
                   ? const SizedBox(

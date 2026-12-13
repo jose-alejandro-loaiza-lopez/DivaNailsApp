@@ -252,7 +252,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   int _correctionTab(IntegrityReport report) {
-    final text = report.errors.join(' ').toLowerCase();
+    final text = [...report.errors, ...report.warnings].join(' ').toLowerCase();
     if (text.contains('client_id')) return 1;
     if (text.contains('manicurista')) return 3;
     if (text.contains('gastos fijos') || text.contains('pagos fijos')) return 5;

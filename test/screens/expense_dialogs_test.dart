@@ -11,6 +11,7 @@ import 'package:diva_nails/domain/entities/fixed_expense.dart';
 import 'package:diva_nails/domain/services/recurring_expense_schedule.dart';
 import 'package:diva_nails/l10n/generated/app_localizations.dart';
 import 'package:diva_nails/screens/expenses/fixed_expense_dialog.dart';
+import 'package:diva_nails/screens/expenses/fixed_expenses_manager_dialog.dart';
 import 'package:diva_nails/screens/expenses/fixed_expense_payment_dialog.dart';
 import 'package:diva_nails/screens/expenses/variable_expense_dialog.dart';
 import 'package:diva_nails/screens/income/business_profile_dialog.dart';
@@ -25,7 +26,7 @@ void main() {
   late ExpenseService expenses;
   late BusinessProfileService profiles;
 
-  setUp(() {
+  setUp(() async {
     database = AppDatabase(
       factory: databaseFactoryFfi,
       pathResolver: const StaticDatabasePathResolver(inMemoryDatabasePath),
@@ -37,6 +38,16 @@ void main() {
     profiles = BusinessProfileService(
       SqfliteBusinessProfileRepository(database),
     );
+    final fixed = await expenses.saveFixedExpense(
+      FixedExpense(
+        name: 'Arriendo',
+        amountCents: 500000,
+        frequency: ExpenseFrequency.monthly,
+        monthlyDay: 1,
+        startDate: DateTime(2024, 1, 1),
+      ),
+    );
+    await expenses.setFixedExpenseActive(fixed.id!, false);
   });
 
   tearDown(() async {
@@ -59,6 +70,15 @@ void main() {
       ),
     );
     return captured;
+  }
+
+  Future<void> settle(WidgetTester tester) async {
+    for (var i = 0; i < 4; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 100)),
+      );
+      await tester.pump(const Duration(milliseconds: 100));
+    }
   }
 
   testWidgets('fixed expense dialog validates and changes frequency fields', (
@@ -143,5 +163,19 @@ void main() {
     expect(find.text('Completa los campos obligatorios.'), findsWidgets);
     await tester.tap(find.text('Cancelar'));
     await tester.pumpAndSettle();
+  });
+
+  testWidgets('fixed expenses manager lists active and inactive definitions', (
+    tester,
+  ) async {
+    final context = await host(tester);
+    unawaited(showFixedExpensesManagerDialog(context, service: expenses));
+    await settle(tester);
+
+    expect(find.text('Gastos fijos'), findsOneWidget);
+    expect(find.text('Arriendo'), findsOneWidget);
+    expect(find.byType(Switch), findsOneWidget);
+    await tester.tap(find.text('Cerrar'));
+    await settle(tester);
   });
 }

@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
@@ -101,11 +102,23 @@ class BusinessIncomePdfService {
   }) async {
     final document = pw.Document(title: labels.title);
     final generatedAt = _clock();
-    String money(double value) => '\$ ${formatPriceWithDots(value)}';
+    final regular = pw.Font.ttf(
+      await rootBundle.load('Assets/fonts/roboto-regular.ttf'),
+    );
+    final bold = pw.Font.ttf(
+      await rootBundle.load('Assets/fonts/roboto-bold.ttf'),
+    );
+    final theme = pw.ThemeData.withFont(base: regular, bold: bold);
+    final currency = profile.currencyCode.trim().isEmpty
+        ? 'COP'
+        : profile.currencyCode.trim();
+    String money(double value) => '$currency \$ ${formatPriceWithDots(value)}';
 
     document.addPage(
       pw.MultiPage(
         pageFormat: PdfPageFormat.letter,
+        maxPages: 100,
+        theme: theme,
         margin: const pw.EdgeInsets.fromLTRB(42, 40, 42, 42),
         footer: (context) => pw.Container(
           margin: const pw.EdgeInsets.only(top: 12),
@@ -160,9 +173,9 @@ class BusinessIncomePdfService {
           pw.SizedBox(height: 14),
           _manicuristTable(report, labels, money),
           pw.SizedBox(height: 14),
-          _fixedTable(report, labels, money),
+          ..._fixedTables(report, labels, money),
           pw.SizedBox(height: 14),
-          _variableTable(report, labels, money),
+          ..._variableTables(report, labels, money),
           pw.SizedBox(height: 14),
           pw.Container(
             padding: const pw.EdgeInsets.all(8),
@@ -350,68 +363,70 @@ class BusinessIncomePdfService {
     );
   }
 
-  pw.Widget _fixedTable(
+  List<pw.Widget> _fixedTables(
     BusinessFinanceReport report,
     BusinessIncomePdfLabels labels,
     String Function(double) money,
   ) {
     if (report.fixedExpenses.isEmpty) {
-      return _emptySection(labels.fixedBreakdown);
+      return [_emptySection(labels.fixedBreakdown)];
     }
-    return pw.Column(
-      crossAxisAlignment: pw.CrossAxisAlignment.start,
-      children: [
-        _sectionTitle(labels.fixedBreakdown),
-        pw.TableHelper.fromTextArray(
-          headers: [
-            labels.concept,
-            labels.dueDate,
-            labels.paidDate,
-            labels.amount,
+    return _chunkedTables(
+      title: labels.fixedBreakdown,
+      headers: [labels.concept, labels.dueDate, labels.paidDate, labels.amount],
+      rows: [
+        for (final line in report.fixedExpenses)
+          [
+            line.name,
+            _date(line.dueDate),
+            _date(line.paidOn),
+            money(line.amountMoney.amount),
           ],
-          data: [
-            for (final line in report.fixedExpenses)
-              [
-                line.name,
-                _date(line.dueDate),
-                _date(line.paidOn),
-                money(line.amountMoney.amount),
-              ],
-          ],
-          border: pw.TableBorder.all(color: PdfColors.grey300, width: 0.5),
-          headerDecoration: const pw.BoxDecoration(color: PdfColors.grey300),
-          headerStyle: pw.TextStyle(
-            fontSize: 8,
-            fontWeight: pw.FontWeight.bold,
-          ),
-          cellStyle: const pw.TextStyle(fontSize: 8),
-          cellPadding: const pw.EdgeInsets.symmetric(
-            horizontal: 5,
-            vertical: 2,
-          ),
-        ),
       ],
     );
   }
 
-  pw.Widget _variableTable(
+  List<pw.Widget> _variableTables(
     BusinessFinanceReport report,
     BusinessIncomePdfLabels labels,
     String Function(double) money,
   ) {
     if (report.variableExpenses.isEmpty) {
-      return _emptySection(labels.variableBreakdown);
+      return [_emptySection(labels.variableBreakdown)];
     }
-    return pw.Column(
-      crossAxisAlignment: pw.CrossAxisAlignment.start,
-      children: [
-        _sectionTitle(labels.variableBreakdown),
+    return _chunkedTables(
+      title: labels.variableBreakdown,
+      headers: [labels.concept, labels.date, labels.amount],
+      rows: [
+        for (final line in report.variableExpenses)
+          [line.name, _date(line.spentOn), money(line.amountMoney.amount)],
+      ],
+    );
+  }
+
+  /// Splits large expense lists into page-sized tables. A single table taller
+  /// than the usable page area would force the PDF engine to stop after its
+  /// maximum page count.
+  List<pw.Widget> _chunkedTables({
+    required String title,
+    required List<String> headers,
+    required List<List<String>> rows,
+  }) {
+    const chunkSize = 18;
+    final widgets = <pw.Widget>[];
+    for (var start = 0; start < rows.length; start += chunkSize) {
+      final end = start + chunkSize > rows.length
+          ? rows.length
+          : start + chunkSize;
+      if (start == 0) {
+        widgets.add(_sectionTitle(title));
+      } else {
+        widgets.add(pw.SizedBox(height: 8));
+      }
+      widgets.add(
         pw.TableHelper.fromTextArray(
-          headers: [labels.concept, labels.date, labels.amount],
-          data: [
-            for (final line in report.variableExpenses)
-              [line.name, _date(line.spentOn), money(line.amountMoney.amount)],
-          ],
+          headers: headers,
+          data: rows.sublist(start, end),
           border: pw.TableBorder.all(color: PdfColors.grey300, width: 0.5),
           headerDecoration: const pw.BoxDecoration(color: PdfColors.grey300),
           headerStyle: pw.TextStyle(
@@ -424,8 +439,9 @@ class BusinessIncomePdfService {
             vertical: 2,
           ),
         ),
-      ],
-    );
+      );
+    }
+    return widgets;
   }
 
   pw.Widget _sectionTitle(String text) => pw.Padding(

@@ -17,5 +17,11 @@ void main() {
     expect(en.appointmentCount(3), '3 appointments');
     expect(es.viewAppointments(1), 'Ver 1 cita');
     expect(es.viewAppointments(2), 'Ver 2 citas');
+    expect(en.navExpenses, 'Expenses');
+    expect(en.navIncome, 'Income');
+    expect(en.incomeNet, 'Net income');
+    expect(en.expensesFixedPaid, 'Fixed paid');
+    expect(es.expensesTitle, 'Gastos');
+    expect(es.incomeNet, 'Ingreso neto');
   });
 }

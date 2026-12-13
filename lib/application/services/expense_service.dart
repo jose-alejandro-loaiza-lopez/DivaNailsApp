@@ -28,9 +28,6 @@ class ExpenseDashboard {
   Money get fixedPaidMoney => Money.fromCents(fixedPaidCents);
   Money get variableMoney => Money.fromCents(variableCents);
   Money get totalMoney => Money.fromCents(fixedPaidCents + variableCents);
-
-  int get overdueCount =>
-      pending.where((item) => item.isOverdue(DateTime.now())).length;
 }
 
 /// Application service for fixed and variable expenses.
@@ -60,9 +57,11 @@ class ExpenseService {
     final today = dateOnly(_clock());
     final windowStart = today.subtract(const Duration(days: 90));
     final windowEnd = today.add(const Duration(days: 45));
+    // Paid dates can be far from the due date (early or late payments), so the
+    // lookup window is wider than the pending window. The keys are due dates.
     final windowPayments = await _repository.getFixedPaymentsInRange(
-      windowStart,
-      windowEnd,
+      windowStart.subtract(const Duration(days: 365)),
+      windowEnd.add(const Duration(days: 365)),
     );
     final paidKeys = {
       for (final payment in windowPayments)

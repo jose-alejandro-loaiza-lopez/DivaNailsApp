@@ -90,9 +90,9 @@ con una versión mucho más antigua de la app no está garantizado (downgrade).
 
 ## Estado actual
 
-- Versión de aplicación: `1.6.1+17`.
+- Versión de aplicación: `1.6.2+18`.
 - Versión de esquema SQLite: `7`.
-- Suite automatizada: **155 pruebas** + **2 benchmarks** de rendimiento.
+- Suite automatizada: **157 pruebas** + **2 benchmarks** de rendimiento.
 - Cobertura de líneas: ~71% (umbral de CI: 70%).
 - Integración continua: workflow de Windows en `.github/workflows/windows.yml`.
 - Registro de fallos operativos: `<carpeta de la BD>/logs/errors.log`.
@@ -145,7 +145,9 @@ ingreso neto = ingreso bruto - pago manicuristas - gastos fijos pagados
 
 El PDF se genera con `BusinessIncomePdfService` en tamaño carta y con un perfil
 de negocio (`BusinessProfile`). El documento incluye metodología y nota de
-responsabilidad; no es una certificación contable.
+responsabilidad; no es una certificación contable. Usa una fuente Roboto
+incluida en `Assets/fonts/` para tildes y caracteres especiales, y divide los
+desgloses largos en bloques para permitir varias páginas.
 
 ## Errores y registros
 

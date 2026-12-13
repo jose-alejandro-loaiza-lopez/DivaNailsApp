@@ -557,6 +557,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonSearch => 'Search';
 
   @override
+  String get previousMonth => 'Previous month';
+
+  @override
+  String get nextMonth => 'Next month';
+
+  @override
+  String get currentMonth => 'Current month';
+
+  @override
   String get expensesTitle => 'Expenses';
 
   @override
@@ -597,6 +606,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get expensesEditFixed => 'Edit fixed expense';
+
+  @override
+  String get expensesFixedListTitle => 'Fixed expenses';
+
+  @override
+  String get expensesNoFixed => 'No fixed expenses configured.';
 
   @override
   String get expensesDeactivate => 'Deactivate';

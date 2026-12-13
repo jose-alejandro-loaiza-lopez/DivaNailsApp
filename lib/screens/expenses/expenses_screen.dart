@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../../application/app_container.dart';
 import '../../domain/entities/expense_history_item.dart';
 import '../../domain/entities/fixed_expense.dart';
+import '../../domain/services/date_only.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../services/app_data.dart';
 import '../../utils/error_handler.dart';
@@ -12,6 +13,7 @@ import '../../widgets/error_retry_view.dart';
 import 'expense_history_dialog.dart';
 import 'expenses_controller.dart';
 import 'fixed_expense_dialog.dart';
+import 'fixed_expenses_manager_dialog.dart';
 import 'fixed_expense_payment_dialog.dart';
 import 'variable_expense_dialog.dart';
 
@@ -76,14 +78,19 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
     if (saved == true) _notifyExpensesChanged();
   }
 
+  Future<void> _openFixedManager() async {
+    await showFixedExpensesManagerDialog(context, service: _container.expenses);
+    _notifyExpensesChanged();
+  }
+
   Future<void> _openHistory() async {
-    final changed = await showExpenseHistoryDialog(
+    await showExpenseHistoryDialog(
       context,
       service: _container.expenses,
       from: _controller.from,
       to: _controller.to,
     );
-    if (changed == true) _notifyExpensesChanged();
+    _notifyExpensesChanged();
   }
 
   Future<void> _pay(PendingFixedExpense pending) async {
@@ -155,7 +162,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
     return Row(
       children: [
         IconButton(
-          tooltip: l10n.previousDay,
+          tooltip: l10n.previousMonth,
           icon: const Icon(Icons.chevron_left),
           onPressed: _controller.previousMonth,
         ),
@@ -168,12 +175,12 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
           ),
         ),
         IconButton(
-          tooltip: l10n.today,
+          tooltip: l10n.currentMonth,
           icon: const Icon(Icons.today),
           onPressed: _controller.currentMonth,
         ),
         IconButton(
-          tooltip: l10n.nextDay,
+          tooltip: l10n.nextMonth,
           icon: const Icon(Icons.chevron_right),
           onPressed: _controller.nextMonth,
         ),
@@ -234,6 +241,11 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
           onPressed: _openVariable,
         ),
         OutlinedButton.icon(
+          icon: const Icon(Icons.repeat),
+          label: Text(l10n.expensesFixedListTitle),
+          onPressed: _openFixedManager,
+        ),
+        OutlinedButton.icon(
           icon: const Icon(Icons.history),
           label: Text(l10n.expensesViewHistory),
           onPressed: _openHistory,
@@ -266,7 +278,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                   dense: true,
                   contentPadding: EdgeInsets.zero,
                   leading: Icon(
-                    item.dueDate.isBefore(DateTime.now())
+                    item.dueDate.isBefore(dateOnly(DateTime.now()))
                         ? Icons.warning_amber
                         : Icons.event,
                   ),

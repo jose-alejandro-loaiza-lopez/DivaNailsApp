@@ -1,7 +1,7 @@
 # Plan de implementación: gastos e ingresos reales del negocio
 
 > Documento de trabajo para un agente de IA. **Implementado en la versión
-> `1.6.1`.** Este documento describe el diseño, los archivos, las reglas de
+> `1.6.2`.** Este documento describe el diseño, los archivos, las reglas de
 > negocio, las pruebas y los criterios de aceptación. La versión base de la
 > aplicación es `1.5.5+15` y el esquema actual de SQLite es `v6`.
 
@@ -800,24 +800,24 @@ cambiar citas o gastos.
 - Build de Windows release.
 - Actualizar `ARCHITECTURE.md`, `APP_REVIEW.md`, `README.md`, `README.es.md` y
   `PRIVACY.md`.
-- Incrementar versión a una nueva minor, previsiblemente `1.6.1`.
+- Incrementar versión a una nueva minor, previsiblemente `1.6.2`.
 - Commit, push, tag y release con instalador y portable ZIP.
 
 ## 13. Criterios finales de aceptación
 
-- [ ] Existen dos pestañas nuevas y las seis actuales conservan su
+- [x] Existen dos pestañas nuevas y las seis actuales conservan su
       comportamiento.
-- [ ] Se pueden crear, editar, desactivar y consultar gastos fijos.
-- [ ] Se pueden crear, editar, eliminar y filtrar gastos variables.
-- [ ] El dashboard muestra próximos vencimientos y permite registrar pagos.
-- [ ] El historial combina gastos fijos pagados y variables.
-- [ ] Ingresos permite mes o rango personalizado.
-- [ ] El neto descuenta manicuristas, fijos pagados y variables.
-- [ ] El PDF es tamaño carta, formal, multipágina y con datos del negocio.
-- [ ] La BD importante migra a v7 sin pérdida ni alteración de cifras.
-- [ ] Español e inglés están cubiertos.
-- [ ] Análisis, pruebas, cobertura mínima y build de Windows pasan.
-- [ ] Documentación y release quedan actualizados.
+- [x] Se pueden crear, editar, desactivar y consultar gastos fijos.
+- [x] Se pueden crear, editar, eliminar y filtrar gastos variables.
+- [x] El dashboard muestra próximos vencimientos y permite registrar pagos.
+- [x] El historial combina gastos fijos pagados y variables.
+- [x] Ingresos permite mes o rango personalizado.
+- [x] El neto descuenta manicuristas, fijos pagados y variables.
+- [x] El PDF es tamaño carta, formal, multipágina y con datos del negocio.
+- [x] La BD importante migra a v7 sin pérdida ni alteración de cifras.
+- [x] Español e inglés están cubiertos.
+- [x] Análisis, pruebas, cobertura mínima y build de Windows pasan.
+- [x] Documentación y release quedan actualizados.
 
 ## 14. Fuera de alcance del MVP
 

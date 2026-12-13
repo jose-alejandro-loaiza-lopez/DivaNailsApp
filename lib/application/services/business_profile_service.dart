@@ -11,7 +11,7 @@ class BusinessProfileService {
       await _repository.get() ?? const BusinessProfile();
 
   Future<BusinessProfile> save(BusinessProfile profile) async {
-    final normalized = profile.copyWith(
+    var normalized = profile.copyWith(
       legalName: profile.legalName.trim(),
       taxId: profile.taxId.trim(),
       representativeName: profile.representativeName.trim(),
@@ -22,6 +22,9 @@ class BusinessProfileService {
       email: profile.email.trim(),
       currencyCode: profile.currencyCode.trim().toUpperCase(),
     );
+    if (normalized.currencyCode.isEmpty) {
+      normalized = normalized.copyWith(currencyCode: 'COP');
+    }
     if (normalized.legalName.isEmpty) {
       throw const ValidationException('El nombre legal es obligatorio');
     }

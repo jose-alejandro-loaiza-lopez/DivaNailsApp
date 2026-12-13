@@ -6,6 +6,8 @@ import 'package:diva_nails/domain/entities/business_profile.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   BusinessIncomePdfLabels labels() => BusinessIncomePdfLabels(
     title: 'Estado de ingresos',
     period: 'Período',
@@ -98,6 +100,47 @@ void main() {
     );
 
     expect(bytes.length, greaterThan(1000));
+    expect(String.fromCharCodes(bytes.take(4)), '%PDF');
+  });
+
+  test('builds a multi-page PDF with many expenses', () async {
+    final base = report();
+    final many = BusinessFinanceReport(
+      from: base.from,
+      to: base.to,
+      grossCents: base.grossCents,
+      paymentsReceivedCents: base.paymentsReceivedCents,
+      manicuristPayCents: base.manicuristPayCents,
+      fixedExpensesCents: base.fixedExpensesCents,
+      variableExpensesCents: base.variableExpensesCents,
+      appointmentCount: base.appointmentCount,
+      appointmentsWithoutManicurist: base.appointmentsWithoutManicurist,
+      manicurists: base.manicurists,
+      fixedExpenses: base.fixedExpenses,
+      variableExpenses: List.generate(
+        80,
+        (index) => VariableExpenseReportLine(
+          name: 'Insumo ${index + 1}',
+          spentOn: DateTime(2024, 6, (index % 28) + 1),
+          amountCents: 1000 + index,
+          description: 'Descripción del insumo ${index + 1}',
+        ),
+      ),
+    );
+    final service = BusinessIncomePdfService(
+      clock: () => DateTime(2024, 6, 30, 12),
+    );
+    final bytes = await service.build(
+      report: many,
+      profile: const BusinessProfile(
+        legalName: 'Diva Nails SAS',
+        taxId: '900123456',
+        representativeName: 'Ana Pérez',
+      ),
+      labels: labels(),
+    );
+
+    expect(bytes.length, greaterThan(5000));
     expect(String.fromCharCodes(bytes.take(4)), '%PDF');
   });
 

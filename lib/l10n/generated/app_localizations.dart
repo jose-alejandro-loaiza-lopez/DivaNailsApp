@@ -1106,6 +1106,24 @@ abstract class AppLocalizations {
   /// **'Buscar'**
   String get commonSearch;
 
+  /// No description provided for @previousMonth.
+  ///
+  /// In es, this message translates to:
+  /// **'Mes anterior'**
+  String get previousMonth;
+
+  /// No description provided for @nextMonth.
+  ///
+  /// In es, this message translates to:
+  /// **'Mes siguiente'**
+  String get nextMonth;
+
+  /// No description provided for @currentMonth.
+  ///
+  /// In es, this message translates to:
+  /// **'Mes actual'**
+  String get currentMonth;
+
   /// No description provided for @expensesTitle.
   ///
   /// In es, this message translates to:
@@ -1189,6 +1207,18 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Editar gasto fijo'**
   String get expensesEditFixed;
+
+  /// No description provided for @expensesFixedListTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Gastos fijos'**
+  String get expensesFixedListTitle;
+
+  /// No description provided for @expensesNoFixed.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin gastos fijos configurados.'**
+  String get expensesNoFixed;
 
   /// No description provided for @expensesDeactivate.
   ///

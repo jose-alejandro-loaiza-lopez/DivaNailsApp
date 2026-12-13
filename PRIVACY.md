@@ -9,7 +9,7 @@ La aplicación guarda localmente:
 
 - Citas, clientes, servicios, manicuristas y pagos.
 - Gastos fijos, gastos variables y pagos registrados.
-- Datos del negocio usados en el PDF de ingresos.
+- Datos del negocio usados en la certificación PDF y en el XLSX de ingresos.
 - Preferencias de tema, rutas y anchos de columnas.
 - Copias de seguridad de la base de datos.
 - Registros técnicos de fallos operativos.
@@ -20,7 +20,7 @@ La aplicación guarda localmente:
   configurada por el usuario.
 - Copias de seguridad: subcarpeta `Backups` junto a la base de datos.
 - Registros de fallos: subcarpeta `logs` junto a la base de datos.
-- Exportaciones CSV y PDF: carpeta configurada en Ajustes.
+- Exportaciones CSV, PDF y XLSX: carpeta configurada en Ajustes.
 
 ## Finalidad
 
@@ -30,7 +30,7 @@ servicios, comisiones, gastos y reportes de caja e ingresos.
 ## Compartición
 
 La aplicación no comparte datos automáticamente. El usuario es responsable de
-las copias de seguridad y archivos CSV que decida mover o compartir.
+las copias de seguridad y archivos CSV, PDF o XLSX que decida mover o compartir.
 
 ## Seguridad
 

@@ -9,35 +9,44 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   BusinessIncomePdfLabels labels() => BusinessIncomePdfLabels(
-    title: 'Estado de ingresos',
+    title: 'Certificación de ingresos y egresos',
+    addressee: 'A quien interese',
     period: 'Período',
     generated: 'Generado',
-    business: 'Negocio',
+    issuedAt: 'Lugar y fecha de expedición',
+    intro:
+        'El suscrito representante legal de Diva Nails SAS, identificado con '
+        '900123456, certifica que durante el período comprendido entre el '
+        '1 de junio de 2024 y el 30 de junio de 2024 el negocio registró los '
+        'siguientes ingresos y egresos:',
     concept: 'Concepto',
     amount: 'Valor',
-    grossIncome: 'Ingreso bruto',
+    incomeSection: 'Ingresos',
+    billedIncome: 'Ingresos facturados',
     paymentsReceived: 'Recaudado',
-    manicuristPayments: 'Manicuristas',
-    fixedExpenses: 'Fijos',
-    variableExpenses: 'Variables',
-    totalExpenses: 'Total gastos',
+    receivable: 'Por recaudar',
+    expensesSection: 'Egresos',
+    staffCompensation: 'Remuneración del personal',
+    fixedExpenses: 'Gastos fijos',
+    variableExpenses: 'Gastos variables',
+    totalCosts: 'Total costos y gastos',
+    resultSection: 'Resultado',
     netIncome: 'Ingreso neto',
-    netMargin: 'Margen',
-    appointments: 'Citas',
-    appointmentsWithoutManicurist: 'Sin manicurista',
-    noManicuristNote: 'Nota de manicurista',
+    netMargin: 'Margen neto',
+    averageMonthlyIncome: 'Promedio mensual de ingresos',
+    amountInWords: 'Valor en letras',
+    currencySingular: 'peso colombiano',
+    currencyPlural: 'pesos colombianos',
+    localeCode: 'es',
+    signatureRepresentative: 'Representante legal',
+    signatureAccountant: 'Contador público',
+    accountantName: 'Nombre del contador público',
+    accountantId: 'Cédula / Tarjeta profesional',
     methodologyNote: 'Nota metodológica',
-    fixedBreakdown: 'Fijos',
-    variableBreakdown: 'Variables',
-    manicuristBreakdown: 'Manicuristas',
-    date: 'Fecha',
-    dueDate: 'Vence',
-    paidDate: 'Pagado',
-    percentage: '%',
-    representativeSignature: 'Firma representante',
-    accountantSignature: 'Firma contador',
-    taxId: 'NIT',
+    emptyPeriod: 'No se registraron movimientos en el período.',
+    taxId: 'NIT / Identificación',
     representative: 'Representante',
+    representativeId: 'Identificación',
     address: 'Dirección',
     city: 'Ciudad',
     phone: 'Teléfono',
@@ -81,10 +90,28 @@ void main() {
           description: 'Esmaltes',
         ),
       ],
+      incomeLines: [
+        IncomeReportLine(
+          date: DateTime(2024, 6, 1),
+          clientName: 'Ana',
+          services: 'Manicure',
+          staffName: 'Rosa',
+          billedCents: 9000,
+          collectedCents: 9000,
+        ),
+        IncomeReportLine(
+          date: DateTime(2024, 6, 2),
+          clientName: 'Luz',
+          services: 'Pedicure',
+          staffName: '',
+          billedCents: 20000,
+          collectedCents: 0,
+        ),
+      ],
     );
   }
 
-  test('builds a non-empty PDF document', () async {
+  test('builds a non-empty certification with the amount in words', () async {
     final service = BusinessIncomePdfService(
       clock: () => DateTime(2024, 6, 30, 12),
     );
@@ -94,6 +121,7 @@ void main() {
         legalName: 'Diva Nails SAS',
         taxId: '900123456',
         representativeName: 'Ana Pérez',
+        representativeId: '1020304050',
         email: 'ana@example.com',
       ),
       labels: labels(),
@@ -103,35 +131,26 @@ void main() {
     expect(String.fromCharCodes(bytes.take(4)), '%PDF');
   });
 
-  test('builds a multi-page PDF with many expenses', () async {
-    final base = report();
-    final many = BusinessFinanceReport(
-      from: base.from,
-      to: base.to,
-      grossCents: base.grossCents,
-      paymentsReceivedCents: base.paymentsReceivedCents,
-      manicuristPayCents: base.manicuristPayCents,
-      fixedExpensesCents: base.fixedExpensesCents,
-      variableExpensesCents: base.variableExpensesCents,
-      appointmentCount: base.appointmentCount,
-      appointmentsWithoutManicurist: base.appointmentsWithoutManicurist,
-      manicurists: base.manicurists,
-      fixedExpenses: base.fixedExpenses,
-      variableExpenses: List.generate(
-        80,
-        (index) => VariableExpenseReportLine(
-          name: 'Insumo ${index + 1}',
-          spentOn: DateTime(2024, 6, (index % 28) + 1),
-          amountCents: 1000 + index,
-          description: 'Descripción del insumo ${index + 1}',
-        ),
-      ),
+  test('builds the certification for an empty period', () async {
+    final empty = BusinessFinanceReport(
+      from: DateTime(2024, 6, 1),
+      to: DateTime(2024, 6, 30),
+      grossCents: 0,
+      paymentsReceivedCents: 0,
+      manicuristPayCents: 0,
+      fixedExpensesCents: 0,
+      variableExpensesCents: 0,
+      appointmentCount: 0,
+      appointmentsWithoutManicurist: 0,
+      manicurists: const [],
+      fixedExpenses: const [],
+      variableExpenses: const [],
     );
     final service = BusinessIncomePdfService(
       clock: () => DateTime(2024, 6, 30, 12),
     );
     final bytes = await service.build(
-      report: many,
+      report: empty,
       profile: const BusinessProfile(
         legalName: 'Diva Nails SAS',
         taxId: '900123456',
@@ -140,7 +159,7 @@ void main() {
       labels: labels(),
     );
 
-    expect(bytes.length, greaterThan(5000));
+    expect(bytes.length, greaterThan(1000));
     expect(String.fromCharCodes(bytes.take(4)), '%PDF');
   });
 
@@ -166,7 +185,7 @@ void main() {
     expect(await file.exists(), isTrue);
     expect(
       file.uri.pathSegments.last,
-      'DivaNails_Ingresos_2024-06-01_a_2024-06-30_20240630_120507.pdf',
+      'DivaNails_Certificacion_Ingresos_2024-06-01_a_2024-06-30_20240630_120507.pdf',
     );
     expect(String.fromCharCodes((await file.readAsBytes()).take(4)), '%PDF');
   });

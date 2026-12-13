@@ -1160,6 +1160,36 @@ abstract class AppLocalizations {
   /// **'Vencidos'**
   String get expensesOverdue;
 
+  /// No description provided for @expensesPendingTotal.
+  ///
+  /// In es, this message translates to:
+  /// **'Por pagar'**
+  String get expensesPendingTotal;
+
+  /// No description provided for @expensesTrend.
+  ///
+  /// In es, this message translates to:
+  /// **'Evolución de gastos'**
+  String get expensesTrend;
+
+  /// No description provided for @expensesComposition.
+  ///
+  /// In es, this message translates to:
+  /// **'Composición de gastos'**
+  String get expensesComposition;
+
+  /// No description provided for @expensesFixedVsVariable.
+  ///
+  /// In es, this message translates to:
+  /// **'Fijos vs. variables'**
+  String get expensesFixedVsVariable;
+
+  /// No description provided for @expensesNoChartData.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin datos para graficar'**
+  String get expensesNoChartData;
+
   /// No description provided for @expensesAddFixed.
   ///
   /// In es, this message translates to:
@@ -1514,6 +1544,96 @@ abstract class AppLocalizations {
   /// **'No se pudieron cargar los gastos'**
   String get errorLoadExpenses;
 
+  /// No description provided for @dashboardIncomeTrend.
+  ///
+  /// In es, this message translates to:
+  /// **'Evolución de ingresos'**
+  String get dashboardIncomeTrend;
+
+  /// No description provided for @dashboardIncomeVsCollected.
+  ///
+  /// In es, this message translates to:
+  /// **'Facturado vs. recaudado'**
+  String get dashboardIncomeVsCollected;
+
+  /// No description provided for @dashboardIncomeDistribution.
+  ///
+  /// In es, this message translates to:
+  /// **'Distribución del ingreso'**
+  String get dashboardIncomeDistribution;
+
+  /// No description provided for @dashboardCostsDistribution.
+  ///
+  /// In es, this message translates to:
+  /// **'Distribución de costos'**
+  String get dashboardCostsDistribution;
+
+  /// No description provided for @dashboardCollection.
+  ///
+  /// In es, this message translates to:
+  /// **'Estado de recaudo'**
+  String get dashboardCollection;
+
+  /// No description provided for @dashboardAvailable.
+  ///
+  /// In es, this message translates to:
+  /// **'Disponible'**
+  String get dashboardAvailable;
+
+  /// No description provided for @dashboardDeficit.
+  ///
+  /// In es, this message translates to:
+  /// **'Déficit'**
+  String get dashboardDeficit;
+
+  /// No description provided for @dashboardTeamByPerson.
+  ///
+  /// In es, this message translates to:
+  /// **'Remuneración por persona'**
+  String get dashboardTeamByPerson;
+
+  /// No description provided for @dashboardPeriodSummary.
+  ///
+  /// In es, this message translates to:
+  /// **'Resumen del período'**
+  String get dashboardPeriodSummary;
+
+  /// No description provided for @dashboardNoData.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin datos para graficar'**
+  String get dashboardNoData;
+
+  /// No description provided for @dashboardExpenseTrend.
+  ///
+  /// In es, this message translates to:
+  /// **'Evolución de gastos'**
+  String get dashboardExpenseTrend;
+
+  /// No description provided for @dashboardFixedVsVariable.
+  ///
+  /// In es, this message translates to:
+  /// **'Fijos vs. variables'**
+  String get dashboardFixedVsVariable;
+
+  /// No description provided for @dashboardOverdue.
+  ///
+  /// In es, this message translates to:
+  /// **'Vencidos'**
+  String get dashboardOverdue;
+
+  /// No description provided for @dashboardPending.
+  ///
+  /// In es, this message translates to:
+  /// **'Pendientes'**
+  String get dashboardPending;
+
+  /// No description provided for @dashboardPendingTotal.
+  ///
+  /// In es, this message translates to:
+  /// **'Por pagar'**
+  String get dashboardPendingTotal;
+
   /// No description provided for @incomeTitle.
   ///
   /// In es, this message translates to:
@@ -1550,17 +1670,53 @@ abstract class AppLocalizations {
   /// **'Ingreso bruto'**
   String get incomeGross;
 
+  /// No description provided for @incomeBilled.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresos facturados'**
+  String get incomeBilled;
+
   /// No description provided for @incomePaymentsReceived.
   ///
   /// In es, this message translates to:
   /// **'Recaudado'**
   String get incomePaymentsReceived;
 
+  /// No description provided for @incomeReceivable.
+  ///
+  /// In es, this message translates to:
+  /// **'Por recaudar'**
+  String get incomeReceivable;
+
   /// No description provided for @incomeManicuristPay.
   ///
   /// In es, this message translates to:
-  /// **'Pago a manicuristas'**
+  /// **'Remuneración del personal'**
   String get incomeManicuristPay;
+
+  /// No description provided for @incomeStaffCompensation.
+  ///
+  /// In es, this message translates to:
+  /// **'Remuneración del personal'**
+  String get incomeStaffCompensation;
+
+  /// No description provided for @incomeTotalCosts.
+  ///
+  /// In es, this message translates to:
+  /// **'Total costos y gastos'**
+  String get incomeTotalCosts;
+
+  /// No description provided for @incomeServicesCount.
+  ///
+  /// In es, this message translates to:
+  /// **'servicios'**
+  String get incomeServicesCount;
+
+  /// No description provided for @incomeMovementsCount.
+  ///
+  /// In es, this message translates to:
+  /// **'movimientos'**
+  String get incomeMovementsCount;
 
   /// No description provided for @incomeFixed.
   ///
@@ -1607,13 +1763,13 @@ abstract class AppLocalizations {
   /// No description provided for @incomeNoManicuristNote.
   ///
   /// In es, this message translates to:
-  /// **'Hay citas sin manicurista asignada; el pago a manicuristas puede no incluir todo el trabajo realizado.'**
+  /// **'Hay citas sin manicurista asignada; la remuneración del personal puede no incluir todo el trabajo realizado.'**
   String get incomeNoManicuristNote;
 
   /// No description provided for @incomeManicuristBreakdown.
   ///
   /// In es, this message translates to:
-  /// **'Pago por manicurista'**
+  /// **'Remuneración del personal'**
   String get incomeManicuristBreakdown;
 
   /// No description provided for @incomeExpenseBreakdown.
@@ -1646,6 +1802,84 @@ abstract class AppLocalizations {
   /// **'Exportar PDF'**
   String get incomeExportPdf;
 
+  /// No description provided for @incomeExportXlsx.
+  ///
+  /// In es, this message translates to:
+  /// **'Exportar Excel'**
+  String get incomeExportXlsx;
+
+  /// No description provided for @incomeXlsxExported.
+  ///
+  /// In es, this message translates to:
+  /// **'Excel exportado a {path}'**
+  String incomeXlsxExported(Object path);
+
+  /// No description provided for @incomeXlsxSheetSummary.
+  ///
+  /// In es, this message translates to:
+  /// **'Resumen'**
+  String get incomeXlsxSheetSummary;
+
+  /// No description provided for @incomeXlsxSheetIncome.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresos'**
+  String get incomeXlsxSheetIncome;
+
+  /// No description provided for @incomeXlsxSheetExpenses.
+  ///
+  /// In es, this message translates to:
+  /// **'Gastos'**
+  String get incomeXlsxSheetExpenses;
+
+  /// No description provided for @incomeXlsxSheetStaff.
+  ///
+  /// In es, this message translates to:
+  /// **'Personal'**
+  String get incomeXlsxSheetStaff;
+
+  /// No description provided for @incomeXlsxTotal.
+  ///
+  /// In es, this message translates to:
+  /// **'Total'**
+  String get incomeXlsxTotal;
+
+  /// No description provided for @incomeXlsxDate.
+  ///
+  /// In es, this message translates to:
+  /// **'Fecha'**
+  String get incomeXlsxDate;
+
+  /// No description provided for @incomeXlsxClient.
+  ///
+  /// In es, this message translates to:
+  /// **'Cliente'**
+  String get incomeXlsxClient;
+
+  /// No description provided for @incomeXlsxServices.
+  ///
+  /// In es, this message translates to:
+  /// **'Servicios'**
+  String get incomeXlsxServices;
+
+  /// No description provided for @incomeXlsxStaff.
+  ///
+  /// In es, this message translates to:
+  /// **'Personal'**
+  String get incomeXlsxStaff;
+
+  /// No description provided for @incomeXlsxType.
+  ///
+  /// In es, this message translates to:
+  /// **'Tipo'**
+  String get incomeXlsxType;
+
+  /// No description provided for @incomeXlsxName.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre'**
+  String get incomeXlsxName;
+
   /// No description provided for @incomeProfileTitle.
   ///
   /// In es, this message translates to:
@@ -1655,7 +1889,7 @@ abstract class AppLocalizations {
   /// No description provided for @incomeProfileRequired.
   ///
   /// In es, this message translates to:
-  /// **'Completa el nombre legal, la identificación y el representante para exportar el PDF.'**
+  /// **'Completa el nombre legal, la identificación y el representante para exportar el documento.'**
   String get incomeProfileRequired;
 
   /// No description provided for @incomeProfileSaved.
@@ -1679,8 +1913,14 @@ abstract class AppLocalizations {
   /// No description provided for @incomePdfTitle.
   ///
   /// In es, this message translates to:
-  /// **'Estado de ingresos del negocio'**
+  /// **'Certificación de ingresos y egresos'**
   String get incomePdfTitle;
+
+  /// No description provided for @incomePdfAddressee.
+  ///
+  /// In es, this message translates to:
+  /// **'A quien interese'**
+  String get incomePdfAddressee;
 
   /// No description provided for @incomePdfPeriod.
   ///
@@ -1693,6 +1933,18 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Generado'**
   String get incomePdfGenerated;
+
+  /// No description provided for @incomePdfIssuedAt.
+  ///
+  /// In es, this message translates to:
+  /// **'Lugar y fecha de expedición'**
+  String get incomePdfIssuedAt;
+
+  /// No description provided for @incomePdfIntro.
+  ///
+  /// In es, this message translates to:
+  /// **'El suscrito representante legal de {business}, identificado con {id}, certifica que durante el período comprendido entre el {from} y el {to} el negocio registró los siguientes ingresos y egresos:'**
+  String incomePdfIntro(String business, String id, String from, String to);
 
   /// No description provided for @incomePdfBusiness.
   ///
@@ -1712,6 +1964,42 @@ abstract class AppLocalizations {
   /// **'Valor'**
   String get incomePdfAmount;
 
+  /// No description provided for @incomePdfIncomeSection.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresos'**
+  String get incomePdfIncomeSection;
+
+  /// No description provided for @incomePdfExpensesSection.
+  ///
+  /// In es, this message translates to:
+  /// **'Egresos'**
+  String get incomePdfExpensesSection;
+
+  /// No description provided for @incomePdfResultSection.
+  ///
+  /// In es, this message translates to:
+  /// **'Resultado'**
+  String get incomePdfResultSection;
+
+  /// No description provided for @incomePdfAverageMonthly.
+  ///
+  /// In es, this message translates to:
+  /// **'Promedio mensual de ingresos'**
+  String get incomePdfAverageMonthly;
+
+  /// No description provided for @incomePdfAmountInWords.
+  ///
+  /// In es, this message translates to:
+  /// **'Valor en letras'**
+  String get incomePdfAmountInWords;
+
+  /// No description provided for @incomePdfEmptyPeriod.
+  ///
+  /// In es, this message translates to:
+  /// **'No se registraron movimientos en el período.'**
+  String get incomePdfEmptyPeriod;
+
   /// No description provided for @incomePdfTaxId.
   ///
   /// In es, this message translates to:
@@ -1723,6 +2011,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Representante'**
   String get incomePdfRepresentative;
+
+  /// No description provided for @incomePdfRepresentativeId.
+  ///
+  /// In es, this message translates to:
+  /// **'Identificación'**
+  String get incomePdfRepresentativeId;
 
   /// No description provided for @incomePdfAddress.
   ///
@@ -1775,20 +2069,32 @@ abstract class AppLocalizations {
   /// No description provided for @incomePdfMethodology.
   ///
   /// In es, this message translates to:
-  /// **'Documento generado a partir de los registros internos de citas y gastos de Diva Nails. No constituye una certificación contable ni un extracto bancario.'**
+  /// **'Certificación expedida a solicitud del interesado con destino a la entidad financiera que la requiera. Las cifras provienen de los registros internos del negocio y deben ser verificadas y firmadas por el representante legal y, cuando aplique, por el contador público con tarjeta profesional vigente. El ingreso neto se calcula sobre los ingresos facturados del período; el recaudado y el saldo por recaudar se presentan por separado.'**
   String get incomePdfMethodology;
 
   /// No description provided for @incomePdfSignatureRepresentative.
   ///
   /// In es, this message translates to:
-  /// **'Firma del representante'**
+  /// **'Representante legal'**
   String get incomePdfSignatureRepresentative;
 
   /// No description provided for @incomePdfSignatureAccountant.
   ///
   /// In es, this message translates to:
-  /// **'Firma del contador'**
+  /// **'Contador público'**
   String get incomePdfSignatureAccountant;
+
+  /// No description provided for @incomePdfAccountantName.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre del contador público'**
+  String get incomePdfAccountantName;
+
+  /// No description provided for @incomePdfAccountantId.
+  ///
+  /// In es, this message translates to:
+  /// **'Cédula / Tarjeta profesional'**
+  String get incomePdfAccountantId;
 
   /// No description provided for @incomePdfNoManicuristNote.
   ///

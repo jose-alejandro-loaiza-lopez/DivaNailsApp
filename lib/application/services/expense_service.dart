@@ -8,6 +8,22 @@ import '../../domain/services/money.dart';
 import '../../domain/services/recurring_expense_schedule.dart';
 import '../../domain/services/validators.dart';
 
+class ExpenseTrendPoint {
+  const ExpenseTrendPoint({
+    required this.month,
+    required this.fixedCents,
+    required this.variableCents,
+  });
+
+  final DateTime month;
+  final int fixedCents;
+  final int variableCents;
+
+  Money get fixedMoney => Money.fromCents(fixedCents);
+  Money get variableMoney => Money.fromCents(variableCents);
+  Money get totalMoney => Money.fromCents(fixedCents + variableCents);
+}
+
 class ExpenseDashboard {
   const ExpenseDashboard({
     required this.from,
@@ -16,6 +32,7 @@ class ExpenseDashboard {
     required this.variableCents,
     required this.pending,
     required this.history,
+    this.trend = const [],
   });
 
   final DateTime from;
@@ -24,10 +41,14 @@ class ExpenseDashboard {
   final int variableCents;
   final List<PendingFixedExpense> pending;
   final List<ExpenseHistoryItem> history;
+  final List<ExpenseTrendPoint> trend;
 
   Money get fixedPaidMoney => Money.fromCents(fixedPaidCents);
   Money get variableMoney => Money.fromCents(variableCents);
   Money get totalMoney => Money.fromCents(fixedPaidCents + variableCents);
+  Money get pendingMoney => Money.fromCents(
+    pending.fold(0, (sum, item) => sum + item.expense.amountCents),
+  );
 }
 
 /// Application service for fixed and variable expenses.
@@ -82,6 +103,8 @@ class ExpenseService {
     }
     pending.sort((a, b) => a.dueDate.compareTo(b.dueDate));
 
+    final trend = await _loadTrend(start, end);
+
     final history = <ExpenseHistoryItem>[
       for (final payment in payments)
         ExpenseHistoryItem(
@@ -112,8 +135,51 @@ class ExpenseService {
       variableCents: variables.fold(0, (sum, item) => sum + item.amountCents),
       pending: pending,
       history: history,
+      trend: trend,
     );
   }
+
+  Future<List<ExpenseTrendPoint>> _loadTrend(
+    DateTime selectedMonth,
+    DateTime end,
+  ) async {
+    final trendStart = DateTime(selectedMonth.year, selectedMonth.month - 5);
+    final results = await Future.wait<Object>([
+      _repository.getFixedPaymentsInRange(trendStart, end),
+      _repository.getVariableExpensesInRange(trendStart, end),
+    ]);
+    final fixed = results[0] as List<FixedExpensePayment>;
+    final variables = results[1] as List<VariableExpense>;
+    final fixedByMonth = <String, int>{};
+    final variableByMonth = <String, int>{};
+    for (final payment in fixed) {
+      final key = _monthKey(payment.paidOn);
+      fixedByMonth[key] = (fixedByMonth[key] ?? 0) + payment.amountCents;
+    }
+    for (final expense in variables) {
+      final key = _monthKey(expense.spentOn);
+      variableByMonth[key] = (variableByMonth[key] ?? 0) + expense.amountCents;
+    }
+    final points = <ExpenseTrendPoint>[];
+    for (var offset = 0; offset < 6; offset++) {
+      final month = DateTime(
+        selectedMonth.year,
+        selectedMonth.month - 5 + offset,
+      );
+      final key = _monthKey(month);
+      points.add(
+        ExpenseTrendPoint(
+          month: month,
+          fixedCents: fixedByMonth[key] ?? 0,
+          variableCents: variableByMonth[key] ?? 0,
+        ),
+      );
+    }
+    return points;
+  }
+
+  String _monthKey(DateTime value) =>
+      '${value.year}-${value.month.toString().padLeft(2, '0')}';
 
   Future<List<ExpenseHistoryItem>> loadHistory({
     required DateTime from,

@@ -90,10 +90,10 @@ con una versión mucho más antigua de la app no está garantizado (downgrade).
 
 ## Estado actual
 
-- Versión de aplicación: `1.6.4+20`.
+- Versión de aplicación: `1.7.0+21`.
 - Versión de esquema SQLite: `7`.
-- Suite automatizada: **167 pruebas** + **2 benchmarks** de rendimiento.
-- Cobertura de líneas: ~70.7% (umbral de CI: 70%).
+- Suite automatizada: **172 pruebas** + **2 benchmarks** de rendimiento.
+- Cobertura de líneas: ~72.2% (umbral de CI: 70%).
 - Integración continua: workflow de Windows en `.github/workflows/windows.yml`.
 - Registro de fallos operativos: `<carpeta de la BD>/logs/errors.log`.
 - Revisión técnica y backlog priorizado: [APP_REVIEW.md](APP_REVIEW.md).
@@ -134,20 +134,68 @@ abren en diálogos y las acciones se delegan a `ExpenseService`.
 
 ### Ingresos
 
-`BusinessIncomeScreen` reutiliza `StatsService` para ingresos brutos y pago a
-manicuristas, consulta los gastos del período y delega el cálculo a
-`BusinessFinanceCalculator`.
+`BusinessIncomeScreen` es un dashboard con tarjetas KPI, gráfico de barras
+agrupadas (facturado vs. recaudado), dona de distribución, ranking de
+remuneración por persona, resumen compacto del período y barra de recaudo. El
+desglose extenso de gastos se retiró de la vista para priorizar el resumen; el
+detalle vive en el XLSX y en el histórico de Gastos.
+
+`BusinessFinanceReport.incomeLines` contiene el detalle por cita (fecha, cliente,
+servicios, personal, facturado, recaudado y saldo), ordenado por fecha. Ese
+detalle alimenta los gráficos y la exportación XLSX. El cálculo sigue siendo
+puro y en centavos:
 
 ```text
-ingreso neto = ingreso bruto - pago manicuristas - gastos fijos pagados
-               - gastos variables
+ingreso neto = ingreso facturado - remuneración del personal
+               - gastos fijos pagados - gastos variables
 ```
 
-El PDF se genera con `BusinessIncomePdfService` en tamaño carta y con un perfil
-de negocio (`BusinessProfile`). El documento incluye metodología y nota de
-responsabilidad; no es una certificación contable. Usa una fuente Roboto
-incluida en `Assets/fonts/` para tildes y caracteres especiales, y divide los
-desgloses largos en bloques para permitir varias páginas.
+La pantalla es responsive: dos columnas desde 980 px y una columna por debajo.
+El shell usa `NavigationRail` desde 960 px y `NavigationBar` en anchos menores.
+
+### Certificación de ingresos para Colombia
+
+`BusinessIncomePdfService` genera una certificación formal tamaño carta siguiendo
+las recomendaciones del Consejo Técnico de la Contaduría Pública (Concepto 0011
+de 2023) y la Ley 43 de 1990:
+
+- Membrete del negocio: razón social, NIT, representante, dirección, ciudad,
+  teléfono y correo.
+- Destinatario **A quien interese** y lugar/fecha de expedición.
+- Título **Certificación de ingresos y egresos**.
+- Párrafo introductorio con negocio, identificación y período certificado.
+- Ingresos: facturado, recaudado y saldo por recaudar.
+- Egresos: remuneración del personal, gastos fijos, gastos variables y total.
+- Resultado: ingreso neto, margen neto y promedio mensual de ingresos.
+- Valor en letras en español o inglés.
+- Bloques de firma para representante legal y contador público.
+- Nota de alcance y responsabilidad.
+
+No se imprimen citas ni citas sin manicurista. El documento prioriza una sola
+página carta con el resumen; los anexos detallados se entregan en XLSX. Usa
+Roboto incluida en `Assets/fonts/` para tildes y caracteres especiales.
+
+Referencias consultadas: Concepto 0011 de 2023 del CTCP/CIJUF, Ley 43 de 1990 y
+guías de certificación de ingresos para bancos en Colombia (Actualícese,
+Gerencie). La firma del contador público debe ser diligenciada por un profesional
+con tarjeta profesional vigente; la aplicación no sustituye su juicio ni su
+verificación de soportes.
+
+### Exportación XLSX
+
+`BusinessIncomeXlsxService` genera un libro OOXML con `XlsxWorkbook`, un escritor
+propio sobre `archive`. No se usa el paquete `excel` porque exige una versión de
+`xml` incompatible con la que requiere `pdf`.
+
+Hojas del libro:
+
+- **Resumen**: datos del negocio, período, moneda, totales y margen.
+- **Ingresos**: fecha, cliente, servicios, personal, facturado, recaudado y saldo.
+- **Gastos**: fecha, tipo (fijo/variable), concepto, descripción y valor.
+- **Personal**: nombre, facturado, porcentaje y remuneración.
+
+Los detalles se ordenan por fecha ascendente. Las hojas usan encabezados
+congelados, filtros automáticos y formatos de moneda, fecha y porcentaje.
 
 ## Errores y registros
 

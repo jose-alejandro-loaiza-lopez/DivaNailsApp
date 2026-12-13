@@ -1,6 +1,7 @@
 # Revisión general de Diva Nails
 
-Fecha: 2026-12-12  
+Fecha: 2026-12-13
+
 Alcance: arquitectura, rendimiento, acceso a datos, robustez, seguridad, UX,
 pruebas y distribución.
 
@@ -23,10 +24,19 @@ Se implementó el backlog de alta prioridad y la mayor parte del resto:
 - Backups consistentes con `VACUUM INTO`, verificación y restauración.
 - Migración de `clients` transaccional con recuperación de interrupciones.
 - CI de Windows, pruebas de integración y pruebas de widgets.
-- Suite ampliada a **167 pruebas** + **2 benchmarks**.
+- Suite ampliada a **172 pruebas** + **2 benchmarks**.
 - Desplazamiento suave y animado con la rueda del ratón en pantallas, tablas,
   listas y diálogos.
-- Dashboard de gastos fijos/variables con próximos pagos e historial.
+- Dashboard de gastos fijos/variables con tarjetas KPI, gráficos de tendencia y
+  composición, próximos pagos, vencidos e historial.
+- Dashboard de ingresos con facturado, recaudado, por recaudar, remuneración del
+  personal, gastos, margen, gráficos y resumen compacto.
+- Certificación PDF tamaño carta para bancos en Colombia, con membrete, NIT,
+  destinatario, período, valor en letras y firmas de representante y contador.
+- Exportación XLSX detallada con hojas de resumen, ingresos, gastos y personal,
+  ordenada por fecha.
+- Shell responsive con barra lateral en pantallas anchas y navegación inferior
+  en pantallas angostas.
 - Gestión de gastos fijos activos e inactivos desde el dashboard.
 - Ingresos reales del negocio y PDF formal tamaño carta para bancos.
 - Validaciones de negocio:
@@ -56,7 +66,7 @@ Se implementó el backlog de alta prioridad y la mayor parte del resto:
 - Eliminación de los shims de `lib/models/`.
 - Política de privacidad (`PRIVACY.md`), validación de rutas y errores técnicos
   secundarios.
-- Cobertura de 70% con umbral de 70% en CI.
+- Cobertura de 72.2% con umbral de 70% en CI.
 - Pruebas de widget, concurrencia, golden y triggers.
 - Instalador Inno Setup, ZIP portable, workflow de tags, firma opcional y
   publicación automática de releases.
@@ -78,7 +88,7 @@ Pendiente o recomendado para siguientes iteraciones:
 ## 1. Resumen ejecutivo
 
 La aplicación está en buen estado: es funcional, offline, con arquitectura por
-capas, repositorios, servicios de aplicación y **167 pruebas automatizadas** más
+capas, repositorios, servicios de aplicación y **172 pruebas automatizadas** más
 **2 benchmarks**. La base de datos conserva compatibilidad y existe cobertura
 para migraciones.
 

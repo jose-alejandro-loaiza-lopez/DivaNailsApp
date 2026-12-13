@@ -11,6 +11,7 @@ import 'package:diva_nails/l10n/generated/app_localizations.dart';
 import 'package:diva_nails/screens/income/business_income_screen.dart';
 import 'package:diva_nails/services/app_data.dart';
 import 'package:diva_nails/services/time_config.dart';
+import 'package:diva_nails/widgets/dashboard/dashboard.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
@@ -91,10 +92,15 @@ void main() {
     await settle(tester);
 
     expect(find.text('Ingresos'), findsWidgets);
-    expect(find.text('Ingreso bruto'), findsOneWidget);
-    expect(find.text('Ingreso neto'), findsOneWidget);
+    expect(find.text('Ingresos facturados'), findsWidgets);
+    expect(find.text('Recaudado'), findsWidgets);
+    expect(find.text('Por recaudar'), findsWidgets);
+    expect(find.text('Remuneración del personal'), findsWidgets);
+    expect(find.text('Ingreso neto'), findsWidgets);
     expect(find.text('Rosa'), findsOneWidget);
-    expect(find.text('Arriendo'), findsOneWidget);
+    expect(find.text('Arriendo'), findsNothing);
+    expect(find.byType(DashboardGroupedBarChart), findsOneWidget);
+    expect(find.byType(DashboardDonutBlock), findsOneWidget);
 
     await tester.tap(find.text('Rango'));
     await settle(tester);
@@ -106,5 +112,23 @@ void main() {
     expect(find.text('Datos del negocio'), findsWidgets);
     await tester.tap(find.text('Cancelar'));
     await settle(tester);
+    expect(
+      find.widgetWithText(OutlinedButton, 'Exportar Excel'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('income dashboard stays usable at a narrow width', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(800, 600));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    await tester.pumpWidget(app());
+    await settle(tester);
+
+    expect(find.text('Ingresos facturados'), findsWidgets);
+    expect(find.text('Remuneración del personal'), findsWidgets);
+    expect(tester.takeException(), isNull);
   });
 }

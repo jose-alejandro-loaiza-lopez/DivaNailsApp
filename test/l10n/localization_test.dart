@@ -23,5 +23,23 @@ void main() {
     expect(en.expensesFixedPaid, 'Fixed paid');
     expect(es.expensesTitle, 'Gastos');
     expect(es.incomeNet, 'Ingreso neto');
+    expect(es.incomeBilled, 'Ingresos facturados');
+    expect(en.incomeBilled, 'Billed income');
+    expect(es.incomeStaffCompensation, 'Remuneración del personal');
+    expect(en.incomeStaffCompensation, 'Personnel compensation');
+    expect(es.incomeReceivable, 'Por recaudar');
+    expect(en.incomeReceivable, 'Receivable');
+    expect(es.incomeExportXlsx, 'Exportar Excel');
+    expect(en.incomeExportXlsx, 'Export Excel');
+    expect(es.incomePdfTitle, 'Certificación de ingresos y egresos');
+    expect(en.incomePdfTitle, 'Certification of income and expenses');
+    expect(es.incomePdfAddressee, 'A quien interese');
+    expect(en.incomePdfAddressee, 'To whom it may concern');
+    expect(
+      en.incomePdfIntro('Diva Nails', '9001', 'January 1', 'June 30'),
+      contains('Diva Nails'),
+    );
+    expect(en.dashboardCollection, 'Collection status');
+    expect(es.dashboardIncomeTrend, 'Evolución de ingresos');
   });
 }

@@ -28,6 +28,10 @@ class BusinessFinanceCalculator {
       appointments: inRangeAppointments,
       manicurists: manicurists,
     );
+    final manicuristsById = {
+      for (final manicurist in manicurists)
+        if (manicurist.id != null) manicurist.id!: manicurist,
+    };
 
     final inRangeFixed = fixedPayments.where((payment) {
       final date = dateOnly(payment.paidOn);
@@ -94,6 +98,36 @@ class BusinessFinanceCalculator {
             ),
           )
           .toList(),
+      incomeLines: _incomeLines(inRangeAppointments, manicuristsById),
     );
+  }
+
+  List<IncomeReportLine> _incomeLines(
+    List<Appointment> appointments,
+    Map<int, Manicurist> manicuristsById,
+  ) {
+    final lines = appointments.map((appointment) {
+      final services = appointment.serviceEntries
+          .map((entry) => entry.name.trim())
+          .where((name) => name.isNotEmpty)
+          .join(', ');
+      final staffName = appointment.manicuristName.trim().isNotEmpty
+          ? appointment.manicuristName.trim()
+          : manicuristsById[appointment.manicuristId]?.name.trim() ?? '';
+      return IncomeReportLine(
+        date: appointment.date,
+        clientName: appointment.clientName.trim(),
+        services: services.isEmpty ? appointment.descripcion.trim() : services,
+        staffName: staffName,
+        billedCents: appointment.grandTotalMoney.cents,
+        collectedCents: appointment.paymentsTotalMoney.cents,
+      );
+    }).toList();
+    lines.sort((a, b) {
+      final byDate = a.date.compareTo(b.date);
+      if (byDate != 0) return byDate;
+      return a.clientName.toLowerCase().compareTo(b.clientName.toLowerCase());
+    });
+    return lines;
   }
 }

@@ -584,6 +584,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get expensesOverdue => 'Overdue';
 
   @override
+  String get expensesPendingTotal => 'To pay';
+
+  @override
+  String get expensesTrend => 'Expense trend';
+
+  @override
+  String get expensesComposition => 'Expense composition';
+
+  @override
+  String get expensesFixedVsVariable => 'Fixed vs. variable';
+
+  @override
+  String get expensesNoChartData => 'No data to chart';
+
+  @override
   String get expensesAddFixed => 'Fixed expense';
 
   @override
@@ -765,6 +780,51 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorLoadExpenses => 'Could not load expenses';
 
   @override
+  String get dashboardIncomeTrend => 'Income trend';
+
+  @override
+  String get dashboardIncomeVsCollected => 'Billed vs. collected';
+
+  @override
+  String get dashboardIncomeDistribution => 'Income distribution';
+
+  @override
+  String get dashboardCostsDistribution => 'Cost distribution';
+
+  @override
+  String get dashboardCollection => 'Collection status';
+
+  @override
+  String get dashboardAvailable => 'Available';
+
+  @override
+  String get dashboardDeficit => 'Deficit';
+
+  @override
+  String get dashboardTeamByPerson => 'Compensation by person';
+
+  @override
+  String get dashboardPeriodSummary => 'Period summary';
+
+  @override
+  String get dashboardNoData => 'No data to chart';
+
+  @override
+  String get dashboardExpenseTrend => 'Expense trend';
+
+  @override
+  String get dashboardFixedVsVariable => 'Fixed vs. variable';
+
+  @override
+  String get dashboardOverdue => 'Overdue';
+
+  @override
+  String get dashboardPending => 'Pending';
+
+  @override
+  String get dashboardPendingTotal => 'To pay';
+
+  @override
   String get incomeTitle => 'Income';
 
   @override
@@ -783,10 +843,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get incomeGross => 'Gross income';
 
   @override
+  String get incomeBilled => 'Billed income';
+
+  @override
   String get incomePaymentsReceived => 'Payments received';
 
   @override
-  String get incomeManicuristPay => 'Manicurist payments';
+  String get incomeReceivable => 'Receivable';
+
+  @override
+  String get incomeManicuristPay => 'Personnel compensation';
+
+  @override
+  String get incomeStaffCompensation => 'Personnel compensation';
+
+  @override
+  String get incomeTotalCosts => 'Total costs and expenses';
+
+  @override
+  String get incomeServicesCount => 'services';
+
+  @override
+  String get incomeMovementsCount => 'transactions';
 
   @override
   String get incomeFixed => 'Fixed expenses';
@@ -811,10 +889,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get incomeNoManicuristNote =>
-      'Some appointments have no manicurist assigned; manicurist payments may not include all work performed.';
+      'Some appointments have no manicurist assigned; personnel compensation may not include all work performed.';
 
   @override
-  String get incomeManicuristBreakdown => 'Pay by manicurist';
+  String get incomeManicuristBreakdown => 'Personnel compensation';
 
   @override
   String get incomeExpenseBreakdown => 'Expense breakdown';
@@ -832,11 +910,52 @@ class AppLocalizationsEn extends AppLocalizations {
   String get incomeExportPdf => 'Export PDF';
 
   @override
+  String get incomeExportXlsx => 'Export Excel';
+
+  @override
+  String incomeXlsxExported(Object path) {
+    return 'Excel exported to $path';
+  }
+
+  @override
+  String get incomeXlsxSheetSummary => 'Summary';
+
+  @override
+  String get incomeXlsxSheetIncome => 'Income';
+
+  @override
+  String get incomeXlsxSheetExpenses => 'Expenses';
+
+  @override
+  String get incomeXlsxSheetStaff => 'Staff';
+
+  @override
+  String get incomeXlsxTotal => 'Total';
+
+  @override
+  String get incomeXlsxDate => 'Date';
+
+  @override
+  String get incomeXlsxClient => 'Client';
+
+  @override
+  String get incomeXlsxServices => 'Services';
+
+  @override
+  String get incomeXlsxStaff => 'Staff';
+
+  @override
+  String get incomeXlsxType => 'Type';
+
+  @override
+  String get incomeXlsxName => 'Name';
+
+  @override
   String get incomeProfileTitle => 'Business details';
 
   @override
   String get incomeProfileRequired =>
-      'Complete the legal name, tax ID and representative before exporting the PDF.';
+      'Complete the legal name, tax ID and representative before exporting the document.';
 
   @override
   String get incomeProfileSaved => 'Business details saved';
@@ -850,13 +969,24 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get incomePdfTitle => 'Business income statement';
+  String get incomePdfTitle => 'Certification of income and expenses';
+
+  @override
+  String get incomePdfAddressee => 'To whom it may concern';
 
   @override
   String get incomePdfPeriod => 'Period';
 
   @override
   String get incomePdfGenerated => 'Generated';
+
+  @override
+  String get incomePdfIssuedAt => 'Place and date of issue';
+
+  @override
+  String incomePdfIntro(String business, String id, String from, String to) {
+    return 'The undersigned legal representative of $business, identified with $id, certifies that during the period from $from to $to the business recorded the following income and expenses:';
+  }
 
   @override
   String get incomePdfBusiness => 'Business';
@@ -868,10 +998,32 @@ class AppLocalizationsEn extends AppLocalizations {
   String get incomePdfAmount => 'Amount';
 
   @override
+  String get incomePdfIncomeSection => 'Income';
+
+  @override
+  String get incomePdfExpensesSection => 'Expenses';
+
+  @override
+  String get incomePdfResultSection => 'Result';
+
+  @override
+  String get incomePdfAverageMonthly => 'Average monthly income';
+
+  @override
+  String get incomePdfAmountInWords => 'Amount in words';
+
+  @override
+  String get incomePdfEmptyPeriod =>
+      'No movements were recorded during the period.';
+
+  @override
   String get incomePdfTaxId => 'Tax ID';
 
   @override
   String get incomePdfRepresentative => 'Representative';
+
+  @override
+  String get incomePdfRepresentativeId => 'ID';
 
   @override
   String get incomePdfAddress => 'Address';
@@ -899,13 +1051,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get incomePdfMethodology =>
-      'This document is generated from Diva Nails\' internal appointment and expense records. It is not an accounting certification or a bank statement.';
+      'Certification issued at the request of the interested party for the financial institution that requires it. The figures come from the business\' internal records and must be verified and signed by the legal representative and, when applicable, by a public accountant with a valid professional card. Net income is calculated on the income billed during the period; collected amounts and the receivable balance are presented separately.';
 
   @override
-  String get incomePdfSignatureRepresentative => 'Representative signature';
+  String get incomePdfSignatureRepresentative => 'Legal representative';
 
   @override
-  String get incomePdfSignatureAccountant => 'Accountant signature';
+  String get incomePdfSignatureAccountant => 'Public accountant';
+
+  @override
+  String get incomePdfAccountantName => 'Public accountant name';
+
+  @override
+  String get incomePdfAccountantId => 'ID / Professional card';
 
   @override
   String get incomePdfNoManicuristNote =>

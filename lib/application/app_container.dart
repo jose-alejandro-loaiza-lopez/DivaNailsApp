@@ -12,6 +12,7 @@ import '../domain/services/business_finance_calculator.dart';
 import '../domain/services/recurring_expense_schedule.dart';
 import 'services/business_finance_service.dart';
 import 'services/business_income_pdf_service.dart';
+import 'services/business_income_xlsx_service.dart';
 import 'services/business_profile_service.dart';
 import 'services/client_service.dart';
 import 'services/expense_service.dart';
@@ -60,6 +61,7 @@ class AppContainer {
       const BusinessFinanceCalculator(),
     );
     incomePdf = BusinessIncomePdfService();
+    incomeXlsx = BusinessIncomeXlsxService();
     backup = DatabaseBackupService(database: this.database);
     databaseLocation = DatabaseLocationService(database: this.database);
     integrity = DatabaseIntegrityService(this.database);
@@ -78,6 +80,7 @@ class AppContainer {
   late final BusinessProfileService businessProfile;
   late final BusinessFinanceService businessFinance;
   late final BusinessIncomePdfService incomePdf;
+  late final BusinessIncomeXlsxService incomeXlsx;
   late final DatabaseBackupService backup;
   late final DatabaseLocationService databaseLocation;
   late final DatabaseIntegrityService integrity;

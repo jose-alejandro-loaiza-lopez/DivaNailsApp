@@ -84,8 +84,21 @@ void main() {
     expect(report.totalExpensesMoney.cents, 7500);
     expect(report.netIncomeMoney.cents, 17900);
     expect(report.paymentsReceivedCents, 9000);
+    expect(report.pendingCollectionCents, 20000);
+    expect(report.collectionRate, closeTo(9000 / 29000, 0.0001));
+    expect(report.totalCostsAndExpensesMoney.cents, 11100);
+    expect(report.averageMonthlyGrossMoney.cents, 29000);
     expect(report.manicurists.single.name, 'Rosa');
     expect(report.netMargin, closeTo(61.72, 0.01));
+    expect(report.incomeLines, hasLength(2));
+    expect(report.incomeLines.first.date, DateTime(2024, 6, 1));
+    expect(report.incomeLines.first.billedCents, 9000);
+    expect(report.incomeLines.first.collectedCents, 9000);
+    expect(report.incomeLines.first.pendingCents, 0);
+    expect(report.incomeLines.last.date, DateTime(2024, 6, 2));
+    expect(report.incomeLines.last.billedCents, 20000);
+    expect(report.incomeLines.last.collectedCents, 0);
+    expect(report.incomeLines.last.pendingCents, 20000);
   });
 
   test('returns a null margin when there is no gross income', () {

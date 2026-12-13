@@ -1,5 +1,4 @@
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
@@ -8,40 +7,46 @@ import 'package:pdf/widgets.dart' as pw;
 
 import '../../domain/entities/business_finance_report.dart';
 import '../../domain/entities/business_profile.dart';
+import '../../domain/services/number_to_words.dart';
 import '../../utils/formatters.dart';
 
-/// Localized labels used by the formal business income PDF.
+/// Localized labels used by the formal business income certification.
 class BusinessIncomePdfLabels {
   const BusinessIncomePdfLabels({
     required this.title,
+    required this.addressee,
     required this.period,
     required this.generated,
-    required this.business,
+    required this.issuedAt,
+    required this.intro,
     required this.concept,
     required this.amount,
-    required this.grossIncome,
+    required this.incomeSection,
+    required this.billedIncome,
     required this.paymentsReceived,
-    required this.manicuristPayments,
+    required this.receivable,
+    required this.expensesSection,
+    required this.staffCompensation,
     required this.fixedExpenses,
     required this.variableExpenses,
-    required this.totalExpenses,
+    required this.totalCosts,
+    required this.resultSection,
     required this.netIncome,
     required this.netMargin,
-    required this.appointments,
-    required this.appointmentsWithoutManicurist,
-    required this.noManicuristNote,
+    required this.averageMonthlyIncome,
+    required this.amountInWords,
+    required this.currencySingular,
+    required this.currencyPlural,
+    required this.localeCode,
+    required this.signatureRepresentative,
+    required this.signatureAccountant,
+    required this.accountantName,
+    required this.accountantId,
     required this.methodologyNote,
-    required this.fixedBreakdown,
-    required this.variableBreakdown,
-    required this.manicuristBreakdown,
-    required this.date,
-    required this.dueDate,
-    required this.paidDate,
-    required this.percentage,
-    required this.representativeSignature,
-    required this.accountantSignature,
+    required this.emptyPeriod,
     required this.taxId,
     required this.representative,
+    required this.representativeId,
     required this.address,
     required this.city,
     required this.phone,
@@ -50,34 +55,39 @@ class BusinessIncomePdfLabels {
   });
 
   final String title;
+  final String addressee;
   final String period;
   final String generated;
-  final String business;
+  final String issuedAt;
+  final String intro;
   final String concept;
   final String amount;
-  final String grossIncome;
+  final String incomeSection;
+  final String billedIncome;
   final String paymentsReceived;
-  final String manicuristPayments;
+  final String receivable;
+  final String expensesSection;
+  final String staffCompensation;
   final String fixedExpenses;
   final String variableExpenses;
-  final String totalExpenses;
+  final String totalCosts;
+  final String resultSection;
   final String netIncome;
   final String netMargin;
-  final String appointments;
-  final String appointmentsWithoutManicurist;
-  final String noManicuristNote;
+  final String averageMonthlyIncome;
+  final String amountInWords;
+  final String currencySingular;
+  final String currencyPlural;
+  final String localeCode;
+  final String signatureRepresentative;
+  final String signatureAccountant;
+  final String accountantName;
+  final String accountantId;
   final String methodologyNote;
-  final String fixedBreakdown;
-  final String variableBreakdown;
-  final String manicuristBreakdown;
-  final String date;
-  final String dueDate;
-  final String paidDate;
-  final String percentage;
-  final String representativeSignature;
-  final String accountantSignature;
+  final String emptyPeriod;
   final String taxId;
   final String representative;
+  final String representativeId;
   final String address;
   final String city;
   final String phone;
@@ -87,20 +97,30 @@ class BusinessIncomePdfLabels {
   final String Function(int current, int total) page;
 }
 
-/// Builds and writes the formal income report. Widgets are responsible for
-/// validating the business profile before calling this service.
+/// Builds and writes the formal income certification. Widgets are responsible
+/// for validating the business profile before calling this service.
 class BusinessIncomePdfService {
   BusinessIncomePdfService({DateTime Function()? clock})
     : _clock = clock ?? DateTime.now;
 
   final DateTime Function() _clock;
 
+  static final _navy = PdfColor.fromHex('#1F3A5F');
+  static final _soft = PdfColor.fromHex('#F2F4F7');
+  static final _line = PdfColor.fromHex('#D1D5DB');
+  static final _muted = PdfColor.fromHex('#52606D');
+
   Future<Uint8List> build({
     required BusinessFinanceReport report,
     required BusinessProfile profile,
     required BusinessIncomePdfLabels labels,
   }) async {
-    final document = pw.Document(title: labels.title);
+    final document = pw.Document(
+      title: labels.title,
+      author: profile.legalName,
+      subject: labels.title,
+      creator: 'Diva Nails',
+    );
     final generatedAt = _clock();
     final regular = pw.Font.ttf(
       await rootBundle.load('Assets/fonts/roboto-regular.ttf'),
@@ -118,99 +138,139 @@ class BusinessIncomePdfService {
       'GBP' => '£',
       _ => '$currency ',
     };
-    String money(double value) => '$symbol ${formatPriceWithDots(value)}';
+    String money(double value) {
+      final formatted = labels.localeCode.startsWith('en')
+          ? _formatEnglishNumber(value)
+          : formatPriceWithDots(value);
+      return '$symbol $formatted';
+    }
+
+    final grossWords = _capitalize(
+      amountInWords(
+        report.grossCents,
+        locale: labels.localeCode,
+        currencySingular: labels.currencySingular,
+        currencyPlural: labels.currencyPlural,
+      ),
+    );
+    final netWords = _capitalize(
+      amountInWords(
+        report.netIncomeCents,
+        locale: labels.localeCode,
+        currencySingular: labels.currencySingular,
+        currencyPlural: labels.currencyPlural,
+      ),
+    );
 
     document.addPage(
       pw.MultiPage(
         pageFormat: PdfPageFormat.letter,
-        maxPages: 100,
+        maxPages: 20,
         theme: theme,
-        margin: const pw.EdgeInsets.fromLTRB(42, 40, 42, 42),
+        margin: const pw.EdgeInsets.fromLTRB(46, 42, 46, 44),
         footer: (context) => pw.Container(
           margin: const pw.EdgeInsets.only(top: 12),
           padding: const pw.EdgeInsets.only(top: 6),
-          decoration: const pw.BoxDecoration(
-            border: pw.Border(
-              top: pw.BorderSide(color: PdfColors.grey400, width: 0.5),
-            ),
+          decoration: pw.BoxDecoration(
+            border: pw.Border(top: pw.BorderSide(color: _line, width: 0.6)),
           ),
           child: pw.Row(
             mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
             children: [
               pw.Text(
                 '${labels.generated}: ${_dateTime(generatedAt)}',
-                style: const pw.TextStyle(
-                  fontSize: 8,
-                  color: PdfColors.grey700,
-                ),
+                style: pw.TextStyle(fontSize: 8, color: _muted),
               ),
               pw.Text(
                 labels.page(context.pageNumber, context.pagesCount),
-                style: const pw.TextStyle(
-                  fontSize: 8,
-                  color: PdfColors.grey700,
-                ),
+                style: pw.TextStyle(fontSize: 8, color: _muted),
               ),
             ],
           ),
         ),
         build: (context) => [
-          _businessHeader(profile, labels),
-          pw.SizedBox(height: 14),
-          pw.Text(
-            labels.title,
-            style: pw.TextStyle(
-              fontSize: 18,
-              fontWeight: pw.FontWeight.bold,
-              color: PdfColors.blueGrey900,
-            ),
+          _letterhead(profile, labels),
+          pw.SizedBox(height: 18),
+          pw.Row(
+            crossAxisAlignment: pw.CrossAxisAlignment.start,
+            mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+            children: [
+              pw.Expanded(
+                child: pw.Column(
+                  crossAxisAlignment: pw.CrossAxisAlignment.start,
+                  children: [
+                    pw.Text(
+                      labels.addressee,
+                      style: pw.TextStyle(
+                        fontSize: 10,
+                        fontWeight: pw.FontWeight.bold,
+                        color: _navy,
+                      ),
+                    ),
+                    pw.SizedBox(height: 2),
+                    pw.Text(
+                      '${labels.period}: ${_date(report.from)} - '
+                      '${_date(report.to)}',
+                      style: pw.TextStyle(fontSize: 9, color: _muted),
+                    ),
+                  ],
+                ),
+              ),
+              pw.Column(
+                crossAxisAlignment: pw.CrossAxisAlignment.end,
+                children: [
+                  pw.Text(
+                    labels.issuedAt,
+                    style: pw.TextStyle(fontSize: 8, color: _muted),
+                  ),
+                  pw.Text(
+                    '${profile.city.isEmpty ? '' : '${profile.city}, '}'
+                    '${_date(generatedAt)}',
+                    style: const pw.TextStyle(fontSize: 9),
+                  ),
+                ],
+              ),
+            ],
           ),
-          pw.SizedBox(height: 4),
-          pw.Text(
-            '${labels.period}: ${_date(report.from)} - ${_date(report.to)}',
-            style: const pw.TextStyle(fontSize: 10),
-          ),
-          pw.Text(
-            '${labels.generated}: ${_dateTime(generatedAt)}',
-            style: const pw.TextStyle(fontSize: 9, color: PdfColors.grey700),
-          ),
-          pw.SizedBox(height: 14),
-          _summaryTable(report, labels, money),
-          pw.SizedBox(height: 14),
-          _manicuristTable(report, labels, money),
-          pw.SizedBox(height: 14),
-          ..._fixedTables(report, labels, money),
-          pw.SizedBox(height: 14),
-          ..._variableTables(report, labels, money),
-          pw.SizedBox(height: 14),
-          pw.Container(
-            padding: const pw.EdgeInsets.all(8),
-            decoration: pw.BoxDecoration(
-              color: PdfColors.grey100,
-              border: pw.Border.all(color: PdfColors.grey300, width: 0.5),
-            ),
+          pw.SizedBox(height: 18),
+          pw.Center(
             child: pw.Text(
-              labels.methodologyNote,
-              style: const pw.TextStyle(fontSize: 8, color: PdfColors.grey800),
-            ),
-          ),
-          if (report.hasAppointmentsWithoutManicurist) ...[
-            pw.SizedBox(height: 8),
-            pw.Text(
-              labels.noManicuristNote,
-              style: const pw.TextStyle(
-                fontSize: 8,
-                color: PdfColors.orange800,
+              labels.title.toUpperCase(),
+              textAlign: pw.TextAlign.center,
+              style: pw.TextStyle(
+                fontSize: 15,
+                fontWeight: pw.FontWeight.bold,
+                color: _navy,
+                letterSpacing: 0.8,
               ),
             ),
+          ),
+          pw.SizedBox(height: 10),
+          pw.Container(height: 1.2, color: _navy),
+          pw.SizedBox(height: 14),
+          pw.Text(
+            labels.intro,
+            textAlign: pw.TextAlign.justify,
+            style: const pw.TextStyle(fontSize: 9.5, lineSpacing: 2),
+          ),
+          pw.SizedBox(height: 14),
+          _summary(report, labels, money),
+          pw.SizedBox(height: 12),
+          _wordsBox(labels, grossWords, netWords),
+          if (report.isEmpty) ...[
+            pw.SizedBox(height: 8),
+            pw.Text(
+              labels.emptyPeriod,
+              style: pw.TextStyle(fontSize: 8.5, color: PdfColors.orange800),
+            ),
           ],
-          pw.SizedBox(height: 36),
-          pw.Row(
-            mainAxisAlignment: pw.MainAxisAlignment.spaceAround,
-            children: [
-              _signature(labels.representativeSignature),
-              _signature(labels.accountantSignature),
-            ],
+          pw.SizedBox(height: 12),
+          _signatures(profile, labels),
+          pw.SizedBox(height: 8),
+          pw.Text(
+            labels.methodologyNote,
+            textAlign: pw.TextAlign.justify,
+            style: pw.TextStyle(fontSize: 7.5, color: _muted, lineSpacing: 1.5),
           ),
         ],
       ),
@@ -236,7 +296,7 @@ class BusinessIncomePdfService {
     final file = File(
       p.join(
         dir.path,
-        'DivaNails_Ingresos_${_isoDate(report.from)}_a_'
+        'DivaNails_Certificacion_Ingresos_${_isoDate(report.from)}_a_'
         '${_isoDate(report.to)}_$timestamp.pdf',
       ),
     );
@@ -244,12 +304,11 @@ class BusinessIncomePdfService {
     return file;
   }
 
-  pw.Widget _businessHeader(
+  pw.Widget _letterhead(
     BusinessProfile profile,
     BusinessIncomePdfLabels labels,
   ) {
     final lines = <String>[
-      if (profile.taxId.isNotEmpty) '${labels.taxId}: ${profile.taxId}',
       if (profile.representativeName.isNotEmpty)
         '${labels.representative}: ${profile.representativeName}',
       if (profile.address.isNotEmpty) '${labels.address}: ${profile.address}',
@@ -257,227 +316,293 @@ class BusinessIncomePdfService {
       if (profile.phone.isNotEmpty) '${labels.phone}: ${profile.phone}',
       if (profile.email.isNotEmpty) '${labels.email}: ${profile.email}',
     ];
+    return pw.Column(
+      crossAxisAlignment: pw.CrossAxisAlignment.start,
+      children: [
+        pw.Container(height: 4, color: _navy),
+        pw.SizedBox(height: 10),
+        pw.Row(
+          crossAxisAlignment: pw.CrossAxisAlignment.start,
+          children: [
+            pw.Expanded(
+              child: pw.Column(
+                crossAxisAlignment: pw.CrossAxisAlignment.start,
+                children: [
+                  pw.Text(
+                    profile.legalName,
+                    style: pw.TextStyle(
+                      fontSize: 17,
+                      fontWeight: pw.FontWeight.bold,
+                      color: _navy,
+                    ),
+                  ),
+                  pw.SizedBox(height: 4),
+                  pw.Wrap(
+                    spacing: 12,
+                    runSpacing: 2,
+                    children: [
+                      for (final line in lines)
+                        pw.Text(
+                          line,
+                          style: pw.TextStyle(fontSize: 8.5, color: _muted),
+                        ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            pw.SizedBox(width: 20),
+            pw.Column(
+              crossAxisAlignment: pw.CrossAxisAlignment.end,
+              children: [
+                pw.Text(
+                  labels.taxId,
+                  style: pw.TextStyle(
+                    fontSize: 7.5,
+                    color: _muted,
+                    letterSpacing: 0.4,
+                  ),
+                ),
+                pw.Text(
+                  profile.taxId.isEmpty ? '-' : profile.taxId,
+                  style: pw.TextStyle(
+                    fontSize: 11,
+                    fontWeight: pw.FontWeight.bold,
+                    color: _navy,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  pw.Widget _summary(
+    BusinessFinanceReport report,
+    BusinessIncomePdfLabels labels,
+    String Function(double) money,
+  ) {
     return pw.Container(
-      padding: const pw.EdgeInsets.all(12),
       decoration: pw.BoxDecoration(
-        color: PdfColors.blueGrey50,
-        border: pw.Border.all(color: PdfColors.blueGrey200, width: 0.8),
+        border: pw.Border.all(color: _line, width: 0.6),
       ),
       child: pw.Column(
-        crossAxisAlignment: pw.CrossAxisAlignment.start,
         children: [
-          pw.Text(
-            profile.legalName,
-            style: pw.TextStyle(
-              fontSize: 15,
-              fontWeight: pw.FontWeight.bold,
-              color: PdfColors.blueGrey900,
-            ),
+          _sectionHeader(labels.incomeSection),
+          _summaryRow(labels.billedIncome, money(report.grossMoney.amount)),
+          _summaryRow(
+            labels.paymentsReceived,
+            money(report.paymentsReceivedMoney.amount),
           ),
-          for (final line in lines)
-            pw.Text(line, style: const pw.TextStyle(fontSize: 9)),
+          _summaryRow(
+            labels.receivable,
+            money(report.pendingCollectionMoney.amount),
+          ),
+          _sectionHeader(labels.expensesSection),
+          _summaryRow(
+            labels.staffCompensation,
+            money(report.manicuristPayMoney.amount),
+          ),
+          _summaryRow(
+            labels.fixedExpenses,
+            money(report.fixedExpensesMoney.amount),
+          ),
+          _summaryRow(
+            labels.variableExpenses,
+            money(report.variableExpensesMoney.amount),
+          ),
+          _summaryRow(
+            labels.totalCosts,
+            money(report.totalCostsAndExpensesMoney.amount),
+            bold: true,
+          ),
+          _sectionHeader(labels.resultSection),
+          _summaryRow(
+            labels.netIncome,
+            money(report.netIncomeMoney.amount),
+            bold: true,
+            shaded: true,
+          ),
+          _summaryRow(
+            labels.netMargin,
+            report.netMargin == null
+                ? '-'
+                : '${report.netMargin!.toStringAsFixed(2)}%',
+          ),
+          _summaryRow(
+            labels.averageMonthlyIncome,
+            money(report.averageMonthlyGrossMoney.amount),
+          ),
         ],
       ),
     );
   }
 
-  pw.Widget _summaryTable(
-    BusinessFinanceReport report,
-    BusinessIncomePdfLabels labels,
-    String Function(double) money,
-  ) {
-    final rows = <List<String>>[
-      [labels.grossIncome, money(report.grossMoney.amount)],
-      [labels.paymentsReceived, money(report.paymentsReceivedMoney.amount)],
-      [labels.manicuristPayments, money(report.manicuristPayMoney.amount)],
-      [labels.fixedExpenses, money(report.fixedExpensesMoney.amount)],
-      [labels.variableExpenses, money(report.variableExpensesMoney.amount)],
-      [labels.totalExpenses, money(report.totalExpensesMoney.amount)],
-      [labels.netIncome, money(report.netIncomeMoney.amount)],
-      [
-        labels.netMargin,
-        report.netMargin == null
-            ? '-'
-            : '${report.netMargin!.toStringAsFixed(2)}%',
-      ],
-      [labels.appointments, '${report.appointmentCount}'],
-      [
-        labels.appointmentsWithoutManicurist,
-        '${report.appointmentsWithoutManicurist}',
-      ],
-    ];
-    return pw.TableHelper.fromTextArray(
-      headers: [labels.concept, labels.amount],
-      data: rows,
-      border: pw.TableBorder.all(color: PdfColors.grey300, width: 0.5),
-      headerDecoration: const pw.BoxDecoration(color: PdfColors.blueGrey800),
-      headerStyle: pw.TextStyle(
-        color: PdfColors.white,
-        fontSize: 9,
-        fontWeight: pw.FontWeight.bold,
-      ),
-      cellStyle: const pw.TextStyle(fontSize: 9),
-      cellPadding: const pw.EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-      columnWidths: {
-        0: const pw.FlexColumnWidth(3),
-        1: const pw.FlexColumnWidth(2),
-      },
-    );
-  }
-
-  pw.Widget _manicuristTable(
-    BusinessFinanceReport report,
-    BusinessIncomePdfLabels labels,
-    String Function(double) money,
-  ) {
-    if (report.manicurists.isEmpty) {
-      return _emptySection(labels.manicuristBreakdown);
-    }
-    return pw.Column(
-      crossAxisAlignment: pw.CrossAxisAlignment.start,
-      children: [
-        _sectionTitle(labels.manicuristBreakdown),
-        pw.TableHelper.fromTextArray(
-          headers: [
-            labels.concept,
-            labels.appointments,
-            labels.percentage,
-            labels.amount,
-          ],
-          data: [
-            for (final line in report.manicurists)
-              [
-                line.name,
-                '${line.appointments}',
-                '${formatPrice(line.percentage)}%',
-                money(line.payMoney.amount),
-              ],
-          ],
-          border: pw.TableBorder.all(color: PdfColors.grey300, width: 0.5),
-          headerDecoration: const pw.BoxDecoration(color: PdfColors.grey300),
-          headerStyle: pw.TextStyle(
-            fontSize: 8,
-            fontWeight: pw.FontWeight.bold,
-          ),
-          cellStyle: const pw.TextStyle(fontSize: 8),
-          cellPadding: const pw.EdgeInsets.symmetric(
-            horizontal: 5,
-            vertical: 2,
-          ),
-        ),
-      ],
-    );
-  }
-
-  List<pw.Widget> _fixedTables(
-    BusinessFinanceReport report,
-    BusinessIncomePdfLabels labels,
-    String Function(double) money,
-  ) {
-    if (report.fixedExpenses.isEmpty) {
-      return [_emptySection(labels.fixedBreakdown)];
-    }
-    return _chunkedTables(
-      title: labels.fixedBreakdown,
-      headers: [labels.concept, labels.dueDate, labels.paidDate, labels.amount],
-      rows: [
-        for (final line in report.fixedExpenses)
-          [
-            line.name,
-            _date(line.dueDate),
-            _date(line.paidOn),
-            money(line.amountMoney.amount),
-          ],
-      ],
-    );
-  }
-
-  List<pw.Widget> _variableTables(
-    BusinessFinanceReport report,
-    BusinessIncomePdfLabels labels,
-    String Function(double) money,
-  ) {
-    if (report.variableExpenses.isEmpty) {
-      return [_emptySection(labels.variableBreakdown)];
-    }
-    return _chunkedTables(
-      title: labels.variableBreakdown,
-      headers: [labels.concept, labels.date, labels.amount],
-      rows: [
-        for (final line in report.variableExpenses)
-          [line.name, _date(line.spentOn), money(line.amountMoney.amount)],
-      ],
-    );
-  }
-
-  /// Splits large expense lists into page-sized tables. A single table taller
-  /// than the usable page area would force the PDF engine to stop after its
-  /// maximum page count.
-  List<pw.Widget> _chunkedTables({
-    required String title,
-    required List<String> headers,
-    required List<List<String>> rows,
-  }) {
-    const chunkSize = 18;
-    final widgets = <pw.Widget>[];
-    for (var start = 0; start < rows.length; start += chunkSize) {
-      final end = start + chunkSize > rows.length
-          ? rows.length
-          : start + chunkSize;
-      if (start == 0) {
-        widgets.add(_sectionTitle(title));
-      } else {
-        widgets.add(pw.SizedBox(height: 8));
-      }
-      widgets.add(
-        pw.TableHelper.fromTextArray(
-          headers: headers,
-          data: rows.sublist(start, end),
-          border: pw.TableBorder.all(color: PdfColors.grey300, width: 0.5),
-          headerDecoration: const pw.BoxDecoration(color: PdfColors.grey300),
-          headerStyle: pw.TextStyle(
-            fontSize: 8,
-            fontWeight: pw.FontWeight.bold,
-          ),
-          cellStyle: const pw.TextStyle(fontSize: 8),
-          cellPadding: const pw.EdgeInsets.symmetric(
-            horizontal: 5,
-            vertical: 2,
-          ),
-        ),
-      );
-    }
-    return widgets;
-  }
-
-  pw.Widget _sectionTitle(String text) => pw.Padding(
-    padding: const pw.EdgeInsets.only(bottom: 4),
+  pw.Widget _sectionHeader(String text) => pw.Container(
+    width: double.infinity,
+    padding: const pw.EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+    color: _navy,
     child: pw.Text(
-      text,
-      style: pw.TextStyle(fontSize: 11, fontWeight: pw.FontWeight.bold),
+      text.toUpperCase(),
+      style: pw.TextStyle(
+        fontSize: 8.5,
+        fontWeight: pw.FontWeight.bold,
+        color: PdfColors.white,
+        letterSpacing: 0.6,
+      ),
     ),
   );
 
-  pw.Widget _emptySection(String title) => pw.Column(
-    crossAxisAlignment: pw.CrossAxisAlignment.start,
-    children: [
-      _sectionTitle(title),
-      pw.Text('-', style: const pw.TextStyle(fontSize: 9)),
-    ],
-  );
-
-  pw.Widget _signature(String label) => pw.Column(
-    children: [
-      pw.Container(
-        width: 190,
-        decoration: const pw.BoxDecoration(
-          border: pw.Border(top: pw.BorderSide(width: 0.7)),
-        ),
+  pw.Widget _summaryRow(
+    String label,
+    String value, {
+    bool bold = false,
+    bool shaded = false,
+  }) {
+    final style = pw.TextStyle(
+      fontSize: 9.5,
+      fontWeight: bold ? pw.FontWeight.bold : pw.FontWeight.normal,
+      color: bold ? _navy : PdfColors.black,
+    );
+    return pw.Container(
+      padding: const pw.EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: pw.BoxDecoration(
+        color: shaded ? _soft : null,
+        border: pw.Border(bottom: pw.BorderSide(color: _line, width: 0.5)),
       ),
-      pw.SizedBox(height: 4),
-      pw.Text(label, style: const pw.TextStyle(fontSize: 9)),
-    ],
-  );
+      child: pw.Row(
+        children: [
+          pw.Expanded(child: pw.Text(label, style: style)),
+          pw.Text(value, style: style, textAlign: pw.TextAlign.right),
+        ],
+      ),
+    );
+  }
+
+  pw.Widget _wordsBox(
+    BusinessIncomePdfLabels labels,
+    String grossWords,
+    String netWords,
+  ) {
+    return pw.Container(
+      width: double.infinity,
+      padding: const pw.EdgeInsets.all(10),
+      decoration: pw.BoxDecoration(
+        color: _soft,
+        border: pw.Border.all(color: _line, width: 0.5),
+      ),
+      child: pw.Column(
+        crossAxisAlignment: pw.CrossAxisAlignment.start,
+        children: [
+          pw.Text(
+            labels.amountInWords.toUpperCase(),
+            style: pw.TextStyle(
+              fontSize: 7.5,
+              fontWeight: pw.FontWeight.bold,
+              color: _navy,
+              letterSpacing: 0.5,
+            ),
+          ),
+          pw.SizedBox(height: 5),
+          pw.Text(
+            '${labels.billedIncome}: $grossWords',
+            style: const pw.TextStyle(fontSize: 8.5, lineSpacing: 1.5),
+          ),
+          pw.SizedBox(height: 2),
+          pw.Text(
+            '${labels.netIncome}: $netWords',
+            style: pw.TextStyle(
+              fontSize: 8.5,
+              fontWeight: pw.FontWeight.bold,
+              lineSpacing: 1.5,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  pw.Widget _signatures(
+    BusinessProfile profile,
+    BusinessIncomePdfLabels labels,
+  ) {
+    return pw.Row(
+      crossAxisAlignment: pw.CrossAxisAlignment.start,
+      children: [
+        pw.Expanded(
+          child: _signatureBlock(
+            name: profile.representativeName,
+            idLabel: labels.representativeId,
+            idValue: profile.representativeId.isEmpty
+                ? profile.taxId
+                : profile.representativeId,
+            role: labels.signatureRepresentative,
+          ),
+        ),
+        pw.SizedBox(width: 40),
+        pw.Expanded(
+          child: _signatureBlock(
+            name: labels.accountantName,
+            idLabel: labels.accountantId,
+            idValue: '',
+            role: labels.signatureAccountant,
+          ),
+        ),
+      ],
+    );
+  }
+
+  pw.Widget _signatureBlock({
+    required String name,
+    required String idLabel,
+    required String idValue,
+    required String role,
+  }) {
+    return pw.Column(
+      crossAxisAlignment: pw.CrossAxisAlignment.start,
+      children: [
+        pw.SizedBox(height: 30),
+        pw.Container(
+          width: double.infinity,
+          decoration: pw.BoxDecoration(
+            border: pw.Border(top: pw.BorderSide(color: _muted, width: 0.7)),
+          ),
+        ),
+        pw.SizedBox(height: 5),
+        pw.Text(
+          name,
+          style: pw.TextStyle(fontSize: 9, fontWeight: pw.FontWeight.bold),
+        ),
+        pw.SizedBox(height: 2),
+        pw.Text(
+          idValue.isEmpty ? idLabel : '$idLabel: $idValue',
+          style: pw.TextStyle(fontSize: 8, color: _muted),
+        ),
+        pw.SizedBox(height: 2),
+        pw.Text(role, style: pw.TextStyle(fontSize: 8, color: _muted)),
+      ],
+    );
+  }
+
+  String _formatEnglishNumber(double value) {
+    final raw = formatPrice(value);
+    final negative = raw.startsWith('-');
+    final unsigned = negative ? raw.substring(1) : raw;
+    final parts = unsigned.split('.');
+    final integer = parts[0].replaceAllMapped(
+      RegExp(r'(\d)(?=(\d{3})+(?!\d))'),
+      (match) => '${match[1]},',
+    );
+    final result = parts.length == 1 ? integer : '$integer.${parts[1]}';
+    return negative ? '-$result' : result;
+  }
+
+  String _capitalize(String value) {
+    if (value.isEmpty) return value;
+    return value[0].toUpperCase() + value.substring(1);
+  }
 
   String _date(DateTime value) => _isoDate(value);
 

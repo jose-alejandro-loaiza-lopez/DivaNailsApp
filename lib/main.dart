@@ -267,77 +267,129 @@ class _MainScreenState extends State<MainScreen> {
     }
   }
 
+  List<NavigationDestination> _destinations(AppLocalizations l10n) => [
+    NavigationDestination(
+      icon: const Icon(Icons.calendar_today_outlined),
+      selectedIcon: const Icon(Icons.calendar_today),
+      label: l10n.navAppointments,
+      tooltip: l10n.navAppointments,
+    ),
+    NavigationDestination(
+      icon: const Icon(Icons.person_outline),
+      selectedIcon: const Icon(Icons.person),
+      label: l10n.navClients,
+      tooltip: l10n.navClients,
+    ),
+    NavigationDestination(
+      icon: const Icon(Icons.spa_outlined),
+      selectedIcon: const Icon(Icons.spa),
+      label: l10n.navServices,
+      tooltip: l10n.navServices,
+    ),
+    NavigationDestination(
+      icon: const Icon(Icons.people_outline),
+      selectedIcon: const Icon(Icons.people),
+      label: l10n.navManicurists,
+      tooltip: l10n.navManicurists,
+    ),
+    NavigationDestination(
+      icon: const Icon(Icons.monetization_on_outlined),
+      selectedIcon: const Icon(Icons.monetization_on),
+      label: l10n.navCash,
+      tooltip: l10n.navCash,
+    ),
+    NavigationDestination(
+      icon: const Icon(Icons.receipt_long_outlined),
+      selectedIcon: const Icon(Icons.receipt_long),
+      label: l10n.navExpenses,
+      tooltip: l10n.navExpenses,
+    ),
+    NavigationDestination(
+      icon: const Icon(Icons.account_balance_outlined),
+      selectedIcon: const Icon(Icons.account_balance),
+      label: l10n.navIncome,
+      tooltip: l10n.navIncome,
+    ),
+    NavigationDestination(
+      icon: const Icon(Icons.settings_outlined),
+      selectedIcon: const Icon(Icons.settings),
+      label: l10n.navSettings,
+      tooltip: l10n.navSettings,
+    ),
+  ];
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Scaffold(
-      body: IndexedStack(
-        index: _currentIndex,
-        children: [
-          AppointmentsScreen(container: _container, appData: _appData),
-          ClientsScreen(container: _container, appData: _appData),
-          ServicesScreen(container: _container, appData: _appData),
-          ManicuristsScreen(container: _container, appData: _appData),
-          StatsScreen(container: _container, appData: _appData),
-          ExpensesScreen(container: _container, appData: _appData),
-          BusinessIncomeScreen(container: _container, appData: _appData),
-          SettingsScreen(container: _container, appData: _appData),
-        ],
-      ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _currentIndex,
-        onDestinationSelected: _selectTab,
-        destinations: [
-          NavigationDestination(
-            icon: Icon(Icons.calendar_today_outlined),
-            selectedIcon: Icon(Icons.calendar_today),
-            label: l10n.navAppointments,
-            tooltip: l10n.navAppointments,
+    final destinations = _destinations(l10n);
+    final content = IndexedStack(
+      index: _currentIndex,
+      children: [
+        AppointmentsScreen(container: _container, appData: _appData),
+        ClientsScreen(container: _container, appData: _appData),
+        ServicesScreen(container: _container, appData: _appData),
+        ManicuristsScreen(container: _container, appData: _appData),
+        StatsScreen(container: _container, appData: _appData),
+        ExpensesScreen(container: _container, appData: _appData),
+        BusinessIncomeScreen(container: _container, appData: _appData),
+        SettingsScreen(container: _container, appData: _appData),
+      ],
+    );
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final wide = constraints.maxWidth >= 960;
+        if (!wide) {
+          return Scaffold(
+            body: content,
+            bottomNavigationBar: NavigationBar(
+              selectedIndex: _currentIndex,
+              onDestinationSelected: _selectTab,
+              destinations: destinations,
+            ),
+          );
+        }
+        return Scaffold(
+          body: SafeArea(
+            child: Row(
+              children: [
+                NavigationRail(
+                  selectedIndex: _currentIndex,
+                  onDestinationSelected: _selectTab,
+                  labelType: NavigationRailLabelType.selected,
+                  minWidth: 76,
+                  elevation: 1,
+                  leading: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    child: Tooltip(
+                      message: l10n.appTitle,
+                      child: Icon(
+                        Icons.spa,
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
+                    ),
+                  ),
+                  destinations: [
+                    for (final destination in destinations)
+                      NavigationRailDestination(
+                        icon: Tooltip(
+                          message: destination.label,
+                          child: destination.icon,
+                        ),
+                        selectedIcon: Tooltip(
+                          message: destination.label,
+                          child: destination.selectedIcon ?? destination.icon,
+                        ),
+                        label: Text(destination.label),
+                      ),
+                  ],
+                ),
+                const VerticalDivider(width: 1),
+                Expanded(child: content),
+              ],
+            ),
           ),
-          NavigationDestination(
-            icon: Icon(Icons.person_outline),
-            selectedIcon: Icon(Icons.person),
-            label: l10n.navClients,
-            tooltip: l10n.navClients,
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.spa_outlined),
-            selectedIcon: Icon(Icons.spa),
-            label: l10n.navServices,
-            tooltip: l10n.navServices,
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.people_outline),
-            selectedIcon: Icon(Icons.people),
-            label: l10n.navManicurists,
-            tooltip: l10n.navManicurists,
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.monetization_on_outlined),
-            selectedIcon: Icon(Icons.monetization_on),
-            label: l10n.navCash,
-            tooltip: l10n.navCash,
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.receipt_long_outlined),
-            selectedIcon: Icon(Icons.receipt_long),
-            label: l10n.navExpenses,
-            tooltip: l10n.navExpenses,
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.account_balance_outlined),
-            selectedIcon: Icon(Icons.account_balance),
-            label: l10n.navIncome,
-            tooltip: l10n.navIncome,
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.settings_outlined),
-            selectedIcon: Icon(Icons.settings),
-            label: l10n.navSettings,
-            tooltip: l10n.navSettings,
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
 }

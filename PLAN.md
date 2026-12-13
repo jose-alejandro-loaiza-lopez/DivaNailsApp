@@ -829,3 +829,25 @@ cambiar citas o gastos.
 - Envío del PDF por correo o a servicios externos.
 - Firma digital con validez legal.
 - Frecuencia “cada 14 días”, distinta de quincenal dos veces al mes.
+
+## 15. Iteración 1.7.0 — certificación, XLSX y dashboard
+
+Implementada sobre la base de la iteración 1.6.3:
+
+- La vista de Ingresos se convierte en un dashboard responsive con tarjetas KPI,
+  gráfico facturado vs. recaudado, dona de distribución, ranking de remuneración
+  del personal, resumen compacto y barra de recaudo.
+- Se elimina el desglose extenso de gastos de la vista de Ingresos; el detalle se
+  conserva en el XLSX y en el historial de Gastos.
+- La vista de Gastos incorpora gráficos de tendencia y composición, vencidos y
+  total por pagar, manteniendo próximos pagos e historial ordenados por fecha.
+- El PDF se rediseña como certificación formal para bancos en Colombia: membrete,
+  NIT, destinatario, período, ingresos/egresos, valor en letras y firmas. Se
+  eliminan las citas y las citas sin manicurista del documento.
+- “Pago a manicuristas” pasa a “Remuneración del personal”.
+- Se agrega exportación XLSX detallada con hojas de resumen, ingresos, gastos y
+  personal, ordenada por fecha.
+- El shell usa barra lateral en pantallas anchas y navegación inferior en
+  pantallas angostas. El contenido se limita a un ancho máximo para evitar
+  líneas y tarjetas demasiado largas en monitores horizontales.
+- Se agregan etiquetas en español e inglés para todos los elementos nuevos.

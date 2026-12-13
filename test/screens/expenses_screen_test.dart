@@ -7,6 +7,7 @@ import 'package:diva_nails/l10n/generated/app_localizations.dart';
 import 'package:diva_nails/screens/expenses/expenses_screen.dart';
 import 'package:diva_nails/services/app_data.dart';
 import 'package:diva_nails/services/time_config.dart';
+import 'package:diva_nails/widgets/dashboard/dashboard.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
@@ -73,8 +74,11 @@ void main() {
 
     expect(find.text('Gastos'), findsWidgets);
     expect(find.text('Fijos pagados'), findsOneWidget);
-    expect(find.text('Gasto total'), findsOneWidget);
+    expect(find.text('Gasto total'), findsWidgets);
     expect(find.text('Arriendo'), findsWidgets);
+    expect(find.text('Por pagar'), findsOneWidget);
+    expect(find.byType(DashboardGroupedBarChart), findsOneWidget);
+    expect(find.byType(DashboardDonutBlock), findsOneWidget);
 
     await tester.tap(find.widgetWithText(FilledButton, 'Gasto fijo'));
     await settle(tester);
@@ -94,5 +98,19 @@ void main() {
     expect(find.text('Insumos'), findsWidgets);
     await tester.tap(find.text('Cerrar'));
     await settle(tester);
+  });
+
+  testWidgets('expense dashboard stays usable at a narrow width', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(800, 600));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    await tester.pumpWidget(app());
+    await settle(tester);
+
+    expect(find.text('Fijos pagados'), findsOneWidget);
+    expect(find.text('Por pagar'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }

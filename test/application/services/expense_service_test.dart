@@ -74,6 +74,12 @@ void main() {
         dashboard.pending.where((item) => item.dueDate == DateTime(2024, 7, 1)),
         hasLength(1),
       );
+      expect(dashboard.trend, hasLength(6));
+      expect(dashboard.trend.last.month, DateTime(2024, 6, 1));
+      expect(dashboard.trend.last.fixedCents, 500000);
+      expect(dashboard.trend.last.variableCents, 80000);
+      expect(dashboard.trend.first.totalMoney.cents, 0);
+      expect(dashboard.pendingMoney.cents, greaterThan(0));
     },
   );
 

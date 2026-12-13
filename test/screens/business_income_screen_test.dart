@@ -119,6 +119,32 @@ void main() {
     );
   });
 
+  testWidgets('changes the month from the month picker', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(1400, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    await tester.pumpWidget(app());
+    await settle(tester);
+
+    await tester.tap(find.byIcon(Icons.edit_calendar).first);
+    await tester.pumpAndSettle();
+    expect(find.text('Seleccionar mes'), findsOneWidget);
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.byIcon(Icons.chevron_right),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(ChoiceChip).at(4));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Aceptar'));
+    await settle(tester);
+
+    expect(tester.takeException(), isNull);
+    expect(find.textContaining('Ingresos'), findsWidgets);
+  });
+
   testWidgets('income dashboard stays usable at a narrow width', (
     tester,
   ) async {

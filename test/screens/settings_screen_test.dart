@@ -7,7 +7,9 @@ import 'package:diva_nails/l10n/generated/app_localizations.dart';
 import 'package:diva_nails/screens/settings_screen.dart';
 import 'package:diva_nails/services/app_data.dart';
 import 'package:diva_nails/services/export_settings_service.dart';
+import 'package:diva_nails/services/locale_service.dart';
 import 'package:diva_nails/services/navigation_settings_service.dart';
+import 'package:diva_nails/services/theme_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -26,6 +28,8 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     await NavigationSettingsService.instance.load();
     await ExportSettingsService.instance.load();
+    await ThemeService.instance.load();
+    await LocaleService.instance.load();
     PackageInfo.setMockInitialValues(
       appName: 'Diva Nails',
       packageName: 'diva_nails',
@@ -102,6 +106,43 @@ void main() {
       NavigationSettingsService.instance.position,
       NavigationPosition.bottom,
     );
+  });
+
+  testWidgets('changes appearance and runs the integrity diagnostics', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(1200, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    await tester.pumpWidget(app());
+    await tester.pumpAndSettle();
+
+    final darkMode = ThemeService.instance.darkMode;
+    await tester.tap(find.byType(Switch));
+    await tester.pumpAndSettle();
+    expect(ThemeService.instance.darkMode, !darkMode);
+    await tester.tap(find.byType(Switch));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('English'));
+    await tester.pumpAndSettle();
+    expect(LocaleService.instance.locale.languageCode, 'en');
+    await tester.tap(find.text('Español'));
+    await tester.pumpAndSettle();
+    expect(LocaleService.instance.locale.languageCode, 'es');
+
+    await tester.tap(find.widgetWithText(OutlinedButton, 'Verificar'));
+    for (var i = 0; i < 4; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 100)),
+      );
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+
+    expect(find.text('Diagnóstico de la base de datos'), findsWidgets);
+    expect(find.text('integrity_check: ok'), findsOneWidget);
+    await tester.tap(find.text('Cerrar'));
+    await tester.pumpAndSettle();
   });
 
   testWidgets('settings stays usable at a narrow width', (tester) async {

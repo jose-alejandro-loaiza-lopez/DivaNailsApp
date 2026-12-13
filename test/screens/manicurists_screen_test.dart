@@ -83,4 +83,24 @@ void main() {
     expect(saved, isNotNull);
     expect(saved!.map((item) => item.name), contains('Luisa'));
   });
+
+  testWidgets('deletes a manicurist after confirmation', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(1000, 800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    await tester.pumpWidget(app());
+    await settle(tester);
+    expect(find.text('Rosa'), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.delete_outline).first);
+    await tester.pumpAndSettle();
+    expect(find.text('Eliminar manicurista'), findsOneWidget);
+    await tester.tap(find.widgetWithText(TextButton, 'Eliminar'));
+    await settle(tester);
+
+    expect(find.text('Rosa'), findsNothing);
+    final saved = await tester.runAsync(() => container.manicurists.load());
+    expect(saved, isNotNull);
+    expect(saved!.map((item) => item.name), isNot(contains('Rosa')));
+  });
 }

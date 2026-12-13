@@ -97,6 +97,40 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('navigates weeks and opens the week picker', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(1400, 950));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await seed(tester);
+
+    String weekLabel() => tester
+        .widgetList<Text>(find.byType(Text))
+        .map((text) => text.data ?? '')
+        .firstWhere((text) => text.startsWith('Semana '));
+
+    await tester.pumpWidget(app());
+    await settle(tester);
+    final initial = weekLabel();
+
+    await tester.tap(find.byTooltip('Semana anterior'));
+    await settle(tester);
+    expect(weekLabel(), isNot(initial));
+
+    await tester.tap(find.byTooltip('Semana siguiente'));
+    await settle(tester);
+    expect(weekLabel(), initial);
+
+    await tester.tap(find.text(initial).first);
+    await tester.pumpAndSettle();
+    expect(find.text('Seleccionar semana'), findsOneWidget);
+    await tester.tap(find.widgetWithText(TextButton, 'Cancelar'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Ir al período actual'));
+    await settle(tester);
+    expect(weekLabel(), initial);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('cash controls stay usable at a narrow width', (tester) async {
     await tester.binding.setSurfaceSize(const Size(760, 800));
     addTearDown(() => tester.binding.setSurfaceSize(null));

@@ -86,4 +86,26 @@ void main() {
     expect(saved, isNotNull);
     expect(saved!.map((item) => item.name), contains('Uñas acrílicas'));
   });
+
+  testWidgets('deletes a service after confirmation', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(1200, 800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.runAsync(
+      () => container.catalog.create(name: 'Manicure', priceInput: '35000'),
+    );
+
+    await tester.pumpWidget(app());
+    await settle(tester);
+    expect(find.text('Manicure'), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.delete_outline));
+    await tester.pumpAndSettle();
+    expect(find.text('Eliminar servicio'), findsOneWidget);
+    await tester.tap(find.widgetWithText(TextButton, 'Eliminar'));
+    await settle(tester);
+
+    expect(find.text('Manicure'), findsNothing);
+    final saved = await tester.runAsync(() => container.catalog.loadSorted());
+    expect(saved, isEmpty);
+  });
 }

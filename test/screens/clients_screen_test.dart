@@ -91,4 +91,26 @@ void main() {
     expect(saved, isNotNull);
     expect(saved!.map((item) => item.fullName), contains('Luisa Gomez'));
   });
+
+  testWidgets('deletes a client after confirmation', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(1600, 800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.runAsync(
+      () => container.clients.create(phone: '3001112233', name: 'Rosa'),
+    );
+
+    await tester.pumpWidget(app());
+    await settle(tester);
+    expect(find.text('Rosa'), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.delete_outline));
+    await tester.pumpAndSettle();
+    expect(find.text('Eliminar cliente'), findsOneWidget);
+    await tester.tap(find.widgetWithText(TextButton, 'Eliminar'));
+    await settle(tester);
+
+    expect(find.text('Rosa'), findsNothing);
+    final saved = await tester.runAsync(() => container.clients.loadSorted());
+    expect(saved, isEmpty);
+  });
 }

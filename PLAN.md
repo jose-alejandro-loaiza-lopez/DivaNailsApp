@@ -885,3 +885,7 @@ Implementada sobre la base de la iteración 1.6.3:
 - En Ajustes, la etiqueta "Exportar Excel" pasa a "Ubicación para exportar".
 - Manicuristas incorpora buscador y fila de alta rápida, con encabezados y
   dimensiones alineadas con Clientes y Servicios.
+- Se amplía la suite con pruebas de selección de servicios/manicuristas, alta y
+  borrado en los catálogos, diálogos de gastos, diagnósticos de Ajustes,
+  navegación de Caja e historial de citas. La cobertura sube a ~82.5% y el
+  cálculo excluye los getters generados de localización.

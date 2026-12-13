@@ -626,6 +626,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get expensesVariableExpense => 'Variable expense';
 
   @override
+  String get expensesEditVariable => 'Edit variable expense';
+
+  @override
   String get expensesName => 'Name';
 
   @override
@@ -669,6 +672,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get expensesActive => 'Active';
+
+  @override
+  String get expensesScheduleLocked =>
+      'The schedule cannot be changed because this expense already has registered payments.';
 
   @override
   String get expensesPaymentTitle => 'Record payment';

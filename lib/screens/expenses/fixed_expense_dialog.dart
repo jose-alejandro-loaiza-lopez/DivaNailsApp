@@ -46,6 +46,7 @@ class _FixedExpenseDialogState extends State<_FixedExpenseDialog> {
   DateTime? _endDate;
   late bool _active;
   bool _saving = false;
+  bool _hasPayments = false;
 
   @override
   void initState() {
@@ -64,6 +65,18 @@ class _FixedExpenseDialogState extends State<_FixedExpenseDialog> {
     _startDate = expense?.startDate ?? dateOnly(DateTime.now());
     _endDate = expense?.endDate;
     _active = expense?.active ?? true;
+    _loadPaymentState();
+  }
+
+  Future<void> _loadPaymentState() async {
+    final id = widget.expense?.id;
+    if (id == null) return;
+    try {
+      final count = await widget.service.countPaymentsForFixed(id);
+      if (mounted && count > 0) setState(() => _hasPayments = true);
+    } catch (_) {
+      // Editing remains available; the schedule lock is an extra safeguard.
+    }
   }
 
   @override
@@ -149,10 +162,22 @@ class _FixedExpenseDialogState extends State<_FixedExpenseDialog> {
                       child: Text(l10n.expensesMonthly),
                     ),
                   ],
-                  onChanged: (value) {
-                    if (value != null) setState(() => _frequency = value);
-                  },
+                  onChanged: _hasPayments
+                      ? null
+                      : (value) {
+                          if (value != null) {
+                            setState(() => _frequency = value);
+                          }
+                        },
                 ),
+                if (_hasPayments)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Text(
+                      l10n.expensesScheduleLocked,
+                      style: const TextStyle(fontSize: 12),
+                    ),
+                  ),
                 const SizedBox(height: 10),
                 if (_frequency == ExpenseFrequency.weekly)
                   DropdownButtonFormField<int>(
@@ -172,9 +197,11 @@ class _FixedExpenseDialogState extends State<_FixedExpenseDialog> {
                           ),
                         ),
                     ],
-                    onChanged: (value) {
-                      if (value != null) _weeklyDay.text = '$value';
-                    },
+                    onChanged: _hasPayments
+                        ? null
+                        : (value) {
+                            if (value != null) _weeklyDay.text = '$value';
+                          },
                   ),
                 if (_frequency == ExpenseFrequency.biweekly) ...[
                   Row(
@@ -182,6 +209,7 @@ class _FixedExpenseDialogState extends State<_FixedExpenseDialog> {
                       Expanded(
                         child: TextFormField(
                           controller: _firstDay,
+                          enabled: !_hasPayments,
                           decoration: InputDecoration(
                             labelText: l10n.expensesFirstPayDay,
                           ),
@@ -192,6 +220,7 @@ class _FixedExpenseDialogState extends State<_FixedExpenseDialog> {
                       Expanded(
                         child: TextFormField(
                           controller: _secondDay,
+                          enabled: !_hasPayments,
                           decoration: InputDecoration(
                             labelText: l10n.expensesSecondPayDay,
                           ),
@@ -211,6 +240,7 @@ class _FixedExpenseDialogState extends State<_FixedExpenseDialog> {
                 if (_frequency == ExpenseFrequency.monthly) ...[
                   TextFormField(
                     controller: _monthlyDay,
+                    enabled: !_hasPayments,
                     decoration: InputDecoration(
                       labelText: l10n.expensesMonthlyDay,
                     ),
@@ -234,7 +264,7 @@ class _FixedExpenseDialogState extends State<_FixedExpenseDialog> {
                           '${l10n.expensesStartDate}: '
                           '${DateFormat('d/M/yyyy', locale).format(_startDate)}',
                         ),
-                        onPressed: _pickStart,
+                        onPressed: _hasPayments ? null : _pickStart,
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -249,7 +279,7 @@ class _FixedExpenseDialogState extends State<_FixedExpenseDialog> {
                                   locale,
                                 ).format(_endDate!),
                         ),
-                        onPressed: _pickEnd,
+                        onPressed: _hasPayments ? null : _pickEnd,
                       ),
                     ),
                   ],
@@ -309,18 +339,27 @@ class _FixedExpenseDialogState extends State<_FixedExpenseDialog> {
     final secondDay = int.tryParse(_secondDay.text);
     final monthlyDay = int.tryParse(_monthlyDay.text);
     final l10n = AppLocalizations.of(context);
+    final lockedSchedule = _hasPayments ? widget.expense : null;
     final value = FixedExpense(
       id: widget.expense?.id,
       name: _name.text.trim(),
       description: _description.text.trim(),
       amountCents: Money.fromDouble(amount).cents,
-      frequency: _frequency,
-      weeklyDay: _frequency == ExpenseFrequency.weekly ? weeklyDay : null,
-      firstPayDay: _frequency == ExpenseFrequency.biweekly ? firstDay : null,
-      secondPayDay: _frequency == ExpenseFrequency.biweekly ? secondDay : null,
-      monthlyDay: _frequency == ExpenseFrequency.monthly ? monthlyDay : null,
-      startDate: _startDate,
-      endDate: _endDate,
+      frequency: lockedSchedule?.frequency ?? _frequency,
+      weeklyDay:
+          lockedSchedule?.weeklyDay ??
+          (_frequency == ExpenseFrequency.weekly ? weeklyDay : null),
+      firstPayDay:
+          lockedSchedule?.firstPayDay ??
+          (_frequency == ExpenseFrequency.biweekly ? firstDay : null),
+      secondPayDay:
+          lockedSchedule?.secondPayDay ??
+          (_frequency == ExpenseFrequency.biweekly ? secondDay : null),
+      monthlyDay:
+          lockedSchedule?.monthlyDay ??
+          (_frequency == ExpenseFrequency.monthly ? monthlyDay : null),
+      startDate: lockedSchedule?.startDate ?? _startDate,
+      endDate: lockedSchedule?.endDate ?? _endDate,
       active: _active,
     );
     setState(() => _saving = true);

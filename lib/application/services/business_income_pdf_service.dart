@@ -111,8 +111,14 @@ class BusinessIncomePdfService {
     final theme = pw.ThemeData.withFont(base: regular, bold: bold);
     final currency = profile.currencyCode.trim().isEmpty
         ? 'COP'
-        : profile.currencyCode.trim();
-    String money(double value) => '$currency \$ ${formatPriceWithDots(value)}';
+        : profile.currencyCode.trim().toUpperCase();
+    final symbol = switch (currency) {
+      'COP' || 'USD' || 'MXN' || 'ARS' || 'CLP' || 'DOP' => '\$',
+      'EUR' => '€',
+      'GBP' => '£',
+      _ => '$currency ',
+    };
+    String money(double value) => '$symbol ${formatPriceWithDots(value)}';
 
     document.addPage(
       pw.MultiPage(
@@ -132,7 +138,7 @@ class BusinessIncomePdfService {
             mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
             children: [
               pw.Text(
-                labels.generated,
+                '${labels.generated}: ${_dateTime(generatedAt)}',
                 style: const pw.TextStyle(
                   fontSize: 8,
                   color: PdfColors.grey700,

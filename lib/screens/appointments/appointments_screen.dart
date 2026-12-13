@@ -127,7 +127,10 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
     if (targetDate == null && changed.isEmpty) return;
     _loadData(
       refreshCatalogs: changed.any(
-        (domain) => domain != DataDomain.appointments,
+        (domain) =>
+            domain == DataDomain.services ||
+            domain == DataDomain.manicurists ||
+            domain == DataDomain.clients,
       ),
     );
   }

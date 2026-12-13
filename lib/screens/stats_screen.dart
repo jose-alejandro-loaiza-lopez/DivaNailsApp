@@ -43,7 +43,10 @@ class _StatsScreenState extends State<StatsScreen> {
     if (changed.isEmpty) return;
     _controller.refresh(
       refreshCatalogs: changed.any(
-        (domain) => domain != DataDomain.appointments,
+        (domain) =>
+            domain == DataDomain.services ||
+            domain == DataDomain.manicurists ||
+            domain == DataDomain.clients,
       ),
     );
   }

@@ -76,7 +76,7 @@ class BusinessFinanceCalculator {
       fixedExpenses: inRangeFixed
           .map(
             (payment) => FixedExpenseReportLine(
-              name: payment.expenseName,
+              name: payment.expenseName.isEmpty ? '?' : payment.expenseName,
               dueDate: payment.dueDate,
               paidOn: payment.paidOn,
               amountCents: payment.amountCents,

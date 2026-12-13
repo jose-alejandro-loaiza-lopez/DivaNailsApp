@@ -65,7 +65,11 @@ class _VariableExpenseDialogState extends State<_VariableExpenseDialog> {
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).languageCode;
     return AlertDialog(
-      title: Text(l10n.expensesAddVariable),
+      title: Text(
+        widget.expense == null
+            ? l10n.expensesAddVariable
+            : l10n.expensesEditVariable,
+      ),
       content: SizedBox(
         width: 460,
         child: Form(

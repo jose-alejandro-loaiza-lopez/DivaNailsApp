@@ -57,11 +57,11 @@ class ExpenseService {
     final today = dateOnly(_clock());
     final windowStart = today.subtract(const Duration(days: 90));
     final windowEnd = today.add(const Duration(days: 45));
-    // Paid dates can be far from the due date (early or late payments), so the
-    // lookup window is wider than the pending window. The keys are due dates.
-    final windowPayments = await _repository.getFixedPaymentsInRange(
-      windowStart.subtract(const Duration(days: 365)),
-      windowEnd.add(const Duration(days: 365)),
+    // Match paid occurrences by due date, not by the date the payment was
+    // registered. This supports early and late payments correctly.
+    final windowPayments = await _repository.getFixedPaymentsByDueDateRange(
+      windowStart,
+      windowEnd,
     );
     final paidKeys = {
       for (final payment in windowPayments)
@@ -87,7 +87,7 @@ class ExpenseService {
         ExpenseHistoryItem(
           kind: ExpenseKind.fixed,
           sourceId: payment.id ?? 0,
-          name: payment.expenseName,
+          name: payment.expenseName.isEmpty ? '?' : payment.expenseName,
           description: payment.expenseDescription,
           amountCents: payment.amountCents,
           date: payment.paidOn,
@@ -136,6 +136,9 @@ class ExpenseService {
     int fixedExpenseId,
   ) => _repository.getFixedPaymentsForExpense(fixedExpenseId);
 
+  Future<int> countPaymentsForFixed(int fixedExpenseId) =>
+      _repository.countFixedExpensePayments(fixedExpenseId);
+
   Future<FixedExpense> saveFixedExpense(FixedExpense expense) async {
     _validateFixed(expense);
     final id = expense.id;
@@ -143,7 +146,10 @@ class ExpenseService {
       final inserted = await _repository.insertFixedExpense(expense);
       return expense.copyWith(id: inserted);
     }
-    await _repository.updateFixedExpense(expense);
+    final updated = await _repository.updateFixedExpense(expense);
+    if (updated == 0) {
+      throw const ValidationException('El gasto ya no existe');
+    }
     return expense;
   }
 
@@ -167,7 +173,10 @@ class ExpenseService {
       final inserted = await _repository.insertVariableExpense(expense);
       return expense.copyWith(id: inserted);
     }
-    await _repository.updateVariableExpense(expense);
+    final updated = await _repository.updateVariableExpense(expense);
+    if (updated == 0) {
+      throw const ValidationException('El gasto ya no existe');
+    }
     return expense;
   }
 

@@ -7,6 +7,7 @@ import '../../../l10n/generated/app_localizations.dart';
 import '../../../utils/error_handler.dart';
 import '../../../utils/formatters.dart';
 import 'fixed_expense_dialog.dart';
+import 'fixed_expense_payment_dialog.dart';
 
 Future<bool?> showFixedExpensesManagerDialog(
   BuildContext context, {
@@ -103,6 +104,11 @@ class _FixedExpensesManagerDialogState
                                 onChanged: (value) => _toggle(expense, value),
                               ),
                               IconButton(
+                                tooltip: l10n.expensesPaymentTitle,
+                                icon: const Icon(Icons.payments_outlined),
+                                onPressed: () => _pay(expense),
+                              ),
+                              IconButton(
                                 tooltip: l10n.commonEdit,
                                 icon: const Icon(Icons.edit_outlined),
                                 onPressed: () => _edit(expense),
@@ -151,6 +157,18 @@ class _FixedExpensesManagerDialogState
 
   Future<void> _edit(FixedExpense expense) async {
     final saved = await showFixedExpenseDialog(
+      context,
+      service: widget.service,
+      expense: expense,
+    );
+    if (saved == true) {
+      _changed = true;
+      await _load();
+    }
+  }
+
+  Future<void> _pay(FixedExpense expense) async {
+    final saved = await showFixedExpensePaymentDialog(
       context,
       service: widget.service,
       expense: expense,

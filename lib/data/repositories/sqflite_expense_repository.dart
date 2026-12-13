@@ -93,6 +93,25 @@ class SqfliteExpenseRepository implements ExpenseRepository {
   }
 
   @override
+  Future<List<FixedExpensePayment>> getFixedPaymentsByDueDateRange(
+    DateTime from,
+    DateTime to,
+  ) async {
+    final db = await _database.database;
+    final rows = await db.rawQuery(
+      '''
+      SELECT p.*, f.name AS expense_name, f.description AS expense_description
+      FROM fixed_expense_payments p
+      LEFT JOIN fixed_expenses f ON f.id = p.fixed_expense_id
+      WHERE p.due_date BETWEEN ? AND ?
+      ORDER BY p.due_date ASC
+      ''',
+      [formatIsoDate(from), formatIsoDate(to)],
+    );
+    return rows.map(FixedExpensePayment.fromMap).toList();
+  }
+
+  @override
   Future<List<FixedExpensePayment>> getFixedPaymentsForExpense(
     int fixedExpenseId,
   ) async {

@@ -123,5 +123,15 @@ void main() {
     );
 
     expect(next, DateTime(2024, 1, 10));
+    expect(
+      schedule.nextOccurrence(
+        expense(
+          frequency: ExpenseFrequency.weekly,
+          weeklyDay: DateTime.wednesday,
+        ),
+        DateTime(2024, 1, 3),
+      ),
+      DateTime(2024, 1, 10),
+    );
   });
 }

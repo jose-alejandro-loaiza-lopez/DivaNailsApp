@@ -61,6 +61,7 @@ class TranslationService {
         'A fixed expense with registered payments cannot be deleted',
     'El gasto fijo aún no está guardado':
         'The fixed expense has not been saved yet',
+    'El gasto ya no existe': 'The expense no longer exists',
     'El nombre legal es obligatorio': 'Legal name is required',
     'El NIT o identificación es obligatorio': 'Tax ID is required',
     'El nombre del representante es obligatorio':

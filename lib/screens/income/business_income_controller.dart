@@ -72,7 +72,8 @@ class BusinessIncomeController extends ChangeNotifier {
   }
 
   void selectMonth(DateTime value) {
-    _month = DateTime(value.year, value.month);
+    final year = value.year.clamp(2020, 2100);
+    _month = DateTime(year, value.month);
     _mode = IncomeDateMode.month;
     _applyMonth();
     refresh();

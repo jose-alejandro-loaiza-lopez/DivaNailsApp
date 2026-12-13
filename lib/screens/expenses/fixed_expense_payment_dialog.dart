@@ -15,7 +15,7 @@ Future<bool?> showFixedExpensePaymentDialog(
   BuildContext context, {
   required ExpenseService service,
   required FixedExpense expense,
-  required DateTime dueDate,
+  DateTime? dueDate,
 }) {
   return showDialog<bool>(
     context: context,
@@ -36,7 +36,7 @@ class _FixedExpensePaymentDialog extends StatefulWidget {
 
   final ExpenseService service;
   final FixedExpense expense;
-  final DateTime dueDate;
+  final DateTime? dueDate;
 
   @override
   State<_FixedExpensePaymentDialog> createState() =>
@@ -49,6 +49,7 @@ class _FixedExpensePaymentDialogState
   late final TextEditingController _amount;
   late final TextEditingController _notes;
   late DateTime _paidOn;
+  late DateTime _dueDate;
   bool _saving = false;
 
   @override
@@ -57,6 +58,7 @@ class _FixedExpensePaymentDialogState
     _amount = TextEditingController(text: formatPrice(widget.expense.amount));
     _notes = TextEditingController();
     _paidOn = dateOnly(DateTime.now());
+    _dueDate = widget.dueDate ?? _paidOn;
   }
 
   @override
@@ -85,10 +87,13 @@ class _FixedExpensePaymentDialogState
                 style: const TextStyle(fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 4),
-              Text(
-                '${l10n.expensesDueDate}: '
-                '${DateFormat('d/M/yyyy', locale).format(widget.dueDate)}',
-                style: const TextStyle(fontSize: 13),
+              OutlinedButton.icon(
+                icon: const Icon(Icons.event_note),
+                label: Text(
+                  '${l10n.expensesDueDate}: '
+                  '${DateFormat('d/M/yyyy', locale).format(_dueDate)}',
+                ),
+                onPressed: _pickDueDate,
               ),
               const SizedBox(height: 12),
               TextFormField(
@@ -151,6 +156,18 @@ class _FixedExpensePaymentDialogState
     if (selected != null) setState(() => _paidOn = dateOnly(selected));
   }
 
+  Future<void> _pickDueDate() async {
+    final firstDate = dateOnly(widget.expense.startDate);
+    final selected = await showDatePicker(
+      context: context,
+      initialDate: _dueDate.isBefore(firstDate) ? firstDate : _dueDate,
+      firstDate: firstDate,
+      lastDate: DateTime(2100),
+      locale: Localizations.localeOf(context),
+    );
+    if (selected != null) setState(() => _dueDate = dateOnly(selected));
+  }
+
   Future<void> _save() async {
     if (!_form.currentState!.validate()) return;
     final amount = parseDecimal(_amount.text);
@@ -160,7 +177,7 @@ class _FixedExpensePaymentDialogState
     try {
       await widget.service.recordFixedPayment(
         expense: widget.expense,
-        dueDate: widget.dueDate,
+        dueDate: _dueDate,
         paidOn: _paidOn,
         amountCents: Money.fromDouble(amount).cents,
         notes: _notes.text,

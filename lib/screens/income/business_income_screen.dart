@@ -613,7 +613,7 @@ class _MonthPickerDialogState extends State<_MonthPickerDialog> {
   @override
   void initState() {
     super.initState();
-    _year = widget.month.year;
+    _year = widget.month.year.clamp(2020, 2100);
     _month = widget.month.month;
   }
 
@@ -633,7 +633,9 @@ class _MonthPickerDialogState extends State<_MonthPickerDialog> {
               children: [
                 IconButton(
                   icon: const Icon(Icons.chevron_left),
-                  onPressed: () => setState(() => _year--),
+                  onPressed: _year <= 2020
+                      ? null
+                      : () => setState(() => _year--),
                 ),
                 Text(
                   '$_year',
@@ -644,7 +646,9 @@ class _MonthPickerDialogState extends State<_MonthPickerDialog> {
                 ),
                 IconButton(
                   icon: const Icon(Icons.chevron_right),
-                  onPressed: () => setState(() => _year++),
+                  onPressed: _year >= 2100
+                      ? null
+                      : () => setState(() => _year++),
                 ),
               ],
             ),

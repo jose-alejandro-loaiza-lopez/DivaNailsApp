@@ -23,7 +23,7 @@ Se implementó el backlog de alta prioridad y la mayor parte del resto:
 - Backups consistentes con `VACUUM INTO`, verificación y restauración.
 - Migración de `clients` transaccional con recuperación de interrupciones.
 - CI de Windows, pruebas de integración y pruebas de widgets.
-- Suite ampliada a **157 pruebas** + **2 benchmarks**.
+- Suite ampliada a **161 pruebas** + **2 benchmarks**.
 - Dashboard de gastos fijos/variables con próximos pagos e historial.
 - Gestión de gastos fijos activos e inactivos desde el dashboard.
 - Ingresos reales del negocio y PDF formal tamaño carta para bancos.
@@ -54,7 +54,7 @@ Se implementó el backlog de alta prioridad y la mayor parte del resto:
 - Eliminación de los shims de `lib/models/`.
 - Política de privacidad (`PRIVACY.md`), validación de rutas y errores técnicos
   secundarios.
-- Cobertura de 71% con umbral de 70% en CI.
+- Cobertura de 70% con umbral de 70% en CI.
 - Pruebas de widget, concurrencia, golden y triggers.
 - Instalador Inno Setup, ZIP portable, workflow de tags, firma opcional y
   publicación automática de releases.
@@ -77,7 +77,7 @@ Pendiente o recomendado para siguientes iteraciones:
 ## 1. Resumen ejecutivo
 
 La aplicación está en buen estado: es funcional, offline, con arquitectura por
-capas, repositorios, servicios de aplicación y **157 pruebas automatizadas** más
+capas, repositorios, servicios de aplicación y **161 pruebas automatizadas** más
 **2 benchmarks**. La base de datos conserva compatibilidad y existe cobertura
 para migraciones.
 

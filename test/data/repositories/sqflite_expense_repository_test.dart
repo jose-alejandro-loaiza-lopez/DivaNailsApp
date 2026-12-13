@@ -77,6 +77,13 @@ void main() {
     );
     expect(range.single.expenseName, 'Internet');
     expect(range.single.notes, 'Pagado');
+    expect(
+      await expenses.getFixedPaymentsByDueDateRange(
+        DateTime(2024, 6, 1),
+        DateTime(2024, 6, 30),
+      ),
+      hasLength(1),
+    );
 
     await expectLater(
       expenses.insertFixedPayment(payment),

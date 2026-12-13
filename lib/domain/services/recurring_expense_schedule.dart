@@ -40,7 +40,7 @@ class RecurringExpenseSchedule {
 
   DateTime? nextOccurrence(FixedExpense expense, DateTime after) {
     if (!expense.active) return null;
-    final start = dateOnly(after);
+    final start = dateOnly(after).add(const Duration(days: 1));
     final limit = DateTime(start.year + 2, start.month, start.day);
     for (final occurrence in occurrences(expense, start, limit)) {
       return occurrence;

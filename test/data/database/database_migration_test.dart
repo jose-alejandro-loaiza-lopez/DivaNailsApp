@@ -119,6 +119,46 @@ void main() {
     );
   });
 
+  test('upgrades a v6 database to v7 without losing data', () async {
+    final first = AppDatabase(
+      factory: databaseFactoryFfi,
+      pathResolver: StaticDatabasePathResolver(databasePath),
+    );
+    final firstDb = await first.database;
+    await firstDb.insert('clients', {'phone': '300', 'name': 'Ana'});
+    await first.close();
+
+    final raw = await databaseFactoryFfi.openDatabase(databasePath);
+    await raw.execute('DROP TABLE IF EXISTS fixed_expense_payments');
+    await raw.execute('DROP TABLE IF EXISTS fixed_expenses');
+    await raw.execute('DROP TABLE IF EXISTS variable_expenses');
+    await raw.execute('DROP TABLE IF EXISTS business_profile');
+    await raw.execute('PRAGMA user_version = 6');
+    await raw.close();
+
+    final upgraded = AppDatabase(
+      factory: databaseFactoryFfi,
+      pathResolver: StaticDatabasePathResolver(databasePath),
+    );
+    addTearDown(upgraded.close);
+    final db = await upgraded.database;
+
+    expect((await db.rawQuery('PRAGMA user_version')).single.values.single, 7);
+    final tables = await db.rawQuery(
+      "SELECT name FROM sqlite_master WHERE type = 'table'",
+    );
+    expect(
+      tables.map((row) => row['name']).toSet(),
+      containsAll([
+        'fixed_expenses',
+        'fixed_expense_payments',
+        'variable_expenses',
+        'business_profile',
+      ]),
+    );
+    expect((await db.query('clients')).single['name'], 'Ana');
+  });
+
   test(
     'opening a v5 database removes the old negative-additional triggers',
     () async {

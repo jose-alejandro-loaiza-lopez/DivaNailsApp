@@ -20,6 +20,11 @@ abstract interface class ExpenseRepository {
     DateTime to,
   );
 
+  Future<List<FixedExpensePayment>> getFixedPaymentsByDueDateRange(
+    DateTime from,
+    DateTime to,
+  );
+
   Future<List<FixedExpensePayment>> getFixedPaymentsForExpense(
     int fixedExpenseId,
   );

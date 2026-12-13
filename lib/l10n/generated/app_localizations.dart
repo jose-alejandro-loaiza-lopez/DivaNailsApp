@@ -1244,6 +1244,12 @@ abstract class AppLocalizations {
   /// **'Gasto variable'**
   String get expensesVariableExpense;
 
+  /// No description provided for @expensesEditVariable.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar gasto variable'**
+  String get expensesEditVariable;
+
   /// No description provided for @expensesName.
   ///
   /// In es, this message translates to:
@@ -1333,6 +1339,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Activo'**
   String get expensesActive;
+
+  /// No description provided for @expensesScheduleLocked.
+  ///
+  /// In es, this message translates to:
+  /// **'La programación no se puede cambiar porque este gasto ya tiene pagos registrados.'**
+  String get expensesScheduleLocked;
 
   /// No description provided for @expensesPaymentTitle.
   ///

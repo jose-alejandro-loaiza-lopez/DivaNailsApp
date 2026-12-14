@@ -46,7 +46,8 @@ Versión actual: **1.7.2+23**.
 - `lib/widgets/`: widgets reutilizables, gráficos del dashboard y scroll suave.
 - `lib/l10n/`: archivos ARB en español e inglés.
 
-Consulta [ARCHITECTURE.md](ARCHITECTURE.md) para el diseño completo, el esquema y las notas de versión.
+Consulta [ARCHITECTURE.md](ARCHITECTURE.md) para el diseño completo y el
+esquema. Las notas de versión están en [GitHub Releases](https://github.com/jose-alejandro-loaiza-lopez/DivaNailsApp/releases).
 
 ## Pruebas
 

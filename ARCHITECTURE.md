@@ -98,7 +98,7 @@ con una versión mucho más antigua de la app no está garantizado (downgrade).
 - Integración continua: workflow de Windows en `.github/workflows/windows.yml`.
 - Registro de errores: `<carpeta de la BD>/logs/errors.log` (o el directorio de
   soporte de la aplicación si la base está en otra ruta).
-- Revisión técnica y backlog priorizado: [APP_REVIEW.md](APP_REVIEW.md).
+- Notas de versión y cambios publicados: [GitHub Releases](https://github.com/jose-alejandro-loaiza-lopez/DivaNailsApp/releases).
 
 ## Validaciones de negocio
 

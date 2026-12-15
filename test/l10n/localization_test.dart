@@ -56,5 +56,13 @@ void main() {
     expect(es.settingsExportExcel, 'Ubicación para exportar');
     expect(es.hintSearchManicurists, 'Buscar manicuristas...');
     expect(en.emptyManicurists, 'No manicurists');
+    expect(es.expensesUnitPrice, 'Valor unitario');
+    expect(en.expensesUnitPrice, 'Unit price');
+    expect(es.expensesQuantity, 'Unidades');
+    expect(en.expensesQuantity, 'Units');
+    expect(es.expensesUnitsCount(1), '1 unidad');
+    expect(es.expensesUnitsCount(2), '2 unidades');
+    expect(en.expensesUnitsCount(1), '1 unit');
+    expect(en.expensesUnitsCount(2), '2 units');
   });
 }

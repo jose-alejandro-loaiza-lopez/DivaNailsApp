@@ -12,6 +12,8 @@ class ExpenseHistoryItem {
     required this.name,
     this.description = '',
     required this.amountCents,
+    this.unitPriceCents,
+    this.quantity = 1,
     required this.date,
     this.dueDate,
     this.notes = '',
@@ -22,7 +24,15 @@ class ExpenseHistoryItem {
   final int sourceId;
   final String name;
   final String description;
+
+  /// Total amount charged for the expense (unit price × quantity for variable
+  /// expenses).
   final int amountCents;
+
+  /// Unit price for variable expenses. Fixed payments leave this null and use
+  /// [amountCents] as the paid amount.
+  final int? unitPriceCents;
+  final int quantity;
   final DateTime date;
   final DateTime? dueDate;
   final String notes;
@@ -31,6 +41,11 @@ class ExpenseHistoryItem {
   Money get amountMoney => Money.fromCents(amountCents);
 
   double get amount => amountMoney.amount;
+
+  Money get unitPriceMoney => Money.fromCents(unitPriceCents ?? amountCents);
+
+  bool get hasUnitBreakdown =>
+      kind == ExpenseKind.variable && quantity > 1 && unitPriceCents != null;
 
   /// Newest payments/expenses first. When the calendar date matches, the most
   /// recently registered record wins, so the last payment shows at the top.

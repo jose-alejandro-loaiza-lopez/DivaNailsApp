@@ -49,7 +49,7 @@ class BusinessFinanceCalculator {
     );
     final variableCents = inRangeVariable.fold<int>(
       0,
-      (sum, expense) => sum + expense.amountCents,
+      (sum, expense) => sum + expense.totalCents,
     );
 
     return BusinessFinanceReport(
@@ -93,7 +93,9 @@ class BusinessFinanceCalculator {
             (expense) => VariableExpenseReportLine(
               name: expense.name,
               spentOn: expense.spentOn,
-              amountCents: expense.amountCents,
+              amountCents: expense.totalCents,
+              unitPriceCents: expense.unitPriceCents,
+              quantity: expense.quantity,
               description: expense.description,
             ),
           )

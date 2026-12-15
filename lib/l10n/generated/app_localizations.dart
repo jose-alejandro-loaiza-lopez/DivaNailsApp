@@ -1484,6 +1484,24 @@ abstract class AppLocalizations {
   /// **'Valor'**
   String get expensesAmount;
 
+  /// No description provided for @expensesUnitPrice.
+  ///
+  /// In es, this message translates to:
+  /// **'Valor unitario'**
+  String get expensesUnitPrice;
+
+  /// No description provided for @expensesQuantity.
+  ///
+  /// In es, this message translates to:
+  /// **'Unidades'**
+  String get expensesQuantity;
+
+  /// No description provided for @expensesUnitsCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 unidad} other{{count} unidades}}'**
+  String expensesUnitsCount(int count);
+
   /// No description provided for @expensesDate.
   ///
   /// In es, this message translates to:
@@ -1669,6 +1687,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Escribe un valor válido.'**
   String get expensesValidationAmount;
+
+  /// No description provided for @expensesValidationQuantity.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe una cantidad de unidades válida (1 o más).'**
+  String get expensesValidationQuantity;
 
   /// No description provided for @expensesValidationDays.
   ///

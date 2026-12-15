@@ -53,7 +53,7 @@ screens ──▶ application ──▶ domain ◀── data
 La aplicación conserva el archivo `diva_nails.db` y las tablas históricas. El
 esquema se actualiza en sitio, sin exportar ni formatear la base:
 
-- La versión de esquema actual es `7`.
+- La versión de esquema actual es `8`.
 - Las tablas y columnas originales (`appointments`, `clients`, `services`,
   `manicurists`) se mantienen, pero `appointments` ya **no contiene**
   `service_ids` ni `payment_data`.
@@ -68,8 +68,11 @@ esquema se actualiza en sitio, sin exportar ni formatear la base:
   - `fixed_expense_payments`: pagos reales por ocurrencia;
   - `variable_expenses`: gastos puntuales como insumos;
   - `business_profile`: datos legales usados en el PDF formal.
-- Las nuevas tablas no modifican las tablas existentes. Las migraciones v2/v5/v6
-  se encadenan hasta v7.
+- La versión 8 agrega `quantity` (entero, mínimo 1, valor por defecto 1) a
+  `variable_expenses`. Las filas existentes conservan su valor como precio
+  unitario de una sola unidad, por lo que sus totales no cambian.
+- Las nuevas tablas no modifican las tablas existentes. Las migraciones
+  v2/v5/v6/v7 se encadenan hasta v8.
 - Se conservan `onCreate`, `onUpgrade`, la reparación de `clients` y los
   índices de `appointments`.
 - La migración de `clients` es más robusta: copia columnas explícitas, por lo
@@ -91,7 +94,7 @@ con una versión mucho más antigua de la app no está garantizado (downgrade).
 ## Estado actual
 
 - Versión de aplicación: `1.7.2+23`.
-- Versión de esquema SQLite: `7`.
+- Versión de esquema SQLite: `8`.
 - Suite automatizada: **204 pruebas** + **2 benchmarks** de rendimiento.
 - Cobertura de líneas: ~82.5% (umbral de CI: 70%). El cálculo excluye los
   getters generados de `lib/l10n/generated/`; el resto del código sí se mide.
@@ -118,6 +121,8 @@ blanco:
 - Los pagos de gastos fijos no pueden duplicar una misma ocurrencia.
 - Un gasto fijo con pagos registrados no se elimina; se desactiva para conservar
   el historial.
+- Los gastos variables registran al menos una unidad y el valor total es el
+  precio unitario multiplicado por la cantidad de unidades.
 
 ## Gastos e ingresos del negocio
 
@@ -131,7 +136,10 @@ abren en diálogos y las acciones se delegan a `ExpenseService`.
   (dos pagos al mes) y mensuales, con ajuste al último día del mes.
 - `FixedExpense` guarda la definición y el valor estimado.
 - `FixedExpensePayment` guarda el pago real con su ocurrencia y fecha de pago.
-- `VariableExpense` guarda nombre, descripción, fecha y valor.
+- `VariableExpense` guarda nombre, descripción, fecha, valor unitario y
+  cantidad de unidades (`quantity`, por defecto 1). El total del gasto es
+  `amountCents × quantity`; el historial, el dashboard y los reportes usan ese
+  total y muestran el desglose de unidades y precio unitario cuando aplica.
 - Las ocurrencias futuras no se almacenan; se calculan bajo demanda.
 - `ExpenseHistoryItem.newestFirst` ordena por fecha descendente y, cuando la
   fecha coincide, por `created_at` descendente y luego por `id` descendente.
@@ -197,7 +205,9 @@ Hojas del libro:
 
 - **Resumen**: datos del negocio, período, moneda, totales y margen.
 - **Ingresos**: fecha, cliente, servicios, personal, facturado, recaudado y saldo.
-- **Gastos**: fecha, tipo (fijo/variable), concepto, descripción y valor.
+- **Gastos**: fecha, tipo (fijo/variable), concepto, descripción, valor
+  unitario, unidades y valor total. Los gastos fijos dejan vacías las columnas
+  de valor unitario y unidades.
 - **Personal**: nombre, facturado, porcentaje y remuneración.
 
 Los detalles se ordenan por fecha ascendente. Las hojas usan encabezados

@@ -231,6 +231,14 @@
   "expensesName": "Nombre",
   "expensesDescription": "Descripción",
   "expensesAmount": "Valor",
+  "expensesUnitPrice": "Valor unitario",
+  "expensesQuantity": "Unidades",
+  "expensesUnitsCount": "{count, plural, =1{1 unidad} other{{count} unidades}}",
+  "@expensesUnitsCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
   "expensesDate": "Fecha",
   "expensesFrequency": "Frecuencia",
   "expensesWeekly": "Semanal",
@@ -262,6 +270,7 @@
   "expensesSearchHint": "Buscar gasto...",
   "expensesValidationName": "Escribe el nombre del gasto.",
   "expensesValidationAmount": "Escribe un valor válido.",
+  "expensesValidationQuantity": "Escribe una cantidad de unidades válida (1 o más).",
   "expensesValidationDays": "Completa los días de pago.",
   "expensesValidationDates": "Revisa las fechas.",
   "expensesWeeklyHint": "Se pagará cada semana.",

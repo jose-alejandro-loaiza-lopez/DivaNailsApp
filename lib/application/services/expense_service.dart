@@ -124,7 +124,9 @@ class ExpenseService {
           sourceId: expense.id ?? 0,
           name: expense.name,
           description: expense.description,
-          amountCents: expense.amountCents,
+          amountCents: expense.totalCents,
+          unitPriceCents: expense.unitPriceCents,
+          quantity: expense.quantity,
           date: expense.spentOn,
           createdAt: expense.createdAt,
         ),
@@ -134,7 +136,7 @@ class ExpenseService {
       from: start,
       to: end,
       fixedPaidCents: payments.fold(0, (sum, item) => sum + item.amountCents),
-      variableCents: variables.fold(0, (sum, item) => sum + item.amountCents),
+      variableCents: variables.fold(0, (sum, item) => sum + item.totalCents),
       pending: pending,
       history: history,
       trend: trend,
@@ -160,7 +162,7 @@ class ExpenseService {
     }
     for (final expense in variables) {
       final key = _monthKey(expense.spentOn);
-      variableByMonth[key] = (variableByMonth[key] ?? 0) + expense.amountCents;
+      variableByMonth[key] = (variableByMonth[key] ?? 0) + expense.totalCents;
     }
     final points = <ExpenseTrendPoint>[];
     for (var offset = 0; offset < 6; offset++) {
@@ -337,6 +339,11 @@ class ExpenseService {
     if (expense.amountCents < 0) {
       throw const ValidationException(
         'El valor del gasto no puede ser negativo',
+      );
+    }
+    if (expense.quantity < 1) {
+      throw const ValidationException(
+        'La cantidad de unidades debe ser al menos 1',
       );
     }
   }

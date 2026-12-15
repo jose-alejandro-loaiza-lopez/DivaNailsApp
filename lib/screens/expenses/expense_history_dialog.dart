@@ -155,6 +155,9 @@ class _ExpenseHistoryDialogState extends State<_ExpenseHistoryDialog> {
                             [
                               DateFormat('d/M/yyyy', locale).format(item.date),
                               if (item.description.isNotEmpty) item.description,
+                              if (item.hasUnitBreakdown)
+                                '${l10n.expensesUnitsCount(item.quantity)} × '
+                                    '\$${formatPriceWithDots(item.unitPriceMoney.amount)}',
                             ].join(' · '),
                           ),
                           trailing: Row(
@@ -208,7 +211,8 @@ class _ExpenseHistoryDialogState extends State<_ExpenseHistoryDialog> {
           id: item.sourceId,
           name: item.name,
           description: item.description,
-          amountCents: item.amountCents,
+          amountCents: item.unitPriceCents ?? item.amountCents,
+          quantity: item.quantity,
           spentOn: item.date,
         ),
       );

@@ -55,7 +55,8 @@ void main() {
       await service.saveVariableExpense(
         VariableExpense(
           name: 'Insumos',
-          amountCents: 80000,
+          amountCents: 40000,
+          quantity: 2,
           spentOn: DateTime(2024, 6, 10),
         ),
       );
@@ -69,6 +70,13 @@ void main() {
       expect(dashboard.variableCents, 80000);
       expect(dashboard.totalMoney.cents, 580000);
       expect(dashboard.history, hasLength(2));
+      final variableItem = dashboard.history.singleWhere(
+        (item) => item.kind == ExpenseKind.variable,
+      );
+      expect(variableItem.amountCents, 80000);
+      expect(variableItem.unitPriceCents, 40000);
+      expect(variableItem.quantity, 2);
+      expect(variableItem.hasUnitBreakdown, isTrue);
       expect(dashboard.pending, isNotEmpty);
       expect(
         dashboard.pending.where((item) => item.dueDate == DateTime(2024, 7, 1)),
@@ -196,6 +204,17 @@ void main() {
         VariableExpense(
           name: '',
           amountCents: 100,
+          spentOn: DateTime(2024, 6, 1),
+        ),
+      ),
+      throwsA(isA<ValidationException>()),
+    );
+    await expectLater(
+      service.saveVariableExpense(
+        VariableExpense(
+          name: 'Unidades inválidas',
+          amountCents: 100,
+          quantity: 0,
           spentOn: DateTime(2024, 6, 1),
         ),
       ),

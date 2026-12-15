@@ -8,6 +8,7 @@ import 'package:diva_nails/data/repositories/sqflite_business_profile_repository
 import 'package:diva_nails/data/repositories/sqflite_expense_repository.dart';
 import 'package:diva_nails/domain/entities/business_profile.dart';
 import 'package:diva_nails/domain/entities/fixed_expense.dart';
+import 'package:diva_nails/domain/entities/variable_expense.dart';
 import 'package:diva_nails/domain/services/recurring_expense_schedule.dart';
 import 'package:diva_nails/l10n/generated/app_localizations.dart';
 import 'package:diva_nails/screens/expenses/fixed_expense_dialog.dart';
@@ -110,7 +111,8 @@ void main() {
 
     expect(find.text('Gasto variable'), findsOneWidget);
     expect(find.text('Nombre'), findsOneWidget);
-    expect(find.text('Valor'), findsOneWidget);
+    expect(find.text('Valor unitario'), findsOneWidget);
+    expect(find.text('Unidades'), findsOneWidget);
     await tester.enterText(find.byType(TextFormField).first, 'Insumos');
     await tester.tap(find.text('Cancelar'));
     await tester.pumpAndSettle();
@@ -218,7 +220,11 @@ void main() {
     final fields = find.byType(TextFormField);
     await tester.enterText(fields.at(0), 'Insumos nuevos');
     await tester.enterText(fields.at(1), 'Esmaltes');
-    await tester.enterText(fields.at(2), '90000');
+    await tester.enterText(fields.at(2), '13000');
+    await tester.enterText(fields.at(3), '2');
+    await tester.pump();
+    expect(find.textContaining('2 unidades'), findsOneWidget);
+    expect(find.textContaining('26.000'), findsOneWidget);
     await tester.tap(find.widgetWithText(FilledButton, 'Guardar'));
     await settle(tester);
 
@@ -230,7 +236,61 @@ void main() {
         to: DateTime(today.year, today.month, today.day),
       ),
     );
-    expect(history!.map((item) => item.name), contains('Insumos nuevos'));
+    final item = history!.singleWhere((item) => item.name == 'Insumos nuevos');
+    expect(item.amountCents, 2600000);
+    expect(item.unitPriceCents, 1300000);
+    expect(item.quantity, 2);
+  });
+
+  testWidgets('variable expense dialog edits unit price and quantity', (
+    tester,
+  ) async {
+    final context = await host(tester);
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final saved = await tester.runAsync(
+      () => expenses.saveVariableExpense(
+        VariableExpense(
+          name: 'Esmalte',
+          description: 'Esmalte rojo',
+          amountCents: 1300000,
+          quantity: 2,
+          spentOn: today,
+        ),
+      ),
+    );
+    bool? result;
+    unawaited(
+      showVariableExpenseDialog(
+        context,
+        service: expenses,
+        expense: saved,
+      ).then((value) => result = value),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Editar gasto variable'), findsOneWidget);
+    expect(find.textContaining('2 unidades'), findsOneWidget);
+    expect(find.textContaining('26.000'), findsOneWidget);
+    await tester.enterText(find.byType(TextFormField).at(3), '0');
+    await tester.tap(find.widgetWithText(FilledButton, 'Guardar'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Escribe una cantidad de unidades válida (1 o más).'),
+      findsOneWidget,
+    );
+    await tester.enterText(find.byType(TextFormField).at(3), '3');
+    await tester.tap(find.widgetWithText(FilledButton, 'Guardar'));
+    await settle(tester);
+
+    expect(result, isTrue);
+    final history = await tester.runAsync(
+      () => expenses.loadHistory(from: today, to: today),
+    );
+    final item = history!.singleWhere((item) => item.name == 'Esmalte');
+    expect(item.amountCents, 3900000);
+    expect(item.unitPriceCents, 1300000);
+    expect(item.quantity, 3);
   });
 
   testWidgets('fixed payment dialog records a payment', (tester) async {

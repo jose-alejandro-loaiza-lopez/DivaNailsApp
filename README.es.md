@@ -23,7 +23,7 @@ Versión actual: **1.7.2+23**.
 - **Servicios**: CRUD de servicios con precios
 - **Manicuristas**: CRUD con porcentaje de ganancia
 - **Caja**: Dashboard semanal o por rango con tarjetas KPI, reparto del ingreso, avance de cobros, medios de pago y detalle por manicurista; exportación a Excel
-- **Gastos**: Dashboard de gastos fijos y variables con tarjetas KPI, gráficos, próximos pagos, vencidos e historial con los pagos más recientes primero
+- **Gastos**: Dashboard de gastos fijos y variables con tarjetas KPI, gráficos, próximos pagos, vencidos e historial con los pagos más recientes primero; los gastos variables permiten indicar precio unitario y cantidad de unidades (total = precio unitario × unidades)
 - **Ingresos**: Dashboard del ingreso neto del negocio con facturado, recaudado, por recaudar, remuneración del personal, gastos y margen; incluye gráficos de evolución y distribución
 - **Certificación PDF**: Documento formal tamaño carta para bancos en Colombia, con encabezado del negocio, NIT, destinatario, período, detalle de ingresos y egresos, valor en letras y firmas del representante legal y del contador público
 - **Exportación XLSX**: Libro con hojas de resumen, ingresos detallados, gastos detallados y personal, ordenado por fecha

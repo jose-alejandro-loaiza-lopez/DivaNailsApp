@@ -753,6 +753,23 @@ class AppLocalizationsEs extends AppLocalizations {
   String get expensesAmount => 'Valor';
 
   @override
+  String get expensesUnitPrice => 'Valor unitario';
+
+  @override
+  String get expensesQuantity => 'Unidades';
+
+  @override
+  String expensesUnitsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count unidades',
+      one: '1 unidad',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get expensesDate => 'Fecha';
 
   @override
@@ -847,6 +864,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get expensesValidationAmount => 'Escribe un valor válido.';
+
+  @override
+  String get expensesValidationQuantity =>
+      'Escribe una cantidad de unidades válida (1 o más).';
 
   @override
   String get expensesValidationDays => 'Completa los días de pago.';

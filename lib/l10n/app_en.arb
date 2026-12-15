@@ -231,6 +231,14 @@
   "expensesName": "Name",
   "expensesDescription": "Description",
   "expensesAmount": "Amount",
+  "expensesUnitPrice": "Unit price",
+  "expensesQuantity": "Units",
+  "expensesUnitsCount": "{count, plural, =1{1 unit} other{{count} units}}",
+  "@expensesUnitsCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
   "expensesDate": "Date",
   "expensesFrequency": "Frequency",
   "expensesWeekly": "Weekly",
@@ -262,6 +270,7 @@
   "expensesSearchHint": "Search expense...",
   "expensesValidationName": "Enter the expense name.",
   "expensesValidationAmount": "Enter a valid amount.",
+  "expensesValidationQuantity": "Enter a valid number of units (1 or more).",
   "expensesValidationDays": "Complete the pay days.",
   "expensesValidationDates": "Check the dates.",
   "expensesWeeklyHint": "Paid every week.",

@@ -96,18 +96,20 @@ void main() {
       VariableExpense(
         name: 'Esmaltes',
         description: 'Insumos',
-        amountCents: 80000,
+        amountCents: 13000,
+        quantity: 2,
         spentOn: DateTime(2024, 6, 10),
       ),
     );
     expect(id, greaterThan(0));
-    expect(
-      await expenses.getVariableExpensesInRange(
-        DateTime(2024, 6, 1),
-        DateTime(2024, 6, 30),
-      ),
-      hasLength(1),
+    final stored = await expenses.getVariableExpensesInRange(
+      DateTime(2024, 6, 1),
+      DateTime(2024, 6, 30),
     );
+    expect(stored, hasLength(1));
+    expect(stored.single.unitPriceCents, 13000);
+    expect(stored.single.quantity, 2);
+    expect(stored.single.totalCents, 26000);
     expect(
       await expenses.getVariableExpensesInRange(
         DateTime(2024, 7, 1),
@@ -122,10 +124,14 @@ void main() {
         name: 'Esmaltes',
         description: 'Insumos',
         amountCents: 90000,
+        quantity: 3,
         spentOn: DateTime(2024, 6, 10),
       ),
     );
-    expect((await expenses.getAllVariableExpenses()).single.amountCents, 90000);
+    final updated = (await expenses.getAllVariableExpenses()).single;
+    expect(updated.amountCents, 90000);
+    expect(updated.quantity, 3);
+    expect(updated.totalCents, 270000);
 
     await expenses.deleteVariableExpense(id);
     expect(await expenses.getAllVariableExpenses(), isEmpty);

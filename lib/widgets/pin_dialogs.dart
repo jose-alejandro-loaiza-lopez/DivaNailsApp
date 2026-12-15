@@ -45,23 +45,33 @@ Future<bool?> showSetPinDialog(
   );
 }
 
-class _PinField extends StatelessWidget {
+class _PinField extends StatefulWidget {
   const _PinField({
     required this.controller,
     required this.label,
     this.onSubmitted,
+    this.allowReveal = false,
   });
 
   final TextEditingController controller;
   final String label;
   final ValueChanged<String>? onSubmitted;
+  final bool allowReveal;
+
+  @override
+  State<_PinField> createState() => _PinFieldState();
+}
+
+class _PinFieldState extends State<_PinField> {
+  bool _obscure = true;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return TextField(
-      controller: controller,
+      controller: widget.controller,
       autofocus: true,
-      obscureText: true,
+      obscureText: _obscure,
       keyboardType: TextInputType.number,
       textInputAction: TextInputAction.done,
       inputFormatters: [
@@ -69,8 +79,22 @@ class _PinField extends StatelessWidget {
         LengthLimitingTextInputFormatter(6),
       ],
       maxLength: 6,
-      decoration: InputDecoration(labelText: label, counterText: ''),
-      onSubmitted: onSubmitted,
+      decoration: InputDecoration(
+        labelText: widget.label,
+        counterText: '',
+        suffixIcon: widget.allowReveal
+            ? IconButton(
+                tooltip: _obscure ? l10n.pinShow : l10n.pinHide,
+                icon: Icon(
+                  _obscure
+                      ? Icons.visibility_outlined
+                      : Icons.visibility_off_outlined,
+                ),
+                onPressed: () => setState(() => _obscure = !_obscure),
+              )
+            : null,
+      ),
+      onSubmitted: widget.onSubmitted,
     );
   }
 }
@@ -234,6 +258,7 @@ class _SetPinDialogState extends State<_SetPinDialog> {
               _PinField(
                 controller: _currentController,
                 label: l10n.pinCurrentLabel,
+                allowReveal: true,
               ),
               const SizedBox(height: 10),
             ],
@@ -243,12 +268,14 @@ class _SetPinDialogState extends State<_SetPinDialog> {
                   ? l10n.pinNewLabel
                   : l10n.pinFieldLabel,
               onSubmitted: (_) => _submit(),
+              allowReveal: true,
             ),
             const SizedBox(height: 10),
             _PinField(
               controller: _confirmController,
               label: l10n.pinConfirmLabel,
               onSubmitted: (_) => _submit(),
+              allowReveal: true,
             ),
             if (_error != null) ...[
               const SizedBox(height: 6),

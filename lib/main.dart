@@ -284,7 +284,7 @@ class _MainScreenState extends State<MainScreen> {
 
   Future<bool> _confirmTabAccess(int index) async {
     final pin = PinSettingsService.instance;
-    if (!pin.protectsTab(index)) return true;
+    if (!pin.locksTab(index)) return true;
     if (!mounted) return false;
     final l10n = AppLocalizations.of(context);
     final verified = await showPinVerificationDialog(
@@ -293,7 +293,9 @@ class _MainScreenState extends State<MainScreen> {
       title: l10n.pinDialogTitle,
       message: l10n.pinDialogMessage,
     );
-    return verified == true;
+    if (verified != true) return false;
+    pin.unlockSession();
+    return true;
   }
 
   void _onAppDataChanged() {

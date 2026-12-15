@@ -64,6 +64,42 @@ void main() {
     expect(service.protectsTab(5), isTrue);
   });
 
+  test('keeps protected tabs unlocked only for the current session', () async {
+    await service.enableWithPin('1234');
+
+    expect(service.sessionUnlocked, isFalse);
+    expect(service.locksTab(4), isTrue);
+    expect(service.locksTab(5), isTrue);
+    expect(service.locksTab(6), isTrue);
+
+    service.unlockSession();
+    expect(service.sessionUnlocked, isTrue);
+    expect(service.locksTab(4), isFalse);
+    expect(service.locksTab(5), isFalse);
+    expect(service.locksTab(6), isFalse);
+    expect(service.protectsTab(4), isTrue);
+
+    await service.load();
+    expect(service.sessionUnlocked, isFalse);
+    expect(service.locksTab(4), isTrue);
+    expect(service.locksTab(5), isTrue);
+    expect(service.locksTab(6), isTrue);
+  });
+
+  test('resets the session unlock when the PIN changes', () async {
+    await service.enableWithPin('1111');
+    service.unlockSession();
+    expect(service.locksTab(4), isFalse);
+
+    await service.changePin('2222');
+    expect(service.sessionUnlocked, isFalse);
+    expect(service.locksTab(4), isTrue);
+
+    service.unlockSession();
+    await service.setEnabled(false);
+    expect(service.sessionUnlocked, isFalse);
+  });
+
   test('changes the PIN and can be toggled or removed', () async {
     await service.enableWithPin('1111');
     await service.changePin('2222');

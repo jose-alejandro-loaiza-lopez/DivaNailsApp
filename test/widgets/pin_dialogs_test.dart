@@ -56,6 +56,17 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Configurar PIN'), findsOneWidget);
+    expect(tester.widget<TextField>(dialogFields().at(0)).obscureText, isTrue);
+    expect(find.byTooltip('Mostrar PIN'), findsNWidgets(2));
+
+    await tester.tap(find.byTooltip('Mostrar PIN').first);
+    await tester.pump();
+    expect(tester.widget<TextField>(dialogFields().at(0)).obscureText, isFalse);
+    expect(find.byTooltip('Ocultar PIN'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Ocultar PIN'));
+    await tester.pump();
+    expect(tester.widget<TextField>(dialogFields().at(0)).obscureText, isTrue);
 
     await tester.enterText(dialogFields().at(0), '123');
     await tester.enterText(dialogFields().at(1), '123');
@@ -96,6 +107,12 @@ void main() {
       );
       await tester.pumpAndSettle();
 
+      expect(find.byTooltip('Mostrar PIN'), findsNothing);
+      expect(
+        tester.widget<TextField>(dialogFields().first).obscureText,
+        isTrue,
+      );
+
       await tester.enterText(dialogFields().first, '0000');
       await tester.tap(find.text('Aceptar'));
       await tester.pump();
@@ -127,6 +144,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(dialogFields(), findsNWidgets(3));
+    expect(find.byTooltip('Mostrar PIN'), findsNWidgets(3));
 
     await tester.enterText(dialogFields().at(0), '0000');
     await tester.enterText(dialogFields().at(1), '2222');

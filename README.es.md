@@ -29,7 +29,7 @@ Versión actual: **1.7.2+23**.
 - **Exportación XLSX**: Libro con hojas de resumen, ingresos detallados, gastos detallados y personal, ordenado por fecha
 - **Ajustes**: Modo oscuro, idioma, color de tema, navegación, PIN de seguridad, rutas de base de datos, copias de seguridad, restauración, diagnóstico y registro persistente de errores
 - **Validaciones**: Pagos negativos, adicionales negativos como descuento, cumpleaños reales, servicios duplicados y porcentajes 0-100
-- **Protección**: Aviso de cambios sin guardar al cambiar de pestaña o cerrar la app; PIN opcional para Caja, Gastos e Ingresos configurable en Ajustes > Seguridad
+- **Protección**: Aviso de cambios sin guardar al cambiar de pestaña o cerrar la app; PIN opcional para Caja, Gastos e Ingresos configurable en Ajustes > Seguridad, desbloqueado durante la sesión hasta cerrar la app
 - **Integridad**: Diagnóstico de huérfanos, trigger constraints y verificación completa
 - **Desplazamiento**: Movimiento suave y animado con la rueda del ratón en listas, tablas y diálogos
 - **Navegación configurable**: Posición inferior o lateral elegida en Ajustes, aplicada siempre sin importar el ancho de la ventana

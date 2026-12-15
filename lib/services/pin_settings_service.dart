@@ -27,6 +27,7 @@ class PinSettingsService extends ChangeNotifier {
   String? _hash;
   String? _salt;
   bool _loaded = false;
+  bool _sessionUnlocked = false;
 
   bool get loaded => _loaded;
 
@@ -35,12 +36,26 @@ class PinSettingsService extends ChangeNotifier {
 
   bool get hasPin => _hash != null && _salt != null;
 
+  /// Whether the PIN was already verified during this app session.
+  bool get sessionUnlocked => _sessionUnlocked;
+
   static bool isValidPin(String pin) => _pinPattern.hasMatch(pin);
 
   /// Whether entering [tabIndex] requires the PIN.
   bool protectsTab(int tabIndex) => enabled && protectedTabs.contains(tabIndex);
 
+  /// Whether entering [tabIndex] must still ask for the PIN this session.
+  bool locksTab(int tabIndex) => protectsTab(tabIndex) && !_sessionUnlocked;
+
+  /// Keeps protected tabs unlocked until the app restarts.
+  void unlockSession() {
+    if (!enabled || _sessionUnlocked) return;
+    _sessionUnlocked = true;
+    notifyListeners();
+  }
+
   Future<void> load() async {
+    _sessionUnlocked = false;
     try {
       final prefs = await SharedPreferences.getInstance();
       _hash = prefs.getString(_hashKey);
@@ -69,6 +84,7 @@ class PinSettingsService extends ChangeNotifier {
     _salt = salt;
     _hash = hash;
     _enabled = true;
+    _sessionUnlocked = false;
     notifyListeners();
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -88,6 +104,7 @@ class PinSettingsService extends ChangeNotifier {
     }
     if (_enabled == value) return;
     _enabled = value;
+    _sessionUnlocked = false;
     notifyListeners();
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -102,6 +119,7 @@ class PinSettingsService extends ChangeNotifier {
     _enabled = false;
     _hash = null;
     _salt = null;
+    _sessionUnlocked = false;
     notifyListeners();
     try {
       final prefs = await SharedPreferences.getInstance();

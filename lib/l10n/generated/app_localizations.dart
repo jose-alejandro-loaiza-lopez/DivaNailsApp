@@ -2426,6 +2426,18 @@ abstract class AppLocalizations {
   /// **'PIN'**
   String get pinFieldLabel;
 
+  /// No description provided for @pinShow.
+  ///
+  /// In es, this message translates to:
+  /// **'Mostrar PIN'**
+  String get pinShow;
+
+  /// No description provided for @pinHide.
+  ///
+  /// In es, this message translates to:
+  /// **'Ocultar PIN'**
+  String get pinHide;
+
   /// No description provided for @pinCurrentLabel.
   ///
   /// In es, this message translates to:

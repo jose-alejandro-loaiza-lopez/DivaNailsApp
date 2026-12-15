@@ -402,6 +402,8 @@
   "pinDialogTitle": "Enter PIN",
   "pinDialogMessage": "Enter your PIN to access this section.",
   "pinFieldLabel": "PIN",
+  "pinShow": "Show PIN",
+  "pinHide": "Hide PIN",
   "pinCurrentLabel": "Current PIN",
   "pinNewLabel": "New PIN",
   "pinConfirmLabel": "Confirm PIN",

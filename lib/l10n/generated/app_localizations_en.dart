@@ -1241,6 +1241,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pinFieldLabel => 'PIN';
 
   @override
+  String get pinShow => 'Show PIN';
+
+  @override
+  String get pinHide => 'Hide PIN';
+
+  @override
   String get pinCurrentLabel => 'Current PIN';
 
   @override

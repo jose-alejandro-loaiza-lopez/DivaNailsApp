@@ -138,12 +138,21 @@ void main() {
     await settle(tester);
     expect(selectedTab(tester), 7);
 
+    // The unlock lasts for the rest of the session.
     AppData.instance.requestTab(5);
+    await settle(tester);
+    expect(find.text('Ingresar PIN'), findsNothing);
+    expect(selectedTab(tester), 5);
+
+    // A new app session asks for the PIN again.
+    await tester.runAsync(() => PinSettingsService.instance.load());
+    await settle(tester);
+    AppData.instance.requestTab(6);
     await settle(tester);
     expect(find.text('Ingresar PIN'), findsOneWidget);
     await tester.tap(find.text('Cancelar'));
     await settle(tester);
-    expect(selectedTab(tester), 7);
+    expect(selectedTab(tester), 5);
   });
 
   testWidgets('unprotected tabs open without asking for the PIN', (

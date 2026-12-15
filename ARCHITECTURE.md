@@ -291,9 +291,13 @@ recibiendo `double` para no romper los widgets existentes.
   dos columnas y un ancho máximo de 1240 px.
 - `PinSettingsService` persiste en `SharedPreferences` si la protección está
   activa y un hash SHA-256 con sal del PIN (4 a 6 dígitos). `MainScreen`
-  consulta `protectsTab` antes de cambiar a Caja, Gastos o Ingresos (índices
+  consulta `locksTab` antes de cambiar a Caja, Gastos o Ingresos (índices
   4, 5 y 6) y muestra `showPinVerificationDialog` (`widgets/pin_dialogs.dart`).
-  Cancelar o fallar el PIN mantiene la pestaña actual.
+  Cancelar o fallar el PIN mantiene la pestaña actual. Al verificar el PIN se
+  llama a `unlockSession`: las pestañas protegidas quedan desbloqueadas hasta
+  que la app se cierre; al inicio o al recargar preferencias se vuelve a pedir.
+  Los diálogos de configuración y cambio permiten mostrar u ocultar el PIN con
+  un botón de visibilidad.
 
 ## Caja
 

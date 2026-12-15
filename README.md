@@ -32,7 +32,7 @@ Current version: **1.7.2+23**.
 - Business validation for payments, birthdays, profit percentages and additional charges, including negative discounts.
 - Light and dark themes with a configurable accent color.
 - Configurable navigation position (bottom or side), persisted in Settings and applied regardless of window width.
-- Optional PIN protection for the Cash, Expenses and Income tabs, configurable from Settings > Security.
+- Optional PIN protection for the Cash, Expenses and Income tabs, configurable from Settings > Security; once entered, the PIN stays unlocked until the app is closed.
 - Native Windows title bar tinted with the selected theme color (Windows 11; dark-mode fallback on Windows 10).
 - Reorganized Settings with Appearance, Security, Data and storage, Maintenance, and Information sections.
 - Smooth animated mouse-wheel scrolling across lists, tables and dialogs.

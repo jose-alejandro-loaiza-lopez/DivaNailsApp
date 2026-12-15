@@ -255,6 +255,61 @@ void main() {
     );
   });
 
+  test(
+    'history shows the most recent payment first, including same-day ties',
+    () async {
+      final rent = await service.saveFixedExpense(
+        FixedExpense(
+          name: 'Arriendo',
+          amountCents: 500000,
+          frequency: ExpenseFrequency.monthly,
+          monthlyDay: 1,
+          startDate: DateTime(2024, 1, 1),
+        ),
+      );
+      final internet = await service.saveFixedExpense(
+        FixedExpense(
+          name: 'Internet',
+          amountCents: 120000,
+          frequency: ExpenseFrequency.monthly,
+          monthlyDay: 2,
+          startDate: DateTime(2024, 1, 1),
+        ),
+      );
+      await service.recordFixedPayment(
+        expense: rent,
+        dueDate: DateTime(2024, 6, 1),
+        paidOn: DateTime(2024, 6, 2),
+        amountCents: 500000,
+      );
+      await service.recordFixedPayment(
+        expense: internet,
+        dueDate: DateTime(2024, 6, 2),
+        paidOn: DateTime(2024, 6, 2),
+        amountCents: 120000,
+      );
+      await service.recordFixedPayment(
+        expense: rent,
+        dueDate: DateTime(2024, 7, 1),
+        paidOn: DateTime(2024, 6, 5),
+        amountCents: 500000,
+      );
+
+      final history = await service.loadHistory(
+        from: DateTime(2024, 6, 1),
+        to: DateTime(2024, 6, 30),
+      );
+
+      expect(history, hasLength(3));
+      expect(history.first.date, DateTime(2024, 6, 5));
+      expect(history.first.name, 'Arriendo');
+      expect(history[1].date, DateTime(2024, 6, 2));
+      expect(history[1].name, 'Internet');
+      expect(history[2].date, DateTime(2024, 6, 2));
+      expect(history[2].name, 'Arriendo');
+    },
+  );
+
   test('rejects negative payment amounts', () async {
     final fixed = await service.saveFixedExpense(
       FixedExpense(

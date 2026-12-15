@@ -2377,6 +2377,144 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'No se pudieron calcular los ingresos'**
   String get errorLoadIncome;
+
+  /// No description provided for @settingsSecurity.
+  ///
+  /// In es, this message translates to:
+  /// **'Seguridad'**
+  String get settingsSecurity;
+
+  /// No description provided for @settingsSecurityDescription.
+  ///
+  /// In es, this message translates to:
+  /// **'PIN de acceso a Caja, Gastos e Ingresos'**
+  String get settingsSecurityDescription;
+
+  /// No description provided for @settingsPinProtection.
+  ///
+  /// In es, this message translates to:
+  /// **'Proteger Caja, Gastos e Ingresos con PIN'**
+  String get settingsPinProtection;
+
+  /// No description provided for @settingsPinProtectionDescription.
+  ///
+  /// In es, this message translates to:
+  /// **'Se pedirá el PIN cada vez que intentes entrar en una de estas secciones.'**
+  String get settingsPinProtectionDescription;
+
+  /// No description provided for @settingsPinChange.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar PIN'**
+  String get settingsPinChange;
+
+  /// No description provided for @pinDialogTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresar PIN'**
+  String get pinDialogTitle;
+
+  /// No description provided for @pinDialogMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresa tu PIN para acceder a esta sección.'**
+  String get pinDialogMessage;
+
+  /// No description provided for @pinFieldLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'PIN'**
+  String get pinFieldLabel;
+
+  /// No description provided for @pinCurrentLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'PIN actual'**
+  String get pinCurrentLabel;
+
+  /// No description provided for @pinNewLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Nuevo PIN'**
+  String get pinNewLabel;
+
+  /// No description provided for @pinConfirmLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Confirmar PIN'**
+  String get pinConfirmLabel;
+
+  /// No description provided for @pinInvalidLength.
+  ///
+  /// In es, this message translates to:
+  /// **'El PIN debe tener entre 4 y 6 dígitos.'**
+  String get pinInvalidLength;
+
+  /// No description provided for @pinIncorrect.
+  ///
+  /// In es, this message translates to:
+  /// **'PIN incorrecto.'**
+  String get pinIncorrect;
+
+  /// No description provided for @pinMismatch.
+  ///
+  /// In es, this message translates to:
+  /// **'Los PIN no coinciden.'**
+  String get pinMismatch;
+
+  /// No description provided for @pinSetTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Configurar PIN'**
+  String get pinSetTitle;
+
+  /// No description provided for @pinSetMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige un PIN de 4 a 6 dígitos.'**
+  String get pinSetMessage;
+
+  /// No description provided for @pinChangeTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar PIN'**
+  String get pinChangeTitle;
+
+  /// No description provided for @pinChangeMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresa tu PIN actual y el nuevo PIN.'**
+  String get pinChangeMessage;
+
+  /// No description provided for @pinDisableTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Desactivar PIN'**
+  String get pinDisableTitle;
+
+  /// No description provided for @pinDisableMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresa tu PIN actual para desactivar la protección.'**
+  String get pinDisableMessage;
+
+  /// No description provided for @pinEnabledMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Protección con PIN activada.'**
+  String get pinEnabledMessage;
+
+  /// No description provided for @pinDisabledMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Protección con PIN desactivada.'**
+  String get pinDisabledMessage;
+
+  /// No description provided for @pinChangedMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'PIN actualizado.'**
+  String get pinChangedMessage;
 }
 
 class _AppLocalizationsDelegate

@@ -429,7 +429,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
   Widget _recentCard(BuildContext context, List<ExpenseHistoryItem> history) {
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).languageCode;
-    final sorted = [...history]..sort((a, b) => b.date.compareTo(a.date));
+    final sorted = [...history]..sort(ExpenseHistoryItem.newestFirst);
     return DashboardCard(
       title: l10n.expensesRecentHistory,
       trailing: TextButton(

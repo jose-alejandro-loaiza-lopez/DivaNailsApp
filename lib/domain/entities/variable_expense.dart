@@ -9,6 +9,7 @@ class VariableExpense {
     this.description = '',
     required this.amountCents,
     required this.spentOn,
+    this.createdAt,
   });
 
   final int? id;
@@ -16,6 +17,7 @@ class VariableExpense {
   final String description;
   final int amountCents;
   final DateTime spentOn;
+  final DateTime? createdAt;
 
   Money get amountMoney => Money.fromCents(amountCents);
 
@@ -38,6 +40,7 @@ class VariableExpense {
       description: (map['description'] as String?) ?? '',
       amountCents: (map['amount_cents'] as num?)?.toInt() ?? 0,
       spentOn: parseIsoDate(map['spent_on']),
+      createdAt: parseStoredTimestamp(map['created_at']),
     );
   }
 
@@ -47,6 +50,7 @@ class VariableExpense {
     String? description,
     int? amountCents,
     DateTime? spentOn,
+    DateTime? createdAt,
   }) {
     return VariableExpense(
       id: id ?? this.id,
@@ -54,6 +58,7 @@ class VariableExpense {
       description: description ?? this.description,
       amountCents: amountCents ?? this.amountCents,
       spentOn: spentOn ?? this.spentOn,
+      createdAt: createdAt ?? this.createdAt,
     );
   }
 }

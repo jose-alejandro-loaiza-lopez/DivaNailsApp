@@ -133,6 +133,10 @@ abren en diálogos y las acciones se delegan a `ExpenseService`.
 - `FixedExpensePayment` guarda el pago real con su ocurrencia y fecha de pago.
 - `VariableExpense` guarda nombre, descripción, fecha y valor.
 - Las ocurrencias futuras no se almacenan; se calculan bajo demanda.
+- `ExpenseHistoryItem.newestFirst` ordena por fecha descendente y, cuando la
+  fecha coincide, por `created_at` descendente y luego por `id` descendente.
+  Así el último pago registrado aparece primero tanto en el dashboard como en
+  el historial completo.
 
 ### Ingresos
 
@@ -282,9 +286,14 @@ recibiendo `double` para no romper los widgets existentes.
   seleccionado usando DWM. Windows 11 admite color de título, texto y borde;
   Windows 10 solo admite el modo oscuro, que se aplica como respaldo. La
   llamada se omite en pruebas y en plataformas que no son Windows.
-- Ajustes se organiza en cuatro secciones responsive: Apariencia, Datos y
-  almacenamiento, Mantenimiento e Información. En anchos amplios usa dos
-  columnas y un ancho máximo de 1240 px.
+- Ajustes se organiza en cinco secciones responsive: Apariencia, Seguridad,
+  Datos y almacenamiento, Mantenimiento e Información. En anchos amplios usa
+  dos columnas y un ancho máximo de 1240 px.
+- `PinSettingsService` persiste en `SharedPreferences` si la protección está
+  activa y un hash SHA-256 con sal del PIN (4 a 6 dígitos). `MainScreen`
+  consulta `protectsTab` antes de cambiar a Caja, Gastos o Ingresos (índices
+  4, 5 y 6) y muestra `showPinVerificationDialog` (`widgets/pin_dialogs.dart`).
+  Cancelar o fallar el PIN mantiene la pestaña actual.
 
 ## Caja
 
@@ -329,6 +338,9 @@ manicurista asignada, y `averageTicket` se calcula en centavos.
 
 - `PRIVACY.md` documenta el almacenamiento local, backups, logs y CSV.
 - La base de datos **no está cifrada** (SQLCipher no está implementado).
+- El PIN opcional de Ajustes > Seguridad se guarda como hash con sal, pero
+  protege solo la navegación a Caja, Gastos e Ingresos; Ajustes sigue
+  accesible sin PIN.
 - Las rutas de base de datos y exportación se validan como carpetas escribibles.
 - Los errores inesperados muestran un mensaje genérico; el detalle se copia al
   portapapeles para soporte.

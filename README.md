@@ -19,7 +19,7 @@ Current version: **1.7.2+23**.
 - CRUD for clients, services and manicurists with search.
 - Cash dashboard with weekly or date-range periods, KPI cards, revenue split, collection progress, payment-method breakdown and manicurist detail.
 - Dashboard-style expense and income screens with KPI cards, charts and a responsive desktop layout.
-- Expense dashboard with recurring fixed expenses, variable expenses, upcoming payments and full history.
+- Expense dashboard with recurring fixed expenses, variable expenses, upcoming payments and full history, showing the most recent payments first.
 - Business income dashboard with billed, collected, receivable, personnel compensation, expenses and net income.
 - Formal letter-size income certification for Colombian banks: business letterhead, NIT, period, amounts in words, representative and accountant signature blocks.
 - Detailed XLSX export with summary, income, expenses and personnel sheets.
@@ -32,8 +32,9 @@ Current version: **1.7.2+23**.
 - Business validation for payments, birthdays, profit percentages and additional charges, including negative discounts.
 - Light and dark themes with a configurable accent color.
 - Configurable navigation position (bottom or side), persisted in Settings and applied regardless of window width.
+- Optional PIN protection for the Cash, Expenses and Income tabs, configurable from Settings > Security.
 - Native Windows title bar tinted with the selected theme color (Windows 11; dark-mode fallback on Windows 10).
-- Reorganized Settings with Appearance, Data and storage, Maintenance, and Information sections.
+- Reorganized Settings with Appearance, Security, Data and storage, Maintenance, and Information sections.
 - Smooth animated mouse-wheel scrolling across lists, tables and dialogs.
 - Local SQLite storage for offline operation.
 

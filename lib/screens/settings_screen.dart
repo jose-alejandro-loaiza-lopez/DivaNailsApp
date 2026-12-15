@@ -15,12 +15,14 @@ import '../services/export_settings_service.dart';
 import '../services/locale_service.dart';
 import '../services/navigation_settings_service.dart';
 import '../services/path_validator.dart';
+import '../services/pin_settings_service.dart';
 import '../services/theme_service.dart';
 import '../services/translation_service.dart';
 import '../services/app_data.dart';
 import 'appointments/appointment_column_widths.dart';
 import '../utils/app_logger.dart';
 import '../utils/error_handler.dart';
+import '../widgets/pin_dialogs.dart';
 import '../widgets/smooth_scroll.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -258,6 +260,46 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   Future<void> _openErrorLog() => AppLogger.instance.openLog();
 
+  Future<void> _onPinProtectionChanged(bool value) async {
+    final l10n = AppLocalizations.of(context);
+    final pin = PinSettingsService.instance;
+    if (value) {
+      final saved = await showSetPinDialog(
+        context,
+        service: pin,
+        title: l10n.pinSetTitle,
+        message: l10n.pinSetMessage,
+      );
+      if (saved == true && mounted) {
+        ErrorHandler.showMessage(l10n.pinEnabledMessage);
+      }
+      return;
+    }
+    final verified = await showPinVerificationDialog(
+      context,
+      service: pin,
+      title: l10n.pinDisableTitle,
+      message: l10n.pinDisableMessage,
+    );
+    if (verified != true) return;
+    await pin.clearPin();
+    if (mounted) ErrorHandler.showMessage(l10n.pinDisabledMessage);
+  }
+
+  Future<void> _changePin() async {
+    final l10n = AppLocalizations.of(context);
+    final saved = await showSetPinDialog(
+      context,
+      service: PinSettingsService.instance,
+      title: l10n.pinChangeTitle,
+      message: l10n.pinChangeMessage,
+      requireCurrent: true,
+    );
+    if (saved == true && mounted) {
+      ErrorHandler.showMessage(l10n.pinChangedMessage);
+    }
+  }
+
   int _correctionTab(IntegrityReport report) {
     final text = [...report.errors, ...report.warnings].join(' ').toLowerCase();
     if (text.contains('client_id')) return 1;
@@ -399,6 +441,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         svc,
         LocaleService.instance,
         NavigationSettingsService.instance,
+        PinSettingsService.instance,
       ]),
       builder: (context, _) {
         return Scaffold(
@@ -416,6 +459,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   child: LayoutBuilder(
                     builder: (context, constraints) {
                       final appearance = _appearanceSection(context, svc);
+                      final security = _securitySection(context);
                       final data = _dataSection(context);
                       final maintenance = _maintenanceSection(context);
                       final information = _informationSection(context);
@@ -425,6 +469,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             appearance,
+                            gap,
+                            security,
                             gap,
                             data,
                             gap,
@@ -440,7 +486,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [appearance, gap, data],
+                              children: [appearance, gap, security, gap, data],
                             ),
                           ),
                           const SizedBox(width: 14),
@@ -598,6 +644,49 @@ class _SettingsScreenState extends State<SettingsScreen> {
               }).toList(),
             ),
           ),
+        ],
+      ),
+    );
+  }
+
+  Widget _securitySection(BuildContext context) {
+    final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
+    final pin = PinSettingsService.instance;
+    return _SettingsSection(
+      icon: Icons.lock_outline,
+      title: l10n.settingsSecurity,
+      description: l10n.settingsSecurityDescription,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            value: pin.enabled,
+            onChanged: _onPinProtectionChanged,
+            title: Text(l10n.settingsPinProtection),
+            subtitle: Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Text(
+                l10n.settingsPinProtectionDescription,
+                style: TextStyle(
+                  fontSize: 11,
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ),
+          ),
+          if (pin.enabled) ...[
+            const Divider(height: 24),
+            Align(
+              alignment: Alignment.centerRight,
+              child: OutlinedButton.icon(
+                icon: const Icon(Icons.password, size: 18),
+                label: Text(l10n.settingsPinChange),
+                onPressed: _changePin,
+              ),
+            ),
+          ],
         ],
       ),
     );

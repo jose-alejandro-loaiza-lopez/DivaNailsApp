@@ -1216,4 +1216,77 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get errorLoadIncome => 'No se pudieron calcular los ingresos';
+
+  @override
+  String get settingsSecurity => 'Seguridad';
+
+  @override
+  String get settingsSecurityDescription =>
+      'PIN de acceso a Caja, Gastos e Ingresos';
+
+  @override
+  String get settingsPinProtection =>
+      'Proteger Caja, Gastos e Ingresos con PIN';
+
+  @override
+  String get settingsPinProtectionDescription =>
+      'Se pedirá el PIN cada vez que intentes entrar en una de estas secciones.';
+
+  @override
+  String get settingsPinChange => 'Cambiar PIN';
+
+  @override
+  String get pinDialogTitle => 'Ingresar PIN';
+
+  @override
+  String get pinDialogMessage => 'Ingresa tu PIN para acceder a esta sección.';
+
+  @override
+  String get pinFieldLabel => 'PIN';
+
+  @override
+  String get pinCurrentLabel => 'PIN actual';
+
+  @override
+  String get pinNewLabel => 'Nuevo PIN';
+
+  @override
+  String get pinConfirmLabel => 'Confirmar PIN';
+
+  @override
+  String get pinInvalidLength => 'El PIN debe tener entre 4 y 6 dígitos.';
+
+  @override
+  String get pinIncorrect => 'PIN incorrecto.';
+
+  @override
+  String get pinMismatch => 'Los PIN no coinciden.';
+
+  @override
+  String get pinSetTitle => 'Configurar PIN';
+
+  @override
+  String get pinSetMessage => 'Elige un PIN de 4 a 6 dígitos.';
+
+  @override
+  String get pinChangeTitle => 'Cambiar PIN';
+
+  @override
+  String get pinChangeMessage => 'Ingresa tu PIN actual y el nuevo PIN.';
+
+  @override
+  String get pinDisableTitle => 'Desactivar PIN';
+
+  @override
+  String get pinDisableMessage =>
+      'Ingresa tu PIN actual para desactivar la protección.';
+
+  @override
+  String get pinEnabledMessage => 'Protección con PIN activada.';
+
+  @override
+  String get pinDisabledMessage => 'Protección con PIN desactivada.';
+
+  @override
+  String get pinChangedMessage => 'PIN actualizado.';
 }

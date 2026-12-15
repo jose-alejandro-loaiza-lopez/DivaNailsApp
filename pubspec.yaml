@@ -44,6 +44,7 @@ dependencies:
     sdk: flutter
   pdf: ^3.13.1
   archive: ^4.0.9
+  crypto: ^3.0.7
   win32: ^5.15.0
   ffi: ^2.2.0
 

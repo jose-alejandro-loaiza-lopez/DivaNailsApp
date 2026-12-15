@@ -1213,4 +1213,76 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorLoadIncome => 'Could not calculate income';
+
+  @override
+  String get settingsSecurity => 'Security';
+
+  @override
+  String get settingsSecurityDescription => 'PIN for Cash, Expenses and Income';
+
+  @override
+  String get settingsPinProtection =>
+      'Protect Cash, Expenses and Income with PIN';
+
+  @override
+  String get settingsPinProtectionDescription =>
+      'The PIN will be requested every time you try to enter one of these sections.';
+
+  @override
+  String get settingsPinChange => 'Change PIN';
+
+  @override
+  String get pinDialogTitle => 'Enter PIN';
+
+  @override
+  String get pinDialogMessage => 'Enter your PIN to access this section.';
+
+  @override
+  String get pinFieldLabel => 'PIN';
+
+  @override
+  String get pinCurrentLabel => 'Current PIN';
+
+  @override
+  String get pinNewLabel => 'New PIN';
+
+  @override
+  String get pinConfirmLabel => 'Confirm PIN';
+
+  @override
+  String get pinInvalidLength => 'PIN must be 4 to 6 digits.';
+
+  @override
+  String get pinIncorrect => 'Incorrect PIN.';
+
+  @override
+  String get pinMismatch => 'PINs do not match.';
+
+  @override
+  String get pinSetTitle => 'Set PIN';
+
+  @override
+  String get pinSetMessage => 'Choose a 4 to 6 digit PIN.';
+
+  @override
+  String get pinChangeTitle => 'Change PIN';
+
+  @override
+  String get pinChangeMessage => 'Enter your current PIN and the new PIN.';
+
+  @override
+  String get pinDisableTitle => 'Disable PIN';
+
+  @override
+  String get pinDisableMessage =>
+      'Enter your current PIN to disable protection.';
+
+  @override
+  String get pinEnabledMessage => 'PIN protection enabled.';
+
+  @override
+  String get pinDisabledMessage => 'PIN protection disabled.';
+
+  @override
+  String get pinChangedMessage => 'PIN updated.';
 }

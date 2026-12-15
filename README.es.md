@@ -23,18 +23,18 @@ Versión actual: **1.7.2+23**.
 - **Servicios**: CRUD de servicios con precios
 - **Manicuristas**: CRUD con porcentaje de ganancia
 - **Caja**: Dashboard semanal o por rango con tarjetas KPI, reparto del ingreso, avance de cobros, medios de pago y detalle por manicurista; exportación a Excel
-- **Gastos**: Dashboard de gastos fijos y variables con tarjetas KPI, gráficos, próximos pagos, vencidos e historial
+- **Gastos**: Dashboard de gastos fijos y variables con tarjetas KPI, gráficos, próximos pagos, vencidos e historial con los pagos más recientes primero
 - **Ingresos**: Dashboard del ingreso neto del negocio con facturado, recaudado, por recaudar, remuneración del personal, gastos y margen; incluye gráficos de evolución y distribución
 - **Certificación PDF**: Documento formal tamaño carta para bancos en Colombia, con encabezado del negocio, NIT, destinatario, período, detalle de ingresos y egresos, valor en letras y firmas del representante legal y del contador público
 - **Exportación XLSX**: Libro con hojas de resumen, ingresos detallados, gastos detallados y personal, ordenado por fecha
-- **Ajustes**: Modo oscuro, idioma, color de tema, navegación, rutas de base de datos, copias de seguridad, restauración, diagnóstico y registro persistente de errores
+- **Ajustes**: Modo oscuro, idioma, color de tema, navegación, PIN de seguridad, rutas de base de datos, copias de seguridad, restauración, diagnóstico y registro persistente de errores
 - **Validaciones**: Pagos negativos, adicionales negativos como descuento, cumpleaños reales, servicios duplicados y porcentajes 0-100
-- **Protección**: Aviso de cambios sin guardar al cambiar de pestaña o cerrar la app
+- **Protección**: Aviso de cambios sin guardar al cambiar de pestaña o cerrar la app; PIN opcional para Caja, Gastos e Ingresos configurable en Ajustes > Seguridad
 - **Integridad**: Diagnóstico de huérfanos, trigger constraints y verificación completa
 - **Desplazamiento**: Movimiento suave y animado con la rueda del ratón en listas, tablas y diálogos
 - **Navegación configurable**: Posición inferior o lateral elegida en Ajustes, aplicada siempre sin importar el ancho de la ventana
 - **Título de ventana**: Barra de título nativa con el color del tema (Windows 11; modo oscuro como respaldo en Windows 10)
-- **Ajustes reorganizados**: Secciones de Apariencia, Datos y almacenamiento, Mantenimiento e Información
+- **Ajustes reorganizados**: Secciones de Apariencia, Seguridad, Datos y almacenamiento, Mantenimiento e Información
 - **Diseño responsive**: Contenido adaptable y navegación según la preferencia del usuario
 
 ## Arquitectura

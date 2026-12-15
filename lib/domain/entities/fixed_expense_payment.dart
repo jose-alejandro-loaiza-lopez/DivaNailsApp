@@ -12,6 +12,7 @@ class FixedExpensePayment {
     this.notes = '',
     this.expenseName = '',
     this.expenseDescription = '',
+    this.createdAt,
   });
 
   final int? id;
@@ -20,6 +21,7 @@ class FixedExpensePayment {
   final DateTime paidOn;
   final int amountCents;
   final String notes;
+  final DateTime? createdAt;
 
   /// Joined fields used by read models; not stored in the payments table.
   final String expenseName;
@@ -50,6 +52,7 @@ class FixedExpensePayment {
       notes: (map['notes'] as String?) ?? '',
       expenseName: (map['expense_name'] as String?) ?? '',
       expenseDescription: (map['expense_description'] as String?) ?? '',
+      createdAt: parseStoredTimestamp(map['created_at']),
     );
   }
 
@@ -62,6 +65,7 @@ class FixedExpensePayment {
     String? notes,
     String? expenseName,
     String? expenseDescription,
+    DateTime? createdAt,
   }) {
     return FixedExpensePayment(
       id: id ?? this.id,
@@ -72,6 +76,7 @@ class FixedExpensePayment {
       notes: notes ?? this.notes,
       expenseName: expenseName ?? this.expenseName,
       expenseDescription: expenseDescription ?? this.expenseDescription,
+      createdAt: createdAt ?? this.createdAt,
     );
   }
 }

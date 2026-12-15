@@ -116,6 +116,7 @@ class ExpenseService {
           date: payment.paidOn,
           dueDate: payment.dueDate,
           notes: payment.notes,
+          createdAt: payment.createdAt,
         ),
       for (final expense in variables)
         ExpenseHistoryItem(
@@ -125,8 +126,9 @@ class ExpenseService {
           description: expense.description,
           amountCents: expense.amountCents,
           date: expense.spentOn,
+          createdAt: expense.createdAt,
         ),
-    ]..sort((a, b) => b.date.compareTo(a.date));
+    ]..sort(ExpenseHistoryItem.newestFirst);
 
     return ExpenseDashboard(
       from: start,

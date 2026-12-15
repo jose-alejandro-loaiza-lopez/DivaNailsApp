@@ -41,7 +41,12 @@ void main() {
       amountCents: 500000,
     );
     await container.expenses.saveVariableExpense(
-      VariableExpense(name: 'Insumos', amountCents: 80000, spentOn: today),
+      VariableExpense(
+        name: 'Insumos',
+        amountCents: 40000,
+        quantity: 2,
+        spentOn: today,
+      ),
     );
   });
 
@@ -96,6 +101,7 @@ void main() {
     await settle(tester);
     expect(find.text('Historial de gastos'), findsOneWidget);
     expect(find.text('Insumos'), findsWidgets);
+    expect(find.textContaining('2 unidades'), findsWidgets);
     await tester.tap(find.text('Cerrar'));
     await settle(tester);
   });

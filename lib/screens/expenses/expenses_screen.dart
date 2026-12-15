@@ -429,7 +429,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
   Widget _recentCard(BuildContext context, List<ExpenseHistoryItem> history) {
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).languageCode;
-    final sorted = [...history]..sort((a, b) => b.date.compareTo(a.date));
+    final sorted = [...history]..sort(ExpenseHistoryItem.newestFirst);
     return DashboardCard(
       title: l10n.expensesRecentHistory,
       trailing: TextButton(
@@ -554,6 +554,7 @@ class _HistoryRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 6),
       decoration: BoxDecoration(
@@ -585,7 +586,12 @@ class _HistoryRow extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  DateFormat('d/M/yyyy', locale).format(item.date),
+                  [
+                    DateFormat('d/M/yyyy', locale).format(item.date),
+                    if (item.hasUnitBreakdown)
+                      '${l10n.expensesUnitsCount(item.quantity)} × '
+                          '${_money(item.unitPriceMoney.amount, locale)}',
+                  ].join(' · '),
                   style: TextStyle(
                     fontSize: 11,
                     color: theme.colorScheme.onSurfaceVariant,

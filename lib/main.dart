@@ -20,11 +20,13 @@ import 'services/app_data.dart';
 import 'services/export_settings_service.dart';
 import 'services/locale_service.dart';
 import 'services/navigation_settings_service.dart';
+import 'services/pin_settings_service.dart';
 import 'services/theme_service.dart';
 import 'services/unsaved_changes_guard.dart';
 import 'services/window_title_bar_service.dart';
 import 'utils/app_logger.dart';
 import 'utils/error_handler.dart';
+import 'widgets/pin_dialogs.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -44,6 +46,7 @@ Future<void> main() async {
   await ExportSettingsService.instance.load();
   await LocaleService.instance.load();
   await NavigationSettingsService.instance.load();
+  await PinSettingsService.instance.load();
   runApp(const DivaNailsApp());
 }
 
@@ -266,21 +269,41 @@ class _MainScreenState extends State<MainScreen> {
     );
   }
 
-  Future<void> _selectTab(int index) async {
+  Future<void> _selectTab(int index) => _requestTab(index);
+
+  Future<void> _requestTab(int index) async {
     if (index == _currentIndex) return;
     if (_guard.hasUnsavedChanges) {
       final leave = await _confirmDiscardChanges();
       if (leave != true || !mounted) return;
     }
+    final allowed = await _confirmTabAccess(index);
+    if (!allowed || !mounted) return;
     setState(() => _currentIndex = index);
+  }
+
+  Future<bool> _confirmTabAccess(int index) async {
+    final pin = PinSettingsService.instance;
+    if (!pin.locksTab(index)) return true;
+    if (!mounted) return false;
+    final l10n = AppLocalizations.of(context);
+    final verified = await showPinVerificationDialog(
+      context,
+      service: pin,
+      title: l10n.pinDialogTitle,
+      message: l10n.pinDialogMessage,
+    );
+    if (verified != true) return false;
+    pin.unlockSession();
+    return true;
   }
 
   void _onAppDataChanged() {
     final requestedTab = _appData.consumeRequestedTab();
     final dateRequested = _appData.navigateToDate != null;
     if (requestedTab != null) {
-      setState(() => _currentIndex = requestedTab.clamp(0, 7));
-    } else if (dateRequested) {
+      _requestTab(requestedTab.clamp(0, 7));
+    } else if (dateRequested && _currentIndex != 0) {
       setState(() => _currentIndex = 0);
     }
   }

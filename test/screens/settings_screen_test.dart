@@ -9,6 +9,7 @@ import 'package:diva_nails/services/app_data.dart';
 import 'package:diva_nails/services/export_settings_service.dart';
 import 'package:diva_nails/services/locale_service.dart';
 import 'package:diva_nails/services/navigation_settings_service.dart';
+import 'package:diva_nails/services/pin_settings_service.dart';
 import 'package:diva_nails/services/theme_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -30,6 +31,7 @@ void main() {
     await ExportSettingsService.instance.load();
     await ThemeService.instance.load();
     await LocaleService.instance.load();
+    await PinSettingsService.instance.load();
     PackageInfo.setMockInitialValues(
       appName: 'Diva Nails',
       packageName: 'diva_nails',
@@ -118,10 +120,14 @@ void main() {
     await tester.pumpAndSettle();
 
     final darkMode = ThemeService.instance.darkMode;
-    await tester.tap(find.byType(Switch));
+    final darkSwitch = find.descendant(
+      of: find.widgetWithText(SwitchListTile, 'Modo oscuro'),
+      matching: find.byType(Switch),
+    );
+    await tester.tap(darkSwitch);
     await tester.pumpAndSettle();
     expect(ThemeService.instance.darkMode, !darkMode);
-    await tester.tap(find.byType(Switch));
+    await tester.tap(darkSwitch);
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('English'));
@@ -143,6 +149,74 @@ void main() {
     expect(find.text('integrity_check: ok'), findsOneWidget);
     await tester.tap(find.text('Cerrar'));
     await tester.pumpAndSettle();
+  });
+
+  testWidgets('enables, changes and removes PIN protection', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(1200, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    await tester.pumpWidget(app());
+    await tester.pumpAndSettle();
+
+    expect(find.text('Seguridad'), findsOneWidget);
+    expect(
+      find.text('Proteger Caja, Gastos e Ingresos con PIN'),
+      findsOneWidget,
+    );
+
+    final pinSwitch = find.descendant(
+      of: find.widgetWithText(
+        SwitchListTile,
+        'Proteger Caja, Gastos e Ingresos con PIN',
+      ),
+      matching: find.byType(Switch),
+    );
+    await tester.ensureVisible(pinSwitch);
+    await tester.tap(pinSwitch);
+    await tester.pumpAndSettle();
+
+    Finder dialogFields() => find.descendant(
+      of: find.byType(AlertDialog),
+      matching: find.byType(TextField),
+    );
+
+    expect(find.text('Configurar PIN'), findsOneWidget);
+    await tester.enterText(dialogFields().at(0), '1234');
+    await tester.enterText(dialogFields().at(1), '1234');
+    await tester.tap(find.text('Aceptar'));
+    await tester.pumpAndSettle();
+
+    expect(PinSettingsService.instance.enabled, isTrue);
+    expect(PinSettingsService.instance.verifyPin('1234'), isTrue);
+    expect(find.text('Cambiar PIN'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Cambiar PIN'));
+    await tester.tap(find.text('Cambiar PIN'));
+    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsOneWidget);
+
+    await tester.enterText(dialogFields().at(0), '0000');
+    await tester.enterText(dialogFields().at(1), '5678');
+    await tester.enterText(dialogFields().at(2), '5678');
+    await tester.tap(find.text('Aceptar'));
+    await tester.pump();
+    expect(find.text('PIN incorrecto.'), findsOneWidget);
+
+    await tester.enterText(dialogFields().at(0), '1234');
+    await tester.tap(find.text('Aceptar'));
+    await tester.pumpAndSettle();
+    expect(PinSettingsService.instance.verifyPin('5678'), isTrue);
+
+    await tester.ensureVisible(pinSwitch);
+    await tester.tap(pinSwitch);
+    await tester.pumpAndSettle();
+    expect(find.text('Desactivar PIN'), findsOneWidget);
+    await tester.enterText(dialogFields().first, '5678');
+    await tester.tap(find.text('Aceptar'));
+    await tester.pumpAndSettle();
+
+    expect(PinSettingsService.instance.enabled, isFalse);
+    expect(find.text('Cambiar PIN'), findsNothing);
   });
 
   testWidgets('settings stays usable at a narrow width', (tester) async {

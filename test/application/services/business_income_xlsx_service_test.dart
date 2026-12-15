@@ -25,6 +25,8 @@ void main() {
     generated: 'Generado',
     concept: 'Concepto',
     amount: 'Valor',
+    unitPrice: 'Valor unitario',
+    quantity: 'Unidades',
     total: 'Total',
     date: 'Fecha',
     client: 'Cliente',
@@ -85,6 +87,8 @@ void main() {
         name: 'Insumos',
         spentOn: DateTime(2024, 6, 5),
         amountCents: 2500,
+        unitPriceCents: 1250,
+        quantity: 2,
         description: 'Esmaltes',
       ),
     ],
@@ -153,6 +157,10 @@ void main() {
     expect(expenses, contains('Variable'));
     expect(expenses, contains('Local'));
     expect(expenses, contains('Esmaltes'));
+    expect(expenses, contains('Valor unitario'));
+    expect(expenses, contains('Unidades'));
+    expect(expenses, contains('<v>12.5</v>'));
+    expect(expenses, contains('<v>2.0</v>'));
 
     final staff = sheetText(archive, 4);
     expect(staff, contains('Rosa'));

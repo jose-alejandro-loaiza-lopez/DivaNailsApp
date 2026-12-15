@@ -18,3 +18,11 @@ DateTime parseIsoDate(dynamic value, {DateTime? fallback}) {
   }
   return fallback ?? DateTime(1970, 1, 1);
 }
+
+/// Parses a SQLite timestamp (`YYYY-MM-DD HH:MM:SS`) used for ordering.
+DateTime? parseStoredTimestamp(dynamic value) {
+  if (value is! String) return null;
+  final trimmed = value.trim();
+  if (trimmed.isEmpty) return null;
+  return DateTime.tryParse(trimmed.replaceFirst(' ', 'T'));
+}

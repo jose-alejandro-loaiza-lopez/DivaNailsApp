@@ -11,7 +11,7 @@
 
 Diva Nails is a Flutter desktop application for Windows that centralizes the daily operation of a nail spa. It manages appointments, clients, services, manicurists, cash reports, recurring and variable expenses, and formal business income statements, with local persistence and a configurable visual theme.
 
-Current version: **1.7.2+23**.
+Current version: **1.8.0+24**.
 
 ## Features
 
@@ -19,7 +19,7 @@ Current version: **1.7.2+23**.
 - CRUD for clients, services and manicurists with search.
 - Cash dashboard with weekly or date-range periods, KPI cards, revenue split, collection progress, payment-method breakdown and manicurist detail.
 - Dashboard-style expense and income screens with KPI cards, charts and a responsive desktop layout.
-- Expense dashboard with recurring fixed expenses, variable expenses, upcoming payments and full history.
+- Expense dashboard with recurring fixed expenses, variable expenses with unit price and number of units (total = unit price × units), upcoming payments and full history, showing the most recent payments first.
 - Business income dashboard with billed, collected, receivable, personnel compensation, expenses and net income.
 - Formal letter-size income certification for Colombian banks: business letterhead, NIT, period, amounts in words, representative and accountant signature blocks.
 - Detailed XLSX export with summary, income, expenses and personnel sheets.
@@ -32,8 +32,9 @@ Current version: **1.7.2+23**.
 - Business validation for payments, birthdays, profit percentages and additional charges, including negative discounts.
 - Light and dark themes with a configurable accent color.
 - Configurable navigation position (bottom or side), persisted in Settings and applied regardless of window width.
+- Optional PIN protection for the Cash, Expenses and Income tabs, configurable from Settings > Security; once entered, the PIN stays unlocked until the app is closed.
 - Native Windows title bar tinted with the selected theme color (Windows 11; dark-mode fallback on Windows 10).
-- Reorganized Settings with Appearance, Data and storage, Maintenance, and Information sections.
+- Reorganized Settings with Appearance, Security, Data and storage, Maintenance, and Information sections.
 - Smooth animated mouse-wheel scrolling across lists, tables and dialogs.
 - Local SQLite storage for offline operation.
 
@@ -79,13 +80,13 @@ flutter build windows --release
 
 ### Installer
 
-A tag like `v1.7.2` triggers the Windows workflow to build a portable ZIP and an
+A tag like `v1.8.0` triggers the Windows workflow to build a portable ZIP and an
 Inno Setup installer. Signing runs automatically when the certificate secrets
 are configured.
 
 ```powershell
 # Local installer build (Inno Setup required)
-iscc /DMyAppVersion=1.7.2 installer\diva_nails.iss
+iscc /DMyAppVersion=1.8.0 installer\diva_nails.iss
 ```
 
 ## Author

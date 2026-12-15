@@ -269,6 +269,8 @@ class _BusinessIncomeScreenState extends State<BusinessIncomeScreen> {
       generated: l10n.incomePdfGenerated,
       concept: l10n.incomePdfConcept,
       amount: l10n.incomePdfAmount,
+      unitPrice: l10n.expensesUnitPrice,
+      quantity: l10n.expensesQuantity,
       total: l10n.incomeXlsxTotal,
       date: l10n.incomeXlsxDate,
       client: l10n.incomeXlsxClient,

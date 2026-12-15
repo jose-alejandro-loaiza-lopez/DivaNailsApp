@@ -7,8 +7,10 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 /// Version 5 removes the legacy JSON columns and is reached through a full
 /// rebuild from v2/v3/v4 databases. Version 6 allows negative additional
 /// charges (discounts) by removing the old non-negative triggers. Version 7
-/// adds fixed expenses, variable expenses and the business profile.
-const int kDatabaseVersion = 7;
+/// adds fixed expenses, variable expenses and the business profile. Version 8
+/// adds the quantity column to variable expenses (defaulting existing rows to
+/// one unit).
+const int kDatabaseVersion = 8;
 
 class DatabaseSchema {
   const DatabaseSchema._();
@@ -38,6 +40,25 @@ class DatabaseSchema {
     if (oldVersion < 7) {
       await _createExpenseTables(db);
     }
+    if (oldVersion < 8) {
+      await _migrateToV8(db);
+    }
+  }
+
+  /// Adds the quantity column to variable expenses. Existing rows represent
+  /// single-unit purchases, so they default to one.
+  static Future<void> _migrateToV8(Database db) async {
+    final tables = await _tableNames(db);
+    if (!tables.contains('variable_expenses')) {
+      await _createExpenseTables(db);
+      return;
+    }
+    final columns = await _tableColumns(db, 'variable_expenses');
+    if (columns.contains('quantity')) return;
+    await db.execute(
+      'ALTER TABLE variable_expenses ADD COLUMN quantity INTEGER NOT NULL '
+      'DEFAULT 1 CHECK(quantity >= 1)',
+    );
   }
 
   /// Removes the old triggers that rejected negative additional charges.
@@ -233,6 +254,7 @@ class DatabaseSchema {
         name TEXT NOT NULL,
         description TEXT NOT NULL DEFAULT '',
         amount_cents INTEGER NOT NULL DEFAULT 0 CHECK(amount_cents >= 0),
+        quantity INTEGER NOT NULL DEFAULT 1 CHECK(quantity >= 1),
         spent_on TEXT NOT NULL,
         created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
         updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP

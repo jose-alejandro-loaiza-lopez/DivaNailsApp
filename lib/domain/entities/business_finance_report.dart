@@ -71,15 +71,22 @@ class VariableExpenseReportLine {
     required this.name,
     required this.spentOn,
     required this.amountCents,
+    int? unitPriceCents,
+    this.quantity = 1,
     this.description = '',
-  });
+  }) : unitPriceCents = unitPriceCents ?? amountCents;
 
   final String name;
   final DateTime spentOn;
+
+  /// Total expense amount (unit price × quantity).
   final int amountCents;
+  final int unitPriceCents;
+  final int quantity;
   final String description;
 
   Money get amountMoney => Money.fromCents(amountCents);
+  Money get unitPriceMoney => Money.fromCents(unitPriceCents);
 }
 
 /// Business-level income for a period.

@@ -26,6 +26,8 @@ class BusinessIncomeXlsxLabels {
     required this.generated,
     required this.concept,
     required this.amount,
+    required this.unitPrice,
+    required this.quantity,
     required this.total,
     required this.date,
     required this.client,
@@ -69,6 +71,8 @@ class BusinessIncomeXlsxLabels {
   final String generated;
   final String concept;
   final String amount;
+  final String unitPrice;
+  final String quantity;
   final String total;
   final String date;
   final String client;
@@ -275,12 +279,14 @@ class BusinessIncomeXlsxService {
   ) {
     final sheet = workbook.addSheet(labels.expensesSheet)
       ..autoFilter = true
-      ..columnWidths.addAll([12, 12, 28, 42, 16]);
+      ..columnWidths.addAll([12, 12, 28, 42, 16, 10, 16]);
     sheet.addRow([
       XlsxCell.text(labels.date, style: XlsxStyle.header),
       XlsxCell.text(labels.type, style: XlsxStyle.header),
       XlsxCell.text(labels.concept, style: XlsxStyle.header),
       XlsxCell.text(labels.description, style: XlsxStyle.header),
+      XlsxCell.text(labels.unitPrice, style: XlsxStyle.header),
+      XlsxCell.text(labels.quantity, style: XlsxStyle.header),
       XlsxCell.text(labels.amount, style: XlsxStyle.header),
     ]);
     final rows =
@@ -300,6 +306,8 @@ class BusinessIncomeXlsxService {
               name: line.name,
               description: line.description,
               amountCents: line.amountCents,
+              unitPriceCents: line.unitPriceCents,
+              quantity: line.quantity,
             ),
         ]..sort((a, b) {
           final byDate = a.date.compareTo(b.date);
@@ -317,11 +325,19 @@ class BusinessIncomeXlsxService {
         XlsxCell.text(row.type),
         XlsxCell.text(row.name),
         XlsxCell.text(row.description),
+        row.unitPriceCents == null
+            ? XlsxCell.text('')
+            : XlsxCell.money(row.unitPriceCents! / 100),
+        row.quantity == null
+            ? XlsxCell.text('')
+            : XlsxCell.number(row.quantity!.toDouble()),
         XlsxCell.money(row.amountCents / 100),
       ]);
     }
     sheet.addRow([
       XlsxCell.text(labels.total, style: XlsxStyle.bold),
+      XlsxCell.text('', style: XlsxStyle.bold),
+      XlsxCell.text('', style: XlsxStyle.bold),
       XlsxCell.text('', style: XlsxStyle.bold),
       XlsxCell.text('', style: XlsxStyle.bold),
       XlsxCell.text('', style: XlsxStyle.bold),
@@ -390,6 +406,8 @@ class _ExpenseRow {
     required this.name,
     required this.description,
     required this.amountCents,
+    this.unitPriceCents,
+    this.quantity,
   });
 
   final DateTime date;
@@ -397,4 +415,6 @@ class _ExpenseRow {
   final String name;
   final String description;
   final int amountCents;
+  final int? unitPriceCents;
+  final int? quantity;
 }

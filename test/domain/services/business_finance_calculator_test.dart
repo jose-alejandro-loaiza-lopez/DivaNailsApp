@@ -63,7 +63,8 @@ void main() {
         VariableExpense(
           id: 1,
           name: 'Insumos',
-          amountCents: 2500,
+          amountCents: 1250,
+          quantity: 2,
           spentOn: DateTime(2024, 6, 5),
         ),
         VariableExpense(
@@ -99,6 +100,10 @@ void main() {
     expect(report.incomeLines.last.billedCents, 20000);
     expect(report.incomeLines.last.collectedCents, 0);
     expect(report.incomeLines.last.pendingCents, 20000);
+    final variableLine = report.variableExpenses.single;
+    expect(variableLine.amountCents, 2500);
+    expect(variableLine.unitPriceCents, 1250);
+    expect(variableLine.quantity, 2);
   });
 
   test('returns a null margin when there is no gross income', () {

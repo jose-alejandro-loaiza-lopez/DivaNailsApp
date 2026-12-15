@@ -77,7 +77,7 @@ void main() {
       await db.rawQuery('PRAGMA user_version').then((rows) {
         return rows.first.values.first;
       }),
-      7,
+      8,
     );
 
     final tables = await db.rawQuery(
@@ -119,44 +119,122 @@ void main() {
     );
   });
 
-  test('upgrades a v6 database to v7 without losing data', () async {
-    final first = AppDatabase(
+  test(
+    'upgrades a v6 database to the current version without losing data',
+    () async {
+      final first = AppDatabase(
+        factory: databaseFactoryFfi,
+        pathResolver: StaticDatabasePathResolver(databasePath),
+      );
+      final firstDb = await first.database;
+      await firstDb.insert('clients', {'phone': '300', 'name': 'Ana'});
+      await first.close();
+
+      final raw = await databaseFactoryFfi.openDatabase(databasePath);
+      await raw.execute('DROP TABLE IF EXISTS fixed_expense_payments');
+      await raw.execute('DROP TABLE IF EXISTS fixed_expenses');
+      await raw.execute('DROP TABLE IF EXISTS variable_expenses');
+      await raw.execute('DROP TABLE IF EXISTS business_profile');
+      await raw.execute('PRAGMA user_version = 6');
+      await raw.close();
+
+      final upgraded = AppDatabase(
+        factory: databaseFactoryFfi,
+        pathResolver: StaticDatabasePathResolver(databasePath),
+      );
+      addTearDown(upgraded.close);
+      final db = await upgraded.database;
+
+      expect(
+        (await db.rawQuery('PRAGMA user_version')).single.values.single,
+        8,
+      );
+      final tables = await db.rawQuery(
+        "SELECT name FROM sqlite_master WHERE type = 'table'",
+      );
+      expect(
+        tables.map((row) => row['name']).toSet(),
+        containsAll([
+          'fixed_expenses',
+          'fixed_expense_payments',
+          'variable_expenses',
+          'business_profile',
+        ]),
+      );
+      expect((await db.query('clients')).single['name'], 'Ana');
+      final variableColumns = await db.rawQuery(
+        'PRAGMA table_info(variable_expenses)',
+      );
+      expect(
+        variableColumns.map((column) => column['name']),
+        contains('quantity'),
+      );
+    },
+  );
+
+  test('upgrades a v7 database adding quantity with default one', () async {
+    final seed = await databaseFactoryFfi.openDatabase(
+      databasePath,
+      options: OpenDatabaseOptions(
+        version: 7,
+        onCreate: (db, version) async {
+          await db.execute('''
+            CREATE TABLE variable_expenses (
+              id INTEGER PRIMARY KEY AUTOINCREMENT,
+              name TEXT NOT NULL,
+              description TEXT NOT NULL DEFAULT '',
+              amount_cents INTEGER NOT NULL DEFAULT 0 CHECK(amount_cents >= 0),
+              spent_on TEXT NOT NULL,
+              created_at TEXT,
+              updated_at TEXT
+            )
+          ''');
+          await db.insert('variable_expenses', {
+            'name': 'Esmaltes',
+            'description': 'Insumos',
+            'amount_cents': 80000,
+            'spent_on': '2024-06-10',
+          });
+        },
+      ),
+    );
+    await seed.close();
+
+    final database = AppDatabase(
       factory: databaseFactoryFfi,
       pathResolver: StaticDatabasePathResolver(databasePath),
     );
-    final firstDb = await first.database;
-    await firstDb.insert('clients', {'phone': '300', 'name': 'Ana'});
-    await first.close();
+    addTearDown(database.close);
+    final db = await database.database;
 
-    final raw = await databaseFactoryFfi.openDatabase(databasePath);
-    await raw.execute('DROP TABLE IF EXISTS fixed_expense_payments');
-    await raw.execute('DROP TABLE IF EXISTS fixed_expenses');
-    await raw.execute('DROP TABLE IF EXISTS variable_expenses');
-    await raw.execute('DROP TABLE IF EXISTS business_profile');
-    await raw.execute('PRAGMA user_version = 6');
-    await raw.close();
-
-    final upgraded = AppDatabase(
-      factory: databaseFactoryFfi,
-      pathResolver: StaticDatabasePathResolver(databasePath),
-    );
-    addTearDown(upgraded.close);
-    final db = await upgraded.database;
-
-    expect((await db.rawQuery('PRAGMA user_version')).single.values.single, 7);
-    final tables = await db.rawQuery(
-      "SELECT name FROM sqlite_master WHERE type = 'table'",
-    );
+    expect((await db.rawQuery('PRAGMA user_version')).single.values.single, 8);
+    final rows = await db.query('variable_expenses');
+    expect(rows, hasLength(1));
+    expect(rows.single['name'], 'Esmaltes');
+    expect(rows.single['amount_cents'], 80000);
+    expect(rows.single['quantity'], 1);
+    await db.insert('variable_expenses', {
+      'name': 'Base',
+      'amount_cents': 13000,
+      'quantity': 2,
+      'spent_on': '2024-06-11',
+    });
     expect(
-      tables.map((row) => row['name']).toSet(),
-      containsAll([
-        'fixed_expenses',
-        'fixed_expense_payments',
+      (await db.query(
         'variable_expenses',
-        'business_profile',
-      ]),
+        where: "name = 'Base'",
+      )).single['quantity'],
+      2,
     );
-    expect((await db.query('clients')).single['name'], 'Ana');
+    await expectLater(
+      db.insert('variable_expenses', {
+        'name': 'Invalido',
+        'amount_cents': 13000,
+        'quantity': 0,
+        'spent_on': '2024-06-11',
+      }),
+      throwsA(isA<DatabaseException>()),
+    );
   });
 
   test(

@@ -53,7 +53,7 @@ screens ──▶ application ──▶ domain ◀── data
 La aplicación conserva el archivo `diva_nails.db` y las tablas históricas. El
 esquema se actualiza en sitio, sin exportar ni formatear la base:
 
-- La versión de esquema actual es `7`.
+- La versión de esquema actual es `8`.
 - Las tablas y columnas originales (`appointments`, `clients`, `services`,
   `manicurists`) se mantienen, pero `appointments` ya **no contiene**
   `service_ids` ni `payment_data`.
@@ -68,8 +68,11 @@ esquema se actualiza en sitio, sin exportar ni formatear la base:
   - `fixed_expense_payments`: pagos reales por ocurrencia;
   - `variable_expenses`: gastos puntuales como insumos;
   - `business_profile`: datos legales usados en el PDF formal.
-- Las nuevas tablas no modifican las tablas existentes. Las migraciones v2/v5/v6
-  se encadenan hasta v7.
+- La versión 8 agrega `quantity` (entero, mínimo 1, valor por defecto 1) a
+  `variable_expenses`. Las filas existentes conservan su valor como precio
+  unitario de una sola unidad, por lo que sus totales no cambian.
+- Las nuevas tablas no modifican las tablas existentes. Las migraciones
+  v2/v5/v6/v7 se encadenan hasta v8.
 - Se conservan `onCreate`, `onUpgrade`, la reparación de `clients` y los
   índices de `appointments`.
 - La migración de `clients` es más robusta: copia columnas explícitas, por lo
@@ -90,10 +93,10 @@ con una versión mucho más antigua de la app no está garantizado (downgrade).
 
 ## Estado actual
 
-- Versión de aplicación: `1.7.2+23`.
-- Versión de esquema SQLite: `7`.
-- Suite automatizada: **204 pruebas** + **2 benchmarks** de rendimiento.
-- Cobertura de líneas: ~82.5% (umbral de CI: 70%). El cálculo excluye los
+- Versión de aplicación: `1.8.0+24`.
+- Versión de esquema SQLite: `8`.
+- Suite automatizada: **220 pruebas** + **2 benchmarks** de rendimiento.
+- Cobertura de líneas: ~82.2% (umbral de CI: 70%). El cálculo excluye los
   getters generados de `lib/l10n/generated/`; el resto del código sí se mide.
 - Integración continua: workflow de Windows en `.github/workflows/windows.yml`.
 - Registro de errores: `<carpeta de la BD>/logs/errors.log` (o el directorio de
@@ -118,6 +121,8 @@ blanco:
 - Los pagos de gastos fijos no pueden duplicar una misma ocurrencia.
 - Un gasto fijo con pagos registrados no se elimina; se desactiva para conservar
   el historial.
+- Los gastos variables registran al menos una unidad y el valor total es el
+  precio unitario multiplicado por la cantidad de unidades.
 
 ## Gastos e ingresos del negocio
 
@@ -131,8 +136,15 @@ abren en diálogos y las acciones se delegan a `ExpenseService`.
   (dos pagos al mes) y mensuales, con ajuste al último día del mes.
 - `FixedExpense` guarda la definición y el valor estimado.
 - `FixedExpensePayment` guarda el pago real con su ocurrencia y fecha de pago.
-- `VariableExpense` guarda nombre, descripción, fecha y valor.
+- `VariableExpense` guarda nombre, descripción, fecha, valor unitario y
+  cantidad de unidades (`quantity`, por defecto 1). El total del gasto es
+  `amountCents × quantity`; el historial, el dashboard y los reportes usan ese
+  total y muestran el desglose de unidades y precio unitario cuando aplica.
 - Las ocurrencias futuras no se almacenan; se calculan bajo demanda.
+- `ExpenseHistoryItem.newestFirst` ordena por fecha descendente y, cuando la
+  fecha coincide, por `created_at` descendente y luego por `id` descendente.
+  Así el último pago registrado aparece primero tanto en el dashboard como en
+  el historial completo.
 
 ### Ingresos
 
@@ -193,7 +205,9 @@ Hojas del libro:
 
 - **Resumen**: datos del negocio, período, moneda, totales y margen.
 - **Ingresos**: fecha, cliente, servicios, personal, facturado, recaudado y saldo.
-- **Gastos**: fecha, tipo (fijo/variable), concepto, descripción y valor.
+- **Gastos**: fecha, tipo (fijo/variable), concepto, descripción, valor
+  unitario, unidades y valor total. Los gastos fijos dejan vacías las columnas
+  de valor unitario y unidades.
 - **Personal**: nombre, facturado, porcentaje y remuneración.
 
 Los detalles se ordenan por fecha ascendente. Las hojas usan encabezados
@@ -282,9 +296,18 @@ recibiendo `double` para no romper los widgets existentes.
   seleccionado usando DWM. Windows 11 admite color de título, texto y borde;
   Windows 10 solo admite el modo oscuro, que se aplica como respaldo. La
   llamada se omite en pruebas y en plataformas que no son Windows.
-- Ajustes se organiza en cuatro secciones responsive: Apariencia, Datos y
-  almacenamiento, Mantenimiento e Información. En anchos amplios usa dos
-  columnas y un ancho máximo de 1240 px.
+- Ajustes se organiza en cinco secciones responsive: Apariencia, Seguridad,
+  Datos y almacenamiento, Mantenimiento e Información. En anchos amplios usa
+  dos columnas y un ancho máximo de 1240 px.
+- `PinSettingsService` persiste en `SharedPreferences` si la protección está
+  activa y un hash SHA-256 con sal del PIN (4 a 6 dígitos). `MainScreen`
+  consulta `locksTab` antes de cambiar a Caja, Gastos o Ingresos (índices
+  4, 5 y 6) y muestra `showPinVerificationDialog` (`widgets/pin_dialogs.dart`).
+  Cancelar o fallar el PIN mantiene la pestaña actual. Al verificar el PIN se
+  llama a `unlockSession`: las pestañas protegidas quedan desbloqueadas hasta
+  que la app se cierre; al inicio o al recargar preferencias se vuelve a pedir.
+  Los diálogos de configuración y cambio permiten mostrar u ocultar el PIN con
+  un botón de visibilidad.
 
 ## Caja
 
@@ -329,6 +352,9 @@ manicurista asignada, y `averageTicket` se calcula en centavos.
 
 - `PRIVACY.md` documenta el almacenamiento local, backups, logs y CSV.
 - La base de datos **no está cifrada** (SQLCipher no está implementado).
+- El PIN opcional de Ajustes > Seguridad se guarda como hash con sal, pero
+  protege solo la navegación a Caja, Gastos e Ingresos; Ajustes sigue
+  accesible sin PIN.
 - Las rutas de base de datos y exportación se validan como carpetas escribibles.
 - Los errores inesperados muestran un mensaje genérico; el detalle se copia al
   portapapeles para soporte.

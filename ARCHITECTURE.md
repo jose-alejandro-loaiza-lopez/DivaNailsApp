@@ -93,10 +93,10 @@ con una versión mucho más antigua de la app no está garantizado (downgrade).
 
 ## Estado actual
 
-- Versión de aplicación: `1.7.2+23`.
+- Versión de aplicación: `1.8.0+24`.
 - Versión de esquema SQLite: `8`.
-- Suite automatizada: **204 pruebas** + **2 benchmarks** de rendimiento.
-- Cobertura de líneas: ~82.5% (umbral de CI: 70%). El cálculo excluye los
+- Suite automatizada: **220 pruebas** + **2 benchmarks** de rendimiento.
+- Cobertura de líneas: ~82.2% (umbral de CI: 70%). El cálculo excluye los
   getters generados de `lib/l10n/generated/`; el resto del código sí se mide.
 - Integración continua: workflow de Windows en `.github/workflows/windows.yml`.
 - Registro de errores: `<carpeta de la BD>/logs/errors.log` (o el directorio de

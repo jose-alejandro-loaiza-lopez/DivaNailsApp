@@ -29,8 +29,8 @@ void main() {
     PackageInfo.setMockInitialValues(
       appName: 'Diva Nails',
       packageName: 'diva_nails',
-      version: '1.7.2',
-      buildNumber: '23',
+      version: '1.8.0',
+      buildNumber: '24',
       buildSignature: '',
     );
     supportDirectory = await Directory.systemTemp.createTemp('diva_main_');
